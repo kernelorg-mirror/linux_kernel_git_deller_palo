@@ -12,6 +12,7 @@ INCLUDES=bootloader.h common.h load.h
 # cross compilation
 CC	= hppa-linux-gcc
 LD	= hppa-linux-ld
+AR	= hppa-linux-ar
 
 # Source sharing with palo
 VPATH=../lib:.
@@ -28,7 +29,7 @@ iplelf:	crt0.o ipl.a
 	$(LD) $(LDFLAGS) -o iplelf crt0.o ipl.a build.o `$(CC) -print-libgcc-file-name`
 
 ipl.a:	$(OFILES)
-	ar rv ipl.a $?
+	$(AR) rv ipl.a $?
 
 clean:
 	rm -f iplelf *.o *.a
