@@ -344,7 +344,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    printf("(serial).\n");
 
             if(pdc_cons_mux(&is_mux) != PDC_OK)
-                printf("Informatin: The PDC calls to query the console device failed. Assuming console=ttyS0\n");
+                printf("Information: The PDC calls to query the console device failed. Assuming console=ttyS0\n");
 
             if(is_mux)
 	        strcat(f.cmdline, "ttyB0");
