@@ -12,7 +12,7 @@ INCLUDES=common.h load.h palo.h
 OS := $(shell uname -s)
 CC=gcc
 ifeq ($(strip ${OS}),HP-UX)
-CFLAGS=-g -O -I../include -I../lib -I../../linux-2.3/include
+CFLAGS=-g -O -I../include -I../lib -I$(PA)/include
 else
 CFLAGS=-g -O -I../include -I../lib
 endif
