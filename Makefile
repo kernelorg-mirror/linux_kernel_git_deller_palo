@@ -50,7 +50,7 @@ endif
 # Autoselect CONSOLE="console=tty0" if STI-console is activated.
 #
 ifeq ($(strip ${CONFIG_STI_CONSOLE}),y)
-CONSOLE = console=tty0
+CONSOLE = console=tty0 sti=0 sti_font=VGA8x16
 else
   ifeq ($(strip ${CONFIG_SERIAL_CONSOLE}),y)
     CONSOLE = console=ttyS0
