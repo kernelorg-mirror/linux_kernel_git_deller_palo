@@ -32,7 +32,8 @@ BOOT_CFLAGS	= -O2 -fwritable-strings -mdisable-fpregs
 BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC)
 # -H -nostdlib
 
-CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) --pedantic -Wall
+# CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) --pedantic -Wall
+CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES)
 
 INCLUDES = -I $(TOPDIR)/include
 
