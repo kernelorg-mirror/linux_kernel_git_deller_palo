@@ -90,7 +90,8 @@ extern char commandline[];
    memory, but we should take care about not to overwrite IODC-Blocks
    below the first 64kB (Flag: do_not_use_IODC) ! [this will change later!]
  */
-#define TEMP_KERNEL_LOCATION 0x200000
+/* prumpf changed this to a bigger number when we switched to linux-2.3 */
+#define TEMP_KERNEL_LOCATION 0x1000000
 
 #define DEFAULT_COMMANDLINE     "vmlinux HOME=/ TERM=LINUX console=ttyS0"
 

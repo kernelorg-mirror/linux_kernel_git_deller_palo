@@ -10,11 +10,12 @@ lifinit -s4096 -v5000000 -e$ipl_entry -l$ipl_length -K2 -d16 -nLINUX $LIF
 
 lifcp -r -T-12800 -K2 paloipl $LIF:PALOIPL
 
-echo "vmlinux HOME=/ TERM=LINUX console=ttyS0" > cmdline
+echo "vmlinux HOME=/ TERM=LINUX console=tty" > cmdline
 lifcp -r cmdline $LIF:CMDLINE
 
 if [ ! -z "$TOPDIR" ]
 then
+    ls -l $TOPDIR/vmlinux
     lifcp -r -T1970 $TOPDIR/vmlinux $LIF:VMLINUX
 fi
 
