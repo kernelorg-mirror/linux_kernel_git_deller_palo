@@ -65,7 +65,7 @@ parse_pfname(char *s, int *partition, char *name)
 	else
 	{
 	    strcpy(name, p1);
-	    p2 += strlen(p1);
+	    p2 = p1 + strlen(p1);
 	}
     }
 
@@ -348,4 +348,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.5 2000/03/19 00:19:54 bame Exp $ */
+/* $Id: ipl.c,v 1.6 2000/03/21 22:34:25 bame Exp $ */
