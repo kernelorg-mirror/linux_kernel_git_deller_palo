@@ -93,7 +93,8 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
     strcpy(lcmd, suffix1);
 
     /* see if we have a ramdisk */
-    if ((suffix2 = strstr(suffix1, " initrd=")) != NULL)
+    if ((strncmp(suffix1, "initrd=", 7) == 0, suffix2 = suffix1) ||
+	(suffix2 = strstr(suffix1, " initrd=")) != NULL)
     {
 	char *suffix3;
 	lcmd[suffix2 - suffix1] = '\0';
@@ -392,4 +393,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.12 2000/12/13 20:54:37 bame Exp $ */
+/* $Id: ipl.c,v 1.13 2001/02/09 04:06:22 bame Exp $ */
