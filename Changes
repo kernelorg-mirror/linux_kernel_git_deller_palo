@@ -1,4 +1,9 @@
 
+June 30, 2003		Helge Deller
+	- add uninstall make target
+
+---
+
 January 13, 2003	Martin K. Petersen
 	- Change ipl so that partition type 0xfd (software RAID) is
 	allowed.  This makes it possible to boot from mirrored system
@@ -32,7 +37,7 @@ were required to build palo without kernel headers.
 
 ---
 
-4-June				Paul Bame
+4-June			Paul Bame
     These changes depend upon using a relatively recent cross-compile
     environment and *especially* one with include/linux and include/asm:
 
