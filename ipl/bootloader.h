@@ -24,6 +24,7 @@ struct bootfs {
 };
 
 
+typedef int (*firmware_call)();
 
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
 typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
