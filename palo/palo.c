@@ -580,6 +580,7 @@ main(int argc, char *argv[])
     int ramdisk = -1;
     int cdrom = 0;
     char *medianame = NULL;
+    char *bootloaderfile = "/usr/share/palo/iplboot";
     int init = 0;
     extern char *bld_info;
     const char gargs[] = "f:C:s:b:k:c:r:I:?";
@@ -689,11 +690,7 @@ main(int argc, char *argv[])
 	    medianame = optarg;
 	    break;
 	case 'b':
-	    if ((bootloader = open(optarg, O_RDONLY)) == -1)
-	    {
-		perror(optarg);
-		return 2;
-	    }
+	    bootloaderfile = optarg;
 	    break;
 	case 'k':
 	    if ((fd = open(optarg, O_RDONLY)) == -1)
@@ -727,6 +724,12 @@ main(int argc, char *argv[])
 	    error(0, argv[0]);
 	    break;
 	}
+    }
+
+    if ((bootloader = open(bootloaderfile, O_RDONLY)) == -1)
+    {
+	perror(bootloaderfile);
+	return 2;
     }
 
     if (optind < argc)
