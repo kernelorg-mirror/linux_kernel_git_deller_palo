@@ -23,8 +23,8 @@ static int pdc_bootdev_read(int fd,
     int nbytes = 0;
     static unsigned devaddr = 0;
 
-    if (Debug) printf("pdc_seq_bd_rd(%d, %p, %u, %u)\n\r",
-			fd, dest, n, seek);
+    if (Debug) printf("pdc_bootdev_read(fd:%d, dest:0x%p, n:%u, seek:0x%x) 0x%x\n\r",
+			fd, dest, n, seek, devaddr);
 
     if ((unsigned int)dest & 0x3f) {
 	printf("\n\rERROR: Boot device I/O buffer not properly aligned.\n\r");
@@ -44,6 +44,7 @@ static int pdc_bootdev_read(int fd,
     }
     else
     {
+
 	/* check for rewind semantic */
 	if (seek < devaddr)
 	{
@@ -51,15 +52,32 @@ static int pdc_bootdev_read(int fd,
 	    /* IODC needs devaddr 0 to do a rewind */
 	    devaddr = 0;
 	}
+
+	while (devaddr < seek)
+	{
+	    unsigned nseek = seek - devaddr;
+	    int count;
+	    if (nseek > n)
+		nseek = n;
+	    if ((count = pdc_iodc_bootin(devaddr, dest, nseek)) < 0)
+	    {
+	        die("pdc_iodc_bootin() died during seekread\r\n");
+	    }
+	    devaddr += count;
+	}
     }
 
     while (nbytes < n)
     {
-	int count = pdc_iodc_bootin(devaddr, dest + nbytes, n - nbytes);
+	int count;
+
+	if (Debug) printf("pdc_iodc_bootin(dev:0x%x, buf:0x%p, count:%u)\r\n",
+		devaddr, dest+nbytes, n - nbytes);
+	count = pdc_iodc_bootin(devaddr, dest + nbytes, n - nbytes);
 
 	if (Debug)
 	{
-	    printf("%u %d, ", devaddr, count);
+	    printf("%d@0x%x ", count, devaddr, count);
 	    {
 		int i;
 		for (i = 0; i < 16; i++)

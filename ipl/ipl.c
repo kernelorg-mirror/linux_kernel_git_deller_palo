@@ -268,9 +268,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     puts("alo ipl " PALOVERSION " ");
     puts(bld_info);
     puts("\n\r");
-    if (0) printf("iplmain(%d, started %s)\n\r", is_interactive,
+    if (Debug) printf("iplmain(%d, started %s)\n\r", is_interactive,
 	started_wide ? "wide" : "narrow");
-    if (0) printf("initial-sp %p\n\r", initialstackptr);
+    if (Debug) printf("initial-sp %p\n\r", initialstackptr);
     blocked_bootdev = pdc_bootdev_open();
     bootdev = byteio_open(blocked_bootdev);
 

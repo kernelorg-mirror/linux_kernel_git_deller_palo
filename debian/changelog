@@ -1,8 +1,10 @@
 palo (0.97) unstable; urgency=low
 
   * Fixed lintian complaints
+  * Minor makefile tweek
+  * Optimize boot device reads for better performance
 
- -- Paul Bame <bame@fc.hp.com>  Thu, 15 Nov 2001 16:06:33 -0700
+ -- Paul Bame <bame@fc.hp.com>  Fri, 16 Nov 2001 14:07:10 -0700
 
 palo (0.96) unstable; urgency=low
 
