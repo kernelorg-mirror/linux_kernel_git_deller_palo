@@ -318,7 +318,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (strstr(f.cmdline, " console=") == 0)
     {
 	printf("\nInformation: No console specified on kernel command line."
-		" This is normal.\nPALO will choose the console currently "
+		" This is normal.\nPALO will choose the console currently"
 		" used by firmware ");
         strcat(f.cmdline, " console=");
 	if (pdc_cons_duplex())
