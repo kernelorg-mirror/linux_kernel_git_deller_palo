@@ -179,11 +179,10 @@ static void swapino(struct ext2_inode *i)
 #endif
 }
 
-static void swapde(struct ext2_dir_entry *de)
+static void swapde(struct ext2_dir_entry_2 *de)
 {
     inplace(__le32_to_cpu, de->inode);
     inplace(__le16_to_cpu, de->rec_len);
-    inplace(__le16_to_cpu, de->name_len);
 }
 
 /*
@@ -519,7 +518,7 @@ static struct ext2_inode *ext2_namei(const char *name)
 	char namebuf[256];
 	char *component;
 	struct ext2_inode *dir_inode;
-	struct ext2_dir_entry *dp;
+	struct ext2_dir_entry_2 *dp;
 	int next_ino;
 
 	/* squirrel away a copy of "namebuf" that we can modify: */
@@ -552,7 +551,7 @@ static struct ext2_inode *ext2_namei(const char *name)
 				return NULL;
 			}
 			while (blockoffset < ext2fs.blocksize) {
-				dp = (struct ext2_dir_entry *)
+				dp = (struct ext2_dir_entry_2 *)
 				  (blkbuf + blockoffset);
 				swapde(dp);
 				if ((dp->name_len == component_length) &&
@@ -672,4 +671,4 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */
+/* $Id: ext2.c,v 1.2 2000/03/09 00:29:51 bame Exp $ */
