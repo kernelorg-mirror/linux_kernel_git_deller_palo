@@ -2,6 +2,7 @@ palo (1.3) unstable; urgency=low
 
   * Add ability to format palo partition as ext3 (James Bottomley)
   * Make iplboot restart if it encounters and error (James Bottomley)
+  * Detect and boot properly via serial mux (Ryan Bradetich)
 
  -- Paul Bame <bame@debian.org>  Tue, 14 Jan 2003 13:06:45 -0700
 

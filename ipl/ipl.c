@@ -7,8 +7,12 @@
  */
 #include <stddef.h>
 #include "bootloader.h"
+#include <asm/pdc.h>
 #include <asm/byteorder.h>
 #include "load.h"
+
+#undef PAGE0
+#define PAGE0   ((struct zeropage *)0x00000000)
 
 int Debug = 0;
 int interactive = 0;
@@ -331,11 +335,22 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	printf("\nInformation: No console specified on kernel command line."
 		" This is normal.\nPALO will choose the console currently"
 		" used by firmware ");
+
         strcat(f.cmdline, " console=");
 	if (pdc_cons_duplex())
 	{
+            int is_mux;
+
 	    printf("(serial).\n");
-	    strcat(f.cmdline, "ttyS0");
+
+            if(pdc_cons_mux(&is_mux) != PDC_OK)
+                printf("Informatin: The PDC calls to query the console device failed. Assuming console=ttyS0\n");
+
+            if(is_mux)
+	        strcat(f.cmdline, "ttyB0");
+            else
+	        strcat(f.cmdline, "ttyS0");
+
 	    if (strstr(f.cmdline, " TERM=") == 0)
 	        strcat(f.cmdline, " TERM=vt102");
 	}

@@ -20,6 +20,8 @@
 #define PDC_RETURN_DEFAULTS 1
 #define PDC_SET_DEFAULTS 2
 #define PDC_STABLE 10
+#define HPHW_A_DIRECT 5
+#define MUX_SVERSION 0x0d
 
 void die(const char *s)
 {
@@ -226,6 +228,37 @@ int
 pdc_cons_duplex()
 {
     return (PAGE0->mem_cons.cl_class == CL_DUPLEX);
+}
+
+int
+pdc_cons_mux(int *is_mux)
+{
+    int r;
+    unsigned char hw_type;    /* 5  bits used */
+    unsigned int sversion;    /* 20 bits used */
+    unsigned long pdc_result2[32] __attribute__ ((aligned (8)));
+
+    *is_mux = 0;
+
+    r = firmware_call(mem_pdc, PDC_IODC, PDC_IODC_READ,
+                pdc_result, PAGE0->mem_cons.hpa,
+		0, pdc_result2, 32);
+                
+    if (r >= 0)
+    {
+        unsigned char iodc_data[8];
+        memcpy(&iodc_data, pdc_result2, 8);
+
+        hw_type = iodc_data[3] & 0x1f;
+        sversion = ((iodc_data[4] & 0x0f) << 16) | (iodc_data[5] << 8) | iodc_data[6];
+
+        if(hw_type == HPHW_A_DIRECT && sversion == MUX_SVERSION)
+            *is_mux = 1;
+
+	return PDC_OK;
+    }
+
+    return r;				/* r < 0; error */
 }
 
 int
