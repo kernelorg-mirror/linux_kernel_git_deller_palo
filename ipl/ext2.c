@@ -244,7 +244,7 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 	 * (blocksize dependent):
 	 */
 	ext2fs.blocksize = EXT2_BLOCK_SIZE(&sb);
-	printf("ext2 block size %d\r\n", ext2fs.blocksize);
+	if (0) printf("ext2 block size %d\r\n", ext2fs.blocksize);
 
 	/* read in the group descriptors (immediately follows superblock) */
 	/* on first ext2fs.blocksize-aligned block */

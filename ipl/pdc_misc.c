@@ -153,7 +153,7 @@ pdc_default_width(int wide)
 	if (wide && ((mask & DEFAULT_W) == 0))
 	{
 	    die("Firmware does not allow selection of default wide mode.\n\r"
-	    	"Are you trying to boot a 64-bit kernel on a PA1.1 box?");
+	    	"Are you trying to boot a 64-bit kernel on a 32-bit box?");
 	}
 	/* get the current default bit settings */
 	firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_DEFAULTS, pdc_result);
@@ -162,7 +162,7 @@ pdc_default_width(int wide)
 	{
 	    if ((mask & DEFAULT_W) == 0)
 		die("Firmware does not allow selection of default wide mode.\n\r"
-		    "Are you trying to boot a 64-bit kernel on a PA1.1 box?");
+		    "Are you trying to boot a 64-bit kernel on a 32-bit box?");
 	    pdc_result[0] |= DEFAULT_W;
 	}
 	else

@@ -281,45 +281,56 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	while(1);
     }
 
-    if (f.version < 3 && f.kern32_sz > 0)
-    {
-	printf("0/vmlinux %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
-    }
-    else
-    {
-        if (f.kern32_sz > 0)
-	    printf("0/vmlinux32 %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
-        if (f.kern64_sz > 0)
-	    printf("0/vmlinux64 %d bytes @ 0x%x\n\r", f.kern64_sz, f.kern64_offset);
-    }
-
-    if (f.rd_sz > 0)
-	printf("0/ramdisk %d bytes @ 0x%x\n\r", f.rd_sz, f.rd_offset);
-
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
 		partition, sizeof partition / sizeof partition[0]);
 
     if (partitioned)
+    {
+	printf("\n\r");
 	print_ptab_pretty(partition, sizeof partition / sizeof partition[0]);
+    }
+
+    printf("\n\r%s contains:\n\r",
+	partitioned ? "PALO(F0) partition" : "Boot image");
+
+    if (f.version < 3 && f.kern32_sz > 0)
+    {
+	printf("    0/vmlinux %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
+    }
+    else
+    {
+        if (f.kern32_sz > 0)
+	    printf("    0/vmlinux32 %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
+        if (f.kern64_sz > 0)
+	    printf("    0/vmlinux64 %d bytes @ 0x%x\n\r", f.kern64_sz, f.kern64_offset);
+    }
+
+    if (f.rd_sz > 0)
+	printf("    0/ramdisk %d bytes @ 0x%x\n\r", f.rd_sz, f.rd_offset);
 
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {
-	strcpy(f.cmdline, "0/vmlinux");
+	die("ERROR: No command line on boot media\n\r");
     }
 
     /* add the right console= if there isn't one yet */
     if (strstr(f.cmdline, " console=") == 0)
     {
+	printf("\n\rInformation: No console specified on kernel command line."
+		" This is normal.\n\rPALO will choose the console currently "
+		" used by firmware ");
         strcat(f.cmdline, " console=");
 	if (pdc_cons_duplex())
 	{
+	    printf("(serial).\n\r");
 	    strcat(f.cmdline, "ttyS0");
 	    if (strstr(f.cmdline, " TERM=") == 0)
 	        strcat(f.cmdline, " TERM=vt102");
 	}
 	else
 	{
+	    printf("(graphics).\n\r");
 	    strcat(f.cmdline, "tty0");
 	    if (strstr(f.cmdline, " sti=") == 0)
 	        strcat(f.cmdline, " sti=0");
@@ -336,12 +347,12 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     strcpy(commandline,
 	    parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
 
-    printf("\n\rCommand line: '%s'\n\r\n\r", commandline);
+    printf("\n\rCommand line for kernel: '%s'\n\r", commandline);
 
-    printf("Kernel: partition %d file %s\n\r", kern_part, kern_name);
+    printf("Selected kernel: %s from partition %d\n\r", kern_name, kern_part);
 
     if (rd_part != -1)
-	printf("Ramdisk: partition %d file %s\n\r", rd_part, rd_name);
+	printf("Selected ramdisk: %s from partition %d\n\r", rd_name, rd_part);
 
     /* if the F0 partition is the same as the requested kernel partition,
      * for now change it to zero to re-use the existing logic.  Should do
@@ -370,7 +381,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     if (rd_part != -1 && rd_part != kern_part)
     {
-	printf("Warning: palo does not support ramdisk on different"
+	die("ERROR:: palo does not support ramdisk on different"
 		" partition than kernel\n\r");
     }
 
@@ -400,7 +411,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	else
 	{
 	    if (f.version > 2)
-		printf("Warning: kernel name doesn't end with 32 or 64... Guessing ");
+		printf("Warning: kernel name doesn't end with 32 or 64 -- Guessing... ");
 
 	    kernfd = -1;
 
@@ -419,7 +430,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		}
 		else if (f.kern32_offset != 0 && f.kern64_offset != 0)
 		{
-		    printf("Both kernels available, choosing 32-bit one\n\r");
+		    printf("Both kernels available, choosing 32-bit kernel\n\r");
 		    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
 		}
 		else
@@ -430,12 +441,12 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
 	    if (kernfd == -1 && (pdc_os_bits() & OS_32))
 	    {
-		printf("32\n\r");
+		printf("Choosing 32-bit kernel\n\r");
 		kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
 	    }
 	    else if (kernfd == -1 && (pdc_os_bits() & OS_64))
 	    {
-		printf("64\n\r");
+		printf("Choosing 64-bit kernel\n\r");
 		kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
 	    }
 	}
@@ -444,8 +455,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	/* no need to seek() -- we're here because of size of prior seekread() */
 	if (!load_kernel(kernfd, &entry, &wide))
 	{
-	    printf("failed to load kernel\n\r");
-	    while(1);
+	    die("ERROR: failed to load kernel\n\r");
 	}
 
 	if (rd_part != -1)
@@ -453,7 +463,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    rdfd = offset_open(bootdev, f.rd_offset, f.rd_sz);
 	    if (!load_rd(rdfd, f.rd_sz))
 	    {
-		printf("failed to load ramdisk - proceeding anyway\n\r");
+		printf("ERROR: failed to load ramdisk - proceeding anyway\n\r");
 	    }
 	}
     }
@@ -462,12 +472,12 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	int kern_fd;
 	int bkern_fd;
 	int part_fd;
+	int mount_fd;
 	struct diskpartition *pp;
 
 	if (kern_part >= MAXPARTS || partition[kern_part - 1].id != 0x83)
 	{
-	    printf("Partition %d, doesn't look like ext2 to me!\n\r",
-		    kern_part);
+	    printf("ERROR: Partition %d must be ext2\n\r", kern_part);
 	    while(1);
 	}
 
@@ -475,29 +485,33 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     
 	part_fd = offset_open(bootdev, 512 * pp->start, 512 * pp->length);
 
-	printf("ext2_mount(partition %d) returns %d\n\r",
-	    kern_part, ext2_mount(part_fd, 0, 0));
+	mount_fd = ext2_mount(part_fd, 0, 0);
+	if (0) printf("ext2_mount(partition %d) returns %d\n\r",
+	    kern_part, mount_fd);
 
 	kern_fd = ext2_open(kern_name);
-	printf("ext2_open(%s) = %d\n\r", kern_name, kern_fd);
+	if (0) printf("ext2_open(%s) = %d\n\r", kern_name, kern_fd);
 	if (kern_fd < 0)
 	{
-	    printf("open %s failed\n\r", kern_name);
+	    printf("ERROR: open %s from partition %d failed\n\r",
+		kern_name, kern_part);
 	    while(1);
 	}
 
 	bkern_fd = byteio_open(kern_fd);
 	if (!load_kernel(bkern_fd, &entry, &wide))
 	{
-	    printf("failed to load kernel\n\r");
-	    while(1);
+	    die("ERROR: failed to load kernel\n\r");
 	}
     }
 
     /* FIXME!!! need to pass command line to kernel */
     /* could theoretically use a function pointer, but they're ugly on PA */
     pdc_default_width(wide);
-    printf("branching to kernel entry point 0x%08x\n\r", entry);
+    printf("Branching to kernel entry point 0x%08x.  If this is the last\n\r"
+	   "message you see, you may need to switch your console.  This is\n\r"
+	   "a common symptom -- search the FAQ and mailing list at parisc-linux.org\n\n\r",
+	   entry);
     return entry;
 }
 /* $Id: ipl.c,v 1.18 2001/06/14 19:39:56 bame Exp $ */

@@ -34,7 +34,7 @@ static int pdc_bootdev_read(int fd,
 	return -1;
     } else if (seek & 0x80000000) {
 	/* an unreliable test */
-	printf("\n\rNote: Boot device can't seek past 2Gb.\n\r");
+	printf("Information: Boot device can't seek past 2Gb (ignore next error).\n\r");
 	return -1;
     }
 
