@@ -405,4 +405,4 @@ struct zeropage {
 #endif
 
 
-/* $Id: copy-pdc.h,v 1.4 2000-02-29 17:43:59 bame Exp $ */
+/* $Id: copy-pdc.h,v 1.5 2000-02-29 17:50:24 bame Exp $ */

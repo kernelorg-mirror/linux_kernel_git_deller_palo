@@ -267,4 +267,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.7 2000-02-29 17:43:59 bame Exp $ */
+/* $Id: ipl.c,v 1.8 2000-02-29 17:50:24 bame Exp $ */
