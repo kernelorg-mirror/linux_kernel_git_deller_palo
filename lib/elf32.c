@@ -5,6 +5,9 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
+#ifdef __hpux
+#   define _LINUX_TYPES_H
+#endif
 #include "common.h"
 #include "load.h"
 

@@ -5,10 +5,17 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
+#ifdef __hpux
+/* prevent inclusion of Linux types.h */
+#   define _LINUX_TYPES_H
+    typedef unsigned long long uint64_t;
+#endif
 #include "common.h"
 #include "load.h"
 
-#include <stdint.h>
+#ifndef __hpux
+#   include <stdint.h>
+#endif
 #include <stdio.h>
 #include <linux/elf.h>
 

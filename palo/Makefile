@@ -9,10 +9,15 @@ INCLUDES=common.h load.h palo.h
 
 ###############{
 
+OS := $(shell uname -s)
 CC=gcc
+ifeq ($(strip ${OS}),HP-UX)
+CFLAGS=-g -O -I../include -I../lib -I../../linux-2.3/include
+else
 CFLAGS=-g -O -I../include -I../lib
+endif
 
-OFILES2=mkbootable.o elf64.o load.o paloio.o som.o elf32.o
+OFILES2=mkbootable.o elf64.o load.o paloio.o som.o elf32.o error.o
 
 # Source sharing with ipl
 VPATH=../lib:.
@@ -32,7 +37,7 @@ mkbootable:	$(OFILES2)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
 
 clean:
-	rm -f palo *.o
+	rm -f palo *.a *.o
 
 distclean: clean
 
