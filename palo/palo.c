@@ -905,7 +905,7 @@ main(int argc, char *argv[])
 	    /* find the F0 partition */
 	    for (f0 = 0; f0 < MAXPARTS; f0++)
 	    {
-		if (ptab[f0].id == 0xf0)
+		if (ptab[f0].id == PALO_PARTITION)
 		    break;
 	    }
 	    if (f0 == MAXPARTS)

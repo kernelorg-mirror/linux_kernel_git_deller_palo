@@ -1,4 +1,4 @@
-/* 
+* 
  * This file is subject to the terms and conditions of the GNU General Public
  * License.  See the file "COPYING" in the main directory of this archive
  * for more details.
@@ -107,10 +107,10 @@ print_ptab_pretty(struct diskpartition *mptab, int maxparts)
 		1 + (mptab[i].start >> mbshift),
 		(mptab[i].start + mptab[i].length) >> mbshift,
 		mptab[i].id,
-		mptab[i].id == 0x83 ? "ext2" :
-			(mptab[i].id == 0x82 ? "swap" :
-				(mptab[i].id == 0xfd ? "RAID" : 
-					(mptab[i].id == 0xf0 ? "Palo" : "Unknown"))));
+		mptab[i].id == LINUX_EXT2_PARTITION ? "ext2" :
+			(mptab[i].id == LINUX_SWAP_PARTITION ? "swap" :
+				(mptab[i].id == LINUX_RAID_PARTITION ? "RAID" : 
+					(mptab[i].id == PALO_PARTITION ? "Palo" : "Unknown"))));
     }
 }
 

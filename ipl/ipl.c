@@ -290,7 +290,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int blocked_bootdev;
     int bootdev;
     int wide;
-    int kern_part, rd_part, i, ext2 = 0, f0 = -1;
+    int kern_part, rd_part, i, ext2 = 0, palo_part = -1;
     char kern_name[128], rd_name[128];
     char kern_fullname[128];
     int ok = 1;
@@ -454,13 +454,13 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
      */
     for (i = 0; i < sizeof partition / sizeof partition[0]; i++)
     {
-	if (partition[i].id == 0xf0)
+	if (partition[i].id == PALO_PARTITION)
 	{
-	    f0 = i + 1;
-	    if (kern_part == f0)
+	    palo_part = i + 1;
+	    if (kern_part == palo_part)
 		kern_part = 0;
 
-	    if (rd_part == f0)
+	    if (rd_part == palo_part)
 		rd_part = 0;
 
 	    break;
@@ -468,9 +468,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     }
 
     if (ext2 && kern_part == 0) {
-	kern_part = f0;
+	kern_part = palo_part;
 	if(rd_part == 0)
-	    rd_part = f0;
+	    rd_part = palo_part;
     }
 
     if (kern_part > 0 && !partitioned)
@@ -583,7 +583,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	struct diskpartition *pp;
 
 	if (kern_part >= MAXPARTS || 
-	    (partition[kern_part - 1].id != 0x83 && partition[kern_part - 1].id != 0xfd && partition[kern_part - 1].id != 0xf0) )
+	    (partition[kern_part - 1].id != LINUX_EXT2_PARTITION &&
+	     partition[kern_part - 1].id != LINUX_RAID_PARTITION &&
+	     partition[kern_part - 1].id != PALO_PARTITION) )
 	{
 	    printf("ERROR: Partition %d must be ext2\n", kern_part);
 	    while(1);
