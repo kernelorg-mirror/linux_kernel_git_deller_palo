@@ -58,6 +58,7 @@ extern void movemem(const unsigned source, unsigned dest, unsigned n);
 extern char *my_strcmp(char *name1, char *name2, char token);
 /* Should src be const?  why pointers in this one? */
 extern void my_strcpy(char *dest, char *src);
+extern void my_strcat(char *dest, char *src);
 extern void screwed(void);
 extern void mprintf(char *s,...);
 extern char *nindex(char *s, char c, int len);

@@ -1,5 +1,5 @@
 /*
- * $Id: ipl.c,v 1.2 1999-10-27 22:30:17 bame Exp $
+ * $Id: ipl.c,v 1.3 1999-10-28 16:22:59 bame Exp $
  *
  *-----------------------------------------------------------------------------
  *
@@ -41,6 +41,8 @@
  *
  */
 
+#define IFDEBUG		 if (0)
+
 #define VERSION "0.1"
 
 #define ADJ_LOW(x)  ((x) & ~0xc0000000)
@@ -76,15 +78,6 @@ int do_not_use_IODC = 0;	/* if set, then IODC is not any longer available */
 
 unsigned initrd_start = 0;	/* will be given to kernel ! */
 unsigned initrd_end = 0;
-
-/* if we have interactive mode, then ask for a command-line */
-static void query_commandline(int is_interactive)
-{
-    /* query the command-line */
-    mprintf("\nPlease enter the command-line: \n");
-    enter_text(commandline, sizeof (commandline) - 1);
-    mprintf("\n\n");
-}
 
 /*
  * If this is a SOM kernel, load it and return 1 setting the entry_point
@@ -307,7 +300,7 @@ static void init_commandline(lif_entry *lifdir, int ndir)
     /* is 1 sector (256 bytes), the new CMDLINE file should always */
     /* replace the old until it gets illegally large. */
     lif_commandline = lif_lookupname(lifdir, ndir, "CMDLINE");
-    mprintf("LIF CMDLINE %sfound\n", lif_commandline ? "" : "not ");
+    IFDEBUG mprintf("LIF CMDLINE %sfound\n", lif_commandline ? "" : "not ");
     if (lif_commandline != NULL && lif_commandline->len > 1)
     {
 	mprintf("ERROR! LIF CMDLINE is more than 1 sector - ignoring it! (%d)\n",
@@ -319,9 +312,11 @@ static void init_commandline(lif_entry *lifdir, int ndir)
 
     if (lif_commandline != NULL)
     {
+	mprintf("Reading CMDLINE...");
 	/* OK we have a good LIF command line file, grab its contents */
 	bd_seek(lif_commandline->start * LIF_SECTOR_SIZE);
 	bd_read(&commandline, 1 * LIF_SECTOR_SIZE);
+	mprintf("done.\n");
 
 	/* Let's null-terminate the string at the nuline */
 	if ((ptr = nindex(commandline, '\n', sizeof commandline)) != NULL)
@@ -329,55 +324,130 @@ static void init_commandline(lif_entry *lifdir, int ndir)
 	/* else what if this fails????? */
 
 	/* and show it to the user */
-	mprintf("CMDLINE: %s\n", commandline);
+	IFDEBUG mprintf("CMDLINE: %s\n", commandline);
     }
     else
     {
-        mprintf("Using built-in default command line: %s\n", commandline);
+        IFDEBUG mprintf("Using built-in default command line: %s\n", commandline);
     }
 
     /* if no command line file was found, use the value initialized */
 }
 
-static void interact(lif_entry *lifdir, int ndir)
+/*
+ * copy a string ending in either a blank (LIF), a nuline (user input),
+ * or a zero (C) up to
+ * at most 'len' bytes in length.  Always be sure dest is zero-terminated.
+ */
+static void my_lifstrncpy(char *dest, const char *src, int len)
 {
-    mprintf("Interactive not available\n");
-    screwed();
-#if 0
-	j = 0;
-	for (i = 0; i < ndir; i++)
-	{
-	    if (lifdir[i].type == LIF_VMLINUX_TYPE)
-	    {
-		mprintf("%d\t%s\n", j++, lifdir[i].name);
+    while (len-- && *src != ' ' && *src != '\0' && *src != '\n')
+    {
+        *dest++ = *src++;
+    }
+    *dest++ = '\0';
+}
+
+static int interact(lif_entry *lifdir, int ndir)
+{
+    int i, j;
+    char buf[80];
+    char remainder[LIF_SECTOR_SIZE];		/* for buffering commandline */
+    char kname[20];
+    char *ptr;
+
+    /* list names of kernels in this LIF volume */
+    mprintf("\n\tKernel\tNumber\n\t------\t------\n");
+    j = 0;
+    for (i = 0; i < ndir; i++)
+    {
+	if (lifdir[i].type == LIF_VMLINUX_TYPE) {
+	    mprintf("\t");
+	    for (ptr = lifdir[i].name;
+	    		ptr - lifdir[i].name < sizeof lifdir[i].name &&
+			*ptr != ' ';
+			ptr++) {
+		mprintf("%c", *ptr);
 	    }
+	    mprintf("\t%d\n", j++);
+	}
+    }
+
+    if (j == 0) {
+	mprintf("No Linux kernel images, LIF type %d, found!\n", LIF_VMLINUX_TYPE);
+	screwed();
+    }
+
+    mprintf("Choose a kernel by number or name\nPALO> ");
+    my_strcpy(buf, "0");
+    enter_text(buf, sizeof buf - 1);
+    mprintf("\n");
+
+#define ISDIGIT(c) ((c) >= '0' && (c) <= '9')
+
+    /* qualify the number */
+    if (ISDIGIT(buf[0])) {
+	lif_entry *l_vmlinux = NULL;
+
+        if (ISDIGIT(buf[1])) {
+	    mprintf("Only single-digit numbers are supported\n");
+	    return 0;
 	}
 
-	if (j == 0)
-	{
-	    mprintf("No Linux kernel images, LIF type %d, found!\n", LIF_VMLINUX_TYPE);
-	    screwed();
-	}
+	/* got a good number, find the kernel's name */
+	j = buf[0] - '0';
 
-	/* In a bit, let user choose kernel number here, when interactive */
-	/* For now, force to use #0 */
-	j = 0;
-	for (i = 0; i < ndir; i++)
-	{
-	    if (lifdir[i].type == LIF_VMLINUX_TYPE && j-- == 0)
-	    {
+	for (i = 0; i < ndir; i++) {
+	    if (lifdir[i].type == LIF_VMLINUX_TYPE && j-- == 0) {
 		/* remember where this is */
 		l_vmlinux = &lifdir[i];
 		break;
 	    }
 	}
-#endif
+
+	if (l_vmlinux == NULL) {
+	    mprintf("Kernel #%c not found\n", buf[0]);
+	    return 0;
+	}
+
+	my_lifstrncpy(kname, l_vmlinux->name, sizeof l_vmlinux->name);
+    }
+    else /* user gave a string instead */ {
+        my_lifstrncpy(kname, buf, sizeof kname - 1);
+	if (lif_lookupname(lifdir, ndir, kname) == NULL) {
+	    mprintf("Kernel '%s' not found\n", kname);
+	    return 0;
+	}
+    }
+    IFDEBUG mprintf("DEBUG: User specified kernel is named '%s'\n", kname);
+
+    /* modify the commandline to reflect this choice */
+    /* first find the end of the current kernel name */
+    for (ptr = commandline; *ptr != ' ' && *ptr != '\n' && *ptr != '\0'; ptr++) {
+    }
+
+    /* copy the remainder of the commandline to temporary storage */
+    my_strcpy(remainder, ptr);
+
+    /* copy kname to commandline */
+    my_strcpy(commandline, kname);
+    /* add a blank just in case */
+    my_strcat(commandline, " ");
+    /* append the saved remainder */
+    my_strcat(commandline, remainder);
+
+    IFDEBUG mprintf("DEBUG: modified command line: '%s'\n", commandline);
+    mprintf("Enter the command line:\nPALO> ");
+    enter_text(commandline, sizeof commandline - 1);
+    mprintf("\n");
+    return 1;
 }
 
 static void parse_check_load(lif_entry *lifdir, int ndir)
 {
     char *ptr;
     char *undo = NULL;
+    char kname[20];
     lif_entry *lif_vmlinux;
     t_bootdata *bootdata;
 
@@ -388,34 +458,37 @@ static void parse_check_load(lif_entry *lifdir, int ndir)
 	*ptr = '\0';
     }
 
-    lif_vmlinux = lif_lookupname(lifdir, ndir, commandline);
+    my_strcpy(kname, commandline);
+
+    /* restore the command line */
+    if (undo != NULL)
+	*undo = ' ';
+
+    lif_vmlinux = lif_lookupname(lifdir, ndir, kname);
 
     if (lif_vmlinux == NULL)
     {
-	mprintf("ERROR: kernel '%s', not found\n", commandline);
+	mprintf("ERROR: kernel '%s', not found\n", kname);
 	return 0;
     }
 
     if (lif_vmlinux->start * LIF_SECTOR_SIZE < bd_tell())
     {
 	mprintf("ERROR: kernel '%s' must be located after CMDLINE file\n",
-		commandline);
+		kname);
 	return 0;
     }
-
-    /* restore the command line */
-    if (undo != NULL)
-	*undo = ' ';
 
     /* At some point, need to do the same stuff for the RAMDISK */
     /* but for now, let's get the kernel going */
 
     flush_all_caches();
-    mprintf("Loading kernel file...");
+    mprintf("Reading kernel file...");
     bd_seek(lif_vmlinux->start * LIF_SECTOR_SIZE);
     bd_read(TEMP_KERNEL_LOCATION,
 	    lif_vmlinux->len * LIF_SECTOR_SIZE);
     mprintf("done.\n");
+    mprintf("Commandline: '%s'\n", commandline);
     flush_all_caches();
 
     if (!prepare_kernel())
@@ -482,12 +555,12 @@ void IPL_main(unsigned is_interactive, unsigned next_addr)
     chassis_write(OSTAT_INIT, 0xCEC0);	/* bootstrap loaded */
     chassis_write(OSTAT_INIT, 0xCED0);	/* bootstrap in main */
 
-    mprintf("\n------------------------------------------------------------------------------\n\n");
-    mprintf("PALO - PARISC/Linux Bootstrap Version "
+    mprintf("------------------------------------------------------------------------------\n");
+    mprintf("\tPALO - PARISC/Linux Bootstrap Version "
 		VERSION " (%sinteractive)\n",
 		is_interactive ? "" : "non-");
-    mprintf("By Paul Bame, Helge Deller & Jason Eckhardt\n");
-    mprintf("Built " IPL_BLD_DATE " by " IPL_BLD_GUY "@" IPL_BLD_HOST "\n\n");
+    mprintf("\t\tBy Paul Bame, Helge Deller & Jason Eckhardt\n");
+    mprintf("\tBuilt " IPL_BLD_DATE " by " IPL_BLD_GUY "@" IPL_BLD_HOST "\n\n");
 
     /* This next_addr stuff is a hack, why not wrap it in a simple brk()? */
     next_addr = bd_init(next_addr);	/* setup boot-device I/O buffer */
@@ -512,7 +585,10 @@ void IPL_main(unsigned is_interactive, unsigned next_addr)
     {
 	while (1)
 	{
-	    interact(lifdir, ndir);
+	    /* interact until we get a syntactically sound command line */
+	    while (!interact(lifdir, ndir))
+	    	;
+	    /* then try to parse and load it */
 	    parse_check_load(lifdir, ndir);
 	}
     }

@@ -87,6 +87,15 @@ void my_strcpy(char *dest, char *src)
     while (*src);
 }
 
+void my_strcat(char *dest, char *src)
+{
+    /* go to end of 'dest' string */
+    while (*dest != '\0')
+        dest++;
+
+    my_strcpy(dest, src);
+}
+
 void screwed(void)
 {
     int i, j;
@@ -121,7 +130,7 @@ void mprintf(char *s,...)
 
     va_start(ap, s);
 
-    while (c = *s++)
+    while ((c = *s++))
     {
 	if (c == '%')
 	{
