@@ -9,39 +9,16 @@
 # There is a good reason for using "-fwritable-strings", don't delete it.
 #
 
-CC      = gcc -I${TOPDIR}/include
+all: topcheck palo/palo ipl/ipl
 
-# RELOC is in HEX and defines to where the IPL-Bootloader will be
-# relocated at run-time (You also have to change the value in main.S !)
-# ??????????
-RELOC = 0x500000
+palo/palo:
+	cd palo && make KERNEL=${TOPDIR}
 
-BOOT_CFLAGS	= -O2 -fwritable-strings -mdisable-fpregs -Wall
-BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC) +vnocompatwarnings -e '$$START$$'
-
-CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) -Wall
-# CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES)
-
-INCLUDES = 
-
-HEADERS =	copy-pdc.h
-CFILES  =	ipl.c vsprintf.c lib.c byteio.c pdc_bootio.c fileio.c \
-			offset.c ext2.c pdc_cons.c diskpart.c load.c \
-			som.c elf32.c elf64.c
-SFILES  =	crt0.S
-
-OCFILES =	$(CFILES:.c=.o)
-OSFILES =	$(SFILES:.S=.o)
-OFILES  =	$(OCFILES) $(OSFILES)
-
-PCFILES = palo.c error.c diskpart.c unwind.c load.c som.c elf32.c elf64.c \
-		paloio.c
-POFILES = $(PCFILES:.c=.o)
-
-all: topcheck palo ipl
+ipl/ipl:
+	cd ipl && make KERNEL=${TOPDIR}
 
 lifimage:	all Makefile topcheck
-	palo -s -b ipl -k ${TOPDIR}/vmlinux \
+	./palo/palo -s -b ipl/ipl -k ${TOPDIR}/vmlinux \
 		-c "0/vmlinux HOME=/ TERM=LINUX root=/dev/nfs nfsroot=15.1.49.59" \
 		lifimage
 
@@ -51,35 +28,12 @@ topcheck:
 	    false; \
 	fi
 
-fake.disk: palo ipl Makefile ${L}/vmlinux
-	palo -c "foo bar bazzzzz" \
-		-b ipl \
-		-I fake.disk
-
-foo: palo ipl Makefile ${L}/vmlinux
-	palo -c "foo bar bazzzzz" \
-		-k ${L}/vmlinux \
-		-b ipl \
-		-r ${L}/ramdisk.bin \
-		-s foo
-
-palo: $(POFILES)
-	$(CC) -Wl,-N $(CFLAGS) $(LDFLAGS) -o palo $(POFILES)
-
-ipl: $(OFILES) Makefile
-	$(LD) $(BOOT_LDFLAGS) $(OSFILES) $(OCFILES) -o ipl
-
-ipl.o:	copy-pdc.h bld_info.h
-
-bld_info.h:
-	@echo \#define IPL_BLD_DATE \"`date`\" >> bld_info.h
-	@echo \#define IPL_BLD_HOST \"`hostname`\" >> bld_info.h
-	@echo \#define IPL_BLD_GUY \"`whoami`\" >> bld_info.h
-
 clean:
-	rm -f *.o ipl palo
+	rm -f lifimage
+	cd ipl && make clean
+	cd palo && make clean
 
-dep: bld_info.h
-	$(CPP) $(INCLUDES) -M *.c > .depend
-
-include .depend
+distclean:
+	rm -f lifimage
+	cd ipl && make distclean
+	cd palo && make distclean

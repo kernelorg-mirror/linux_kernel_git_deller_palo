@@ -1,0 +1,15 @@
+If you are cross compiling on x86 for parisc:
+
+    You will probably have choose a different x-compiler (CC, LD)
+    in ipl/Makefile
+
+	1) cd palo && make KERNEL=x86-kernel-source-directory
+
+    This produces a 'palo' which is run-able on x86
+
+	2) cd ipl && make KERNEL=parisc-kernel-source-directory
+
+    This produces an 'ipl' which will boot on parisc, once loaded
+    on the boot medium by palo
+
+*********** I have not  personally tested the cross-compile stuff!!!! ******

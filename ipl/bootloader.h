@@ -1,0 +1,78 @@
+/* 
+ * This file is subject to the terms and conditions of the GNU General Public
+ * License.  See the file "COPYING" in the main directory of this archive
+ * for more details.
+ *
+ * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
+ */
+#undef __KERNEL__
+#include "common.h"
+#include <linux/types.h>
+#include <stddef.h>
+
+#define MAX_FD 20
+
+struct bootfs {
+	int	fs_type;
+	int	blocksize;
+	
+	int	(*mount)(long dev, long partition_start, long quiet);
+
+	int	(*open)(const char *filename);
+	int	(*bread)(int fd, long blkno, long nblks, char *buf);
+	void	(*close)(int fd);
+};
+
+
+typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
+typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
+
+extern int Debug;
+
+/* pdc_bootio.c */
+int pdc_bootdev_open(void);
+
+/* byteio.c */
+int byteio_open(int otherfd);
+
+/* fileio.c */
+int fileio_open(describe_t describef, read_t readf);
+int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr);
+void describe(int fd, int *bufalign, int *blocksize);
+
+/* ext2.c */
+int ext2_mount(long cons_dev, long p_offset, long quiet);
+int ext2_open(const char *filename);
+
+/* lib.c */
+void blockprint(int zero_offset, char *buf, int nbytes);
+char *malloc_aligned(int nbytes, int align);
+char *malloc(int nbytes);
+char *strpbrk(const char *cs, const char *ct);
+size_t strspn(const char *s, const char *accept);
+char *strtok(char *s, const char *ct);
+int strncmp(const char *cs, const char *ct, size_t count);
+void *memset(void *s, int c, size_t count);
+int streq(const char *a, const char *b);
+char *strcpy(char *dest, const char *src);
+char *strcat(char *dest, const char *src);
+void bzero(char *p, size_t len);
+void *memcpy(void *d, const void *s, size_t len);
+size_t strlen(const char *s);
+size_t strnlen(const char *s, size_t count);
+extern char *enter_text(char *txt, int maxchars);
+
+/* vsprintf.c */
+int vsprintf(char *buf, const char *fmt, va_list args);
+int sprintf(char *buf, const char *fmt, ...);
+
+/* pdc_cons.c */
+int getchar(void);
+void puts(const char *s);
+void putchar(char c);
+int printf(const char *fmt, ...);
+
+/* offset.c */
+int offset_open(int otherfd, int offset, int length);
+
+/* $Id: bootloader.h,v 1.1 2000/02/29 17:41:28 bame Exp $ */
