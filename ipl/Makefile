@@ -25,8 +25,6 @@ CFLAGS	= -I${PA}/include -I../lib \
 		-O2 -fwritable-strings -mdisable-fpregs -Wall
 LDFLAGS  = -N -Ttext 0x500000 -e '$$START$$'
 
-PA=/usr/src/linux
-
 all:	ipl
 
 ktest:

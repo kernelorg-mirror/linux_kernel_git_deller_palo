@@ -32,7 +32,7 @@ NATIVE=/usr/src/linux
 # Set RAMDISK to a ramdisk image to in order to load the ramdisk on the
 # boot medium and make the default kernel command line to use it
 #
-# RAMDISK = ${PA}/ramdisk.bin
+RAMDISK = ${PA}/ramdisk.bin
 
 #
 # Set NFSROOT to the IP address of your NFS root server to make
@@ -41,7 +41,7 @@ NATIVE=/usr/src/linux
 # as far as palo is concerned anyway, this Makefile doesn't help you
 # do that and I'm not sure the kernel's very good at it right now either.
 #
-NFSROOT = 15.1.49.59
+# NFSROOT = 15.1.49.59
 
 ifneq ($(strip ${RAMDISK}),)
     PALOSTUFF=-r ${RAMDISK}
@@ -66,10 +66,12 @@ ktest:
 	fi
 
 makepalo:
-	cd palo && make NATIVE=${NATIVE} PA=${PA}
+	export PA=${PA}; export NATIVE=${NATIVE}; cd palo && make
 
 makeipl:
-	cd ipl && make NATIVE=${NATIVE} PA=${PA}
+	#export PA=${PA}; export NATIVE=${NATIVE}; env | sort
+	#false
+	export PA=${PA}; export NATIVE=${NATIVE}; cd ipl && make
 
 lifimage:	all Makefile lifimage-only
 
