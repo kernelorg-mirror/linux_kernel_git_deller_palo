@@ -40,7 +40,7 @@ getchar(void)
 void
 puts(const char *s)
 {
-    DECLARE_ALIGNED_STRING(iodc_string, 128, 64);
+    DECLARE_ALIGNED_STRING(iodc_string, 1024, 64);
     unsigned iodc_retbuf[32];
     int r;
 
@@ -76,7 +76,7 @@ putchar(char c)
 
 int printf(const char *fmt, ...)
 {
-	char buf[128];
+	char buf[1024];
 	va_list args;
 	int i;
 
