@@ -5,6 +5,7 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
+#include <stdarg.h>
 #include <stddef.h>
 #include <asm/pdc.h>
 #include "bootloader.h"
@@ -22,8 +23,115 @@
 static int die(const char *s)
 {
     puts(s);
-    puts("\r\n");
+    puts("\n\r");
     while(1);
+}
+
+static int firmware_is_wide;
+static long long mem_pdc;
+
+void
+firmware_init(int started_wide)
+{
+    mem_pdc = PAGE0->mem_pdc;
+    mem_pdc |= (unsigned long long) PAGE0->mem_pdc_hi << 32;
+
+    firmware_is_wide = started_wide;
+}
+
+/* pdc_result[] is big enough for either narrow or wide calls */
+static unsigned pdc_result[64] __attribute__ ((aligned (8)));
+static char iodc_string[128]   __attribute__ ((aligned (64)));
+
+struct wide_stack {
+	unsigned long long arg0;
+	unsigned long long arg1;
+	unsigned long long arg2;
+	unsigned long long arg3;
+	unsigned long long arg4;
+	unsigned long long arg5;
+	unsigned long long arg6;
+	unsigned long long arg7;
+	unsigned long long arg8;
+	unsigned long long arg9;
+	unsigned long long arg10;
+	unsigned long long arg11;
+	unsigned long long arg12;
+	unsigned long long arg13;
+	unsigned long long frame_marker[2];	/* rp, previous sp */
+	unsigned long long sp;
+	/* in reality, there's nearly 8k of stack after this */
+};
+
+static int
+firmware_call(unsigned long long fn, ...)
+{
+    va_list args;
+    int r;
+
+    if (firmware_is_wide)
+    {
+	extern struct wide_stack real_stack;
+	extern unsigned int real64_call_asm(unsigned long long *,
+					    unsigned long long *, 
+					    unsigned long long);
+
+	va_start(args, fn);
+	real_stack.arg0 = va_arg(args, unsigned long);
+	real_stack.arg1 = va_arg(args, unsigned long);
+	real_stack.arg2 = va_arg(args, unsigned long);
+	real_stack.arg3 = va_arg(args, unsigned long);
+	real_stack.arg4 = va_arg(args, unsigned long);
+	real_stack.arg5 = va_arg(args, unsigned long);
+	real_stack.arg6 = va_arg(args, unsigned long);
+	real_stack.arg7 = va_arg(args, unsigned long);
+	real_stack.arg8 = va_arg(args, unsigned long);
+	real_stack.arg9 = va_arg(args, unsigned long);
+	real_stack.arg10 = va_arg(args, unsigned long);
+	real_stack.arg11 = va_arg(args, unsigned long);
+	real_stack.arg12 = va_arg(args, unsigned long);
+	real_stack.arg13 = va_arg(args, unsigned long);
+	va_end(args);
+
+	r = real64_call_asm(&real_stack.sp, &real_stack.arg0, fn);
+    }
+    else
+    {
+	typedef int (*firmware_entry)();
+	unsigned long arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8,
+	    arg9, arg10, arg11, arg12, arg13;
+
+	va_start(args, fn);
+	arg0 = va_arg(args, unsigned long);
+	arg1 = va_arg(args, unsigned long);
+	arg2 = va_arg(args, unsigned long);
+	arg3 = va_arg(args, unsigned long);
+	arg4 = va_arg(args, unsigned long);
+	arg5 = va_arg(args, unsigned long);
+	arg6 = va_arg(args, unsigned long);
+	arg7 = va_arg(args, unsigned long);
+	arg8 = va_arg(args, unsigned long);
+	arg9 = va_arg(args, unsigned long);
+	arg10 = va_arg(args, unsigned long);
+	arg11 = va_arg(args, unsigned long);
+	arg12 = va_arg(args, unsigned long);
+	arg13 = va_arg(args, unsigned long);
+	va_end(args);
+
+	r = (*(firmware_entry) (unsigned int) fn) (arg0, arg1, arg2, arg3, arg4,
+	    arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
+    }
+
+    return r;
+}
+
+void
+convert_from_wide(unsigned *retbuf)
+{
+    if (firmware_is_wide)
+    {
+	*retbuf = *(unsigned long long *)retbuf;
+    }
 }
 
 /* flag=true means enable default wide mode.
@@ -33,44 +141,43 @@ pdc_default_width(int wide)
 {
     int r;
     int mask;
-    unsigned retbuf[32];
 
     /* Ask firmware which default PSW bits we're allowed to set */
-    r = (*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_MASK, retbuf, 0, 0);
 
+    r = firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_MASK, pdc_result);
+    convert_from_wide(pdc_result);
     switch(r)
     {
     case 0:		/* PDC call worked */
-	mask = retbuf[0];
+	mask = pdc_result[0];
 	if (wide && ((mask & DEFAULT_W) == 0))
 	{
-	    die("Firmware does not allow selection of default wide mode.\r\n"
-	    	"Are you trying to boot a 64-bit kernel on a PA1.1 box?"
-	    );
+	    die("Firmware does not allow selection of default wide mode.\n\r"
+	    	"Are you trying to boot a 64-bit kernel on a PA1.1 box?");
 	}
 	/* get the current default bit settings */
-	(*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_DEFAULTS, retbuf, 0, 0);
+	firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_DEFAULTS, pdc_result);
+	convert_from_wide(pdc_result);
 	if (wide)
 	{
 	    if ((mask & DEFAULT_W) == 0)
-		die("Firmware does not allow selection of default wide mode.\r\n"
-		    "Are you trying to boot a 64-bit kernel on a PA1.1 box?"
-		);
-	    retbuf[0] |= DEFAULT_W;
+		die("Firmware does not allow selection of default wide mode.\n\r"
+		    "Are you trying to boot a 64-bit kernel on a PA1.1 box?");
+	    pdc_result[0] |= DEFAULT_W;
 	}
 	else
 	{
-	    retbuf[0] &= ~DEFAULT_W;
+	    pdc_result[0] &= ~DEFAULT_W;
 	}
-	retbuf[0] &= ~DEFAULT_E;
+	pdc_result[0] &= ~DEFAULT_E;
 	/* Ask firmware to set the W bit appropriately */
-	r = (*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_SET_DEFAULTS, retbuf[0], 0, 0);
+	r = firmware_call(mem_pdc, PDC_PSW, PDC_SET_DEFAULTS, pdc_result[0]);
 	if (r < 0)
 	{
-	    printf("PDC_SET_DEFAULTS returns error %d\r\n", r);
+	    printf("PDC_SET_DEFAULTS returns error %d\n\r", r);
 	    die("Requested default wide/narrow mode not set");
 	}
-	printf("Set default PSW W bit to %d\r\n", wide);
+	printf("Set default PSW W bit to %d\n\r", wide);
 	break;
     case -2:	/* unsupported PDC call */
     default:
@@ -82,7 +189,7 @@ pdc_default_width(int wide)
 	}
 	else /* narrow */
 	{
-	    if (0) printf("Warning: narrow mode requested, PDC_PSW call fails\r\n");
+	    if (0) printf("Warning: narrow mode requested, PDC_PSW call fails\n\r");
 	}
 	break;
     }
@@ -91,20 +198,88 @@ pdc_default_width(int wide)
 int
 osbits()
 {
-    int retbuf[32];
     int r;
     int osbits = 0x2;	/* default to 32-bit OS */
 
-    r = (*(firmware_call)PAGE0->mem_pdc) (PDC_MODEL, PDC_MODEL_CAPABILITIES, retbuf, 0, 0);
+    r = firmware_call(mem_pdc, PDC_MODEL, PDC_MODEL_CAPABILITIES, pdc_result);
+    convert_from_wide(pdc_result);
     if (r < 0)
     {
-	printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\r\n");
+	printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\n\r");
     }
     else
     {
-	osbits = retbuf[0];
-	printf("Firmware OS bits = %d\r\n", osbits);
+	osbits = pdc_result[0];
+	printf("Firmware OS bits = %d\n\r", osbits);
     }
 
     return osbits;
+}
+
+int
+pdc_iodc_cin(char *buf, int size)
+{
+    int r;
+
+    struct pz_device *in = (PAGE0->mem_cons.cl_class == CL_DUPLEX) ?
+				&PAGE0->mem_cons : &PAGE0->mem_kbd;
+
+    r = firmware_call(in->iodc_io,
+		in->hpa, ENTRY_IO_CIN,
+		in->spa, in->dp.layers,
+		pdc_result, 0, iodc_string, size, 0);
+
+    if (r >= 0)
+    {
+	convert_from_wide(pdc_result);
+	memcpy(buf, iodc_string, pdc_result[0]);
+	return pdc_result[0];		/* count */
+    }
+
+    return r;				/* r < 0; error */
+}
+
+void
+pdc_iodc_cout(const char *s)
+{
+    int r;
+
+    if (s[0] == 0)
+	/* this test is usually the one to catch overwriting palo with kernel */
+	asm("\npdc_iodc_cout_test1fail: b,n .");
+
+    strcpy(iodc_string, s);
+
+    if (s[0] != iodc_string[0] || s[0] == 0)
+	asm("\npdc_iodc_cout_test2fail: b,n .");
+
+    r = firmware_call(PAGE0->mem_cons.iodc_io,
+		PAGE0->mem_cons.hpa, ENTRY_IO_COUT,
+		PAGE0->mem_cons.spa, PAGE0->mem_cons.dp.layers,
+		pdc_result, 0, iodc_string, strlen(iodc_string), 0);
+
+    if (r != 0)
+	while (1);
+}
+
+int
+pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size)
+{
+    int r;
+
+    r = firmware_call(PAGE0->mem_boot.iodc_io,
+		    PAGE0->mem_boot.hpa, ENTRY_IO_BOOTIN,
+		    PAGE0->mem_boot.spa, PAGE0->mem_boot.dp.layers,
+		    pdc_result, devaddr, memaddr, size, size);
+
+    if (r == 3)	/* EOF */
+    {
+	return 0;			/* count = 0 at EOF */
+    }
+    else if (r >= 0)
+    {
+	convert_from_wide(pdc_result);
+	return pdc_result[0];		/* count */
+    }
+    return r;				/* r < 0; error */
 }

@@ -11,17 +11,13 @@
 #include <asm/byteorder.h>
 #include <linux/genhd.h>
 
-#define PALOVERSION "0.89"
+#define PALOVERSION "0.90"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
 
 /* assume kernel will always be loaded into the "lower" physical memory */
 #define PHYS(virtual)	((virtual) & 0x00ffffff)
-
-#define DECLARE_ALIGNED_STRING(name, length, align) \
-	char _##name[length + align]; \
-	char *name = (char *)(((unsigned)_##name + align - 1) & ~(align - 1))
 
 /* This struct is placed at the start of the boot loader executable.  The
  * "magic" number is the assembly-language branch needed to skip over the
@@ -84,5 +80,5 @@ extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.6 2001/02/14 22:10:20 bame Exp $ */
+/* $Id: common.h,v 1.7 2001/05/14 03:54:22 bame Exp $ */
 #endif /* __COMMON_H */

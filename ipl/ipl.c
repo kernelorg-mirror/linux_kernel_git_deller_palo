@@ -242,7 +242,7 @@ interact(struct firstblock *f)
 }
 
 unsigned
-iplmain(int is_interactive, char *initialstackptr)
+iplmain(int is_interactive, char *initialstackptr, int started_wide)
 {
     extern char _end, _edata;
     int partitioned;
@@ -262,12 +262,14 @@ iplmain(int is_interactive, char *initialstackptr)
     /* heap grows down from initial stack pointer */
     malloc_init(initialstackptr);
 
+    firmware_init(started_wide);
     putchar('p');	/* if you get this p and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
     puts("alo ipl " PALOVERSION " ");
     puts(bld_info);
     puts("\n\r");
-    if (0) printf("iplmain(%d)\n\r", is_interactive);
+    if (0) printf("iplmain(%d, started %s)\n\r", is_interactive,
+	started_wide ? "wide" : "narrow");
     if (0) printf("initial-sp %p\n\r", initialstackptr);
     blocked_bootdev = pdc_bootdev_open();
     bootdev = byteio_open(blocked_bootdev);
@@ -413,4 +415,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.15 2001/03/14 00:39:28 bame Exp $ */
+/* $Id: ipl.c,v 1.16 2001/05/14 03:54:21 bame Exp $ */

@@ -25,12 +25,14 @@ $START$:
 continue:
 	ssm	0,%r0
 
-	;! nuke the W bit
+	;! nuke the W bit, saving original value
 	.level 2.0
-#define PSW_W_SM 0x200
+#define PSW_W_SM	0x200
+#define PSW_W_BIT       36
 	rsm	PSW_W_SM, %r1
 
 	.level 1.1
+	extrw,u	%r1, PSW_W_BIT-32, 1, %r1
 
 	;! find out where we were loaded
 	blr	0,%arg1
@@ -71,8 +73,9 @@ limit_ok:
 	;! push a stack frame
 	ldo	64(%sp), %sp
 
-	;! save arg0 from the firmware
+	;! save arg0 from the firmware and original PSW-W bit value
 	stw	%arg0, -64(%sp)
+	stw	%r1, -60(%sp)
 
 	ldil	L%$START$, %arg0
 	ldo	R%$START$(%arg0), %arg0
@@ -88,8 +91,9 @@ limit_ok:
 	bl	memmove, %r2
 	nop
 
-	/* restore saved arg0 from firmware */
+	/* restore saved arg0 from firmware and original PSW-W bit */
 	ldw	-64(%sp), %arg0
+	ldw	-60(%sp), %arg2
 
 	.import iplmain,code
 	;! call iplmain via a register so we can jump from PIC space
@@ -105,7 +109,7 @@ limit_ok:
 	copy	%r10, %arg1
 
 call_iplmain:
-	;! kernel-entry = iplmain(interactive, end_address (ignore this), free-ptr)
+	;! kernel-entry = iplmain(interactive, free-ptr, started-wide)
 	bv	0(%r3)
 	nop
 ret_iplmain:
@@ -179,6 +183,61 @@ mmret:
 	bv,n		%r0(%rp)
 	nop
 
+/************************ 64-bit real-mode calls ***********************/
+/* Called in narrow mode; switches to wide mode for PDC or IODC call */
+#define REG_SZ 8
+	.text
+	.export real64_call_asm
+	.level 2.0
+	/* unsigned int real64_call_asm(unsigned long long *sp,
+	 *		unsigned long long *arg0p,
+	 *		unsigned long long fn)
+	 *	sp is value of stack pointer to adopt before calling PDC
+	 *	arg0p points to where saved arg values may be found
+	 *	fn is the PDC/IODC function to call
+	 */
+real64_call_asm:
+	stw	%rp, -20(%sp)		/* save RP */
+	stw	%sp, -8(%arg0)		/* save SP on real-mode stack */
+	copy	%arg0, %sp		/* adopt the real-mode SP */
+
+	/* switch to wide mode */
+1:	mfia	%ret0			/* clear upper part of pcoq */
+	ldo	2f-1b(%ret0), %ret0
+	depdi	0, 31, 32, %ret0
+	bv	(%ret0)
+	ssm	0x200, %r3		/* set W-bit */
+2:
+
+	copy	%arg2, %r31		/* save fn */
+	depd	%arg3, 31, 32, %r31	/* merge in hi part */
+
+	ldo	64(%arg1), %r29		/* set up the new ap */
+
+	/* load up the arg registers from the saved arg area */
+	/* 64-bit calling convention passes first 8 args in registers */
+	ldw	0*REG_SZ+4(%arg1), %arg0	/* note overwriting arg0 */
+	ldw	2*REG_SZ+4(%arg1), %arg2
+	ldw	3*REG_SZ+4(%arg1), %arg3
+	ldw	4*REG_SZ+4(%arg1), %r22
+	ldw	5*REG_SZ+4(%arg1), %r21
+	ldw	6*REG_SZ+4(%arg1), %r20
+	ldw	7*REG_SZ+4(%arg1), %r19
+	ldw	1*REG_SZ+4(%arg1), %arg1	/* do this one last! */
+
+	ldil	L%r64_ret, %rp
+	ldo	R%r64_ret(%rp), %rp
+	bv	0(%r31)
+	nop
+
+r64_ret:
+	mtsm	%r3			/* return to narrow mode */
+
+	ldw	-8(%sp), %sp		/* restore SP */
+	ldw	-20(%sp), %rp		/* restore RP */
+	bv	0(%rp)
+	nop
+
 	.data
 	.align 4
 	.export $global$, data
@@ -193,3 +252,9 @@ rd_start:
 	.blockz 4
 rd_end:
 	.blockz 4
+
+	.section	.bss
+	.export real_stack
+	.align	64
+real_stack:
+	.block	8192

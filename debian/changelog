@@ -1,3 +1,12 @@
+palo (0.90) unstable; urgency=low
+
+  * Added support for calling PDC/IODC in wide mode (i.e., for
+    Superdome).  PALO ipl continues to run in narrow mode on all
+    platforms, except that PDC/IODC calls are made in the mode ipl was
+    started in.
+
+ -- Bjorn Helgaas <bjorn_helgaas@hp.com>  Tue, 15 May 2001 13:17:21 -0600
+
 palo (0.89) unstable; urgency=high
 
 

@@ -24,7 +24,12 @@ struct bootfs {
 };
 
 
-typedef int (*firmware_call)();
+/* pdc_misc.c */
+void firmware_init(int started_wide);
+void pdc_default_width(int wide);
+int pdc_iodc_cin(char *buf, int size);
+void pdc_iodc_cout(const char *c);
+int pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size);
 
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
 typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
@@ -81,4 +86,4 @@ int printf(const char *fmt, ...);
 /* offset.c */
 int offset_open(int otherfd, int offset, int length);
 
-/* $Id: bootloader.h,v 1.3 2000/09/05 16:04:15 bame Exp $ */
+/* $Id: bootloader.h,v 1.5 2000/09/21 16:55:04 bame Exp $ */

@@ -14,58 +14,24 @@
 int
 getchar(void)
 {
-    DECLARE_ALIGNED_STRING(iodc_string, 128, 64);
-    unsigned iodc_retbuf[32];
-
-    struct pz_device *in = (PAGE0->mem_cons.cl_class == CL_DUPLEX) ?
-				&PAGE0->mem_cons : &PAGE0->mem_kbd;
-
-    (*(firmware_call)in->iodc_io)(
-		in->hpa,
-		ENTRY_IO_CIN,
-		in->spa,
-		in->dp.layers,
-		(unsigned)iodc_retbuf,
-		0,
-		(unsigned)iodc_string,
-		1,
-		0);
-
-    if (iodc_retbuf[0] == 0)
-	return 0;
+    char buf;
+    int count;
+    
+    count = pdc_iodc_cin(&buf, 1);
+    if (count > 0)
+    {
+	return buf;
+    }
     else
-	return iodc_string[0];
+    {
+	return 0;		/* got nothing, or error */
+    }
 }
 
 void
 puts(const char *s)
 {
-    DECLARE_ALIGNED_STRING(iodc_string, 1024, 64);
-    unsigned iodc_retbuf[32];
-    int r;
-
-    if (s[0] == 0)
-	/* this test is usually the one to catch overwriting palo with kernel */
-	asm("\nputs_test1fail: b,n .");
-
-    strcpy(iodc_string, s);
-
-    if (s[0] != iodc_string[0] || s[0] == 0)
-	asm("\nputs_test2fail: b,n .");
-
-    r = (*(firmware_call)PAGE0->mem_cons.iodc_io)(
-		PAGE0->mem_cons.hpa,
-		ENTRY_IO_COUT,
-		PAGE0->mem_cons.spa,
-		PAGE0->mem_cons.dp.layers,
-		(unsigned)iodc_retbuf,
-		0,
-		(unsigned)iodc_string,
-		strlen(iodc_string),
-		0);
-
-    if (r != 0)
-	while (1);
+    pdc_iodc_cout(s);
 }
 
 void
