@@ -1,3 +1,10 @@
+palo (0.93) unstable; urgency=low
+
+  * Fix boot loader "guess" logic to be smarter on dual-width-capable
+    machines when only one kernel is available.
+
+ -- Paul Bame <bame@debian.org>  Thu, 28 Jun 2001 13:35:17 -0600
+
 palo (0.92) unstable; urgency=low
 
   * Removed SOM loader code

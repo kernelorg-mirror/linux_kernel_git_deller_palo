@@ -25,6 +25,7 @@ struct bootfs {
 
 
 /* pdc_misc.c */
+void die(const char *);
 void firmware_init(int started_wide);
 void pdc_default_width(int wide);
 int pdc_cons_duplex();

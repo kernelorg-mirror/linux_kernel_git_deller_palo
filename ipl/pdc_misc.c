@@ -20,7 +20,7 @@
 #define PDC_RETURN_DEFAULTS 1
 #define PDC_SET_DEFAULTS 2
 
-int die(const char *s)
+void die(const char *s)
 {
     puts(s);
     puts("\n\r");

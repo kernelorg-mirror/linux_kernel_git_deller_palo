@@ -402,12 +402,38 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    if (f.version > 2)
 		printf("Warning: kernel name doesn't end with 32 or 64... Guessing ");
 
-	    if (pdc_os_bits() & OS_32)
+	    kernfd = -1;
+
+	    if ((pdc_os_bits() & (OS_32|OS_64)) == (OS_32|OS_64))
+	    {
+		printf("\n\rThis box can boot either 32 or 64-bit kernels...\n\r");
+		if (f.kern32_offset == 0 && f.kern64_offset != 0)
+		{
+		    printf("Only see a 64-bit kernel, using that\n\r");
+		    kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
+		}
+		else if (f.kern32_offset != 0 && f.kern64_offset == 0)
+		{
+		    printf("Only see a 32-bit kernel, using that\n\r");
+		    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
+		}
+		else if (f.kern32_offset != 0 && f.kern64_offset != 0)
+		{
+		    printf("Both kernels available, choosing 32-bit one\n\r");
+		    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
+		}
+		else
+		{
+		    die("No kernels found.");
+		}
+	    }
+
+	    if (kernfd == -1 && (pdc_os_bits() & OS_32))
 	    {
 		printf("32\n\r");
 		kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
 	    }
-	    else
+	    else if (kernfd == -1 && (pdc_os_bits() & OS_64))
 	    {
 		printf("64\n\r");
 		kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
