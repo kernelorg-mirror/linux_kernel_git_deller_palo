@@ -252,6 +252,52 @@ partition_transform(int *kern_part, int *rd_part)
 }
 
 static void
+ls(char *path)
+{
+    char  *p, kern_dir[256];
+    const char *dir;
+    int fd, part, part_fd;
+    int ok = 1;
+
+    parse_pfname(path, &part, kern_dir);
+    if ((p = strrchr(kern_dir, '/')) != NULL)
+    {
+	*p++ = '.';
+	*p++ = '\0';
+    }
+    else
+    {
+	chk_strcat(kern_dir, "/.", sizeof kern_dir, &ok);
+    }
+
+    printf("Directory listing of %s\n\n", kern_dir);
+
+    partition_transform(&part, NULL);
+
+    /* partition table starts from zero */
+    part_fd = offset_open(bootdev, 512 * partition[part - 1].start,
+			      512 * partition[part - 1].length);
+    if(ext2_mount(part_fd, 0, 0) == -1) {
+	printf("Failed to mount partition %d\n", part);
+	return;
+    }
+
+    if((fd = ext2_open(kern_dir)) == -1) {
+	printf("Failed to open directory %s\n", kern_dir);
+	return;
+    }
+
+    while((dir = ext2_readdir(fd, 0)) != NULL)
+	if(dir[0] != '.') /* skip hidden files and . and .. */
+	    printf("  %s\n", dir);
+    
+    printf("\n");
+    ext2_close(fd);
+    /* There's no umount ... since the next mount reuses
+     * the current one's data structures ... */
+}
+
+static void
 interact(char *commandline, int *ok)
 {
     char *argv[40], *p;
@@ -282,7 +328,12 @@ interact(char *commandline, int *ok)
 	{
 	    printf("%2d: %s\n", i, argv[i]);
 	}
-	puts("\nEdit which field?\n(or 'b' to boot with this command line, 'r' to restore, 'l' to list dir)? ");
+	puts("\n"
+	    "<#>    edit the numbered field\n"
+	    "'b'    boot with this command line\n"
+	    "'r'    restore command line\n"
+	    "'l'    list dir\n"
+	    "? ");
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
 	enter_text(numbuf, sizeof numbuf - 1);
@@ -302,43 +353,8 @@ interact(char *commandline, int *ok)
 
 	if (numbuf[0] == 'l')
 	{
-	    char  *p, kern_dir[256];
-	    const char *dir;
-	    int fd, part, part_fd;
-	    
-
 	    join(commandline, argc, argv, ok);
-	    parse_pfname(argv[0], &part, kern_dir);
-	    p = strrchr(kern_dir, '/');
-	    *(p+1) = '.';
-	    *(p+2) = '\0';
-
-	    printf("Directory listing of %s\n\n", kern_dir);
-
-	    partition_transform(&part, NULL);
-
-	    part--;		/* partition table starts from zero */
-	    part_fd = offset_open(bootdev, 512 * partition[part].start,
-				      512 * partition[part].length);
-	    if(ext2_mount(part_fd, 0, 0) == -1) {
-		printf("Failed to mount partition %d\n", part);
-		continue;
-	    }
-
-	    if((fd = ext2_open(kern_dir)) == -1) {
-		printf("Failed to open directory %s\n", kern_dir);
-		continue;
-	    }
-
-	    while((dir = ext2_readdir(fd, 0)) != NULL)
-		if(dir[0] != '.') /* skip hidden files and . and .. */
-		    printf("  %s\n", dir);
-	    
-	    printf("\n");
-	    ext2_close(fd);
-	    /* There's no umount ... since the next mount reuses
-	     * the current one's data structures ... */
-
+	    ls(argv[0]);
 	    continue;
 	}
 
@@ -510,6 +526,10 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (interactive)
 	interact(commandline, &ok);
 
+    /* If we have any failures after this, be sure we're interactive
+     * for the re-start */
+    interactive = 1;
+
     strcpy(commandline,
 	    parse(commandline, &kern_part, kern_name, &rd_part, rd_name));
 
@@ -530,7 +550,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     {
 	printf("ERROR: Requesting kernel from partition %d "
 		    "on unpartitioned media!\n", kern_part);
-	while(1);
+	goto restart;
     }
 
     if (rd_part != -1 && rd_part != kern_part)
@@ -610,7 +630,6 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	}
 
 	/* FIXME!!! This *could* overwrite us -- probably should check */
-	/* no need to seek() -- we're here because of size of prior seekread() */
 	if (!load_kernel(kernfd, &entry, &wide))
 	{
 	    die("ERROR: failed to load kernel\n");
