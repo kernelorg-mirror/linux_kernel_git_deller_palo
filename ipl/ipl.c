@@ -72,11 +72,13 @@ parse_pfname(char *s, int *partition, char *name)
     return p2;
 }
 
-static void
+/* return pointer to the commandline minus palo stuff */
+static char *
 parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 {
     char buf[256];
-    char *next;
+    static char lcmd[256];
+    char *suffix1, *suffix2;
 
     /* need a copy to work on */
     strcpy(buf, cmdline);
@@ -84,13 +86,22 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
     *kpart = -1;
     *rdpart = -1;
 
-    next = parse_pfname(buf, kpart, kname);
+    suffix1 = parse_pfname(buf, kpart, kname);
+
+    if (*suffix1 != '\0')
+	suffix1++;
+    strcpy(lcmd, suffix1);
 
     /* see if we have a ramdisk */
-    if ((next = strstr(next, " initrd=")) != NULL)
+    if ((suffix2 = strstr(suffix1, " initrd=")) != NULL)
     {
-	parse_pfname(next + 8, rdpart, rdname);
+	char *suffix3;
+	lcmd[suffix2 - suffix1] = '\0';
+	suffix3 = parse_pfname(suffix2 + 8, rdpart, rdname);
+	strcat(lcmd, suffix3);
     }
+
+    return lcmd;
 }
 
 int
@@ -215,14 +226,13 @@ iplmain(int is_interactive, char *initialstackptr)
     if (f.cmdline[0] != '\0')
 	printf("0/palo-cmdline '%s'\r\n", f.cmdline);
 
-    strcpy(commandline, f.cmdline);
-
     if (f.rd_sz > 0)
 	printf("0/ramdisk %d bytes @ 0x%x\r\n", f.rd_sz, f.rd_offset);
 
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
 		partition, sizeof partition / sizeof partition[0]);
+
 
     if (partitioned)
 	print_ptab(partition, sizeof partition / sizeof partition[0]);
@@ -245,7 +255,9 @@ iplmain(int is_interactive, char *initialstackptr)
 	    enter_text(f.cmdline, sizeof f.cmdline - 1);
 	    puts("\r\n");
 	}
-	parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name);
+
+	strcpy(commandline,
+		parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
 
 	printf("Kernel: partition %d file %s\r\n", kern_part, kern_name);
 
@@ -263,6 +275,12 @@ iplmain(int is_interactive, char *initialstackptr)
 	    printf("ERROR: Requesting kernel from partition %d "
 			"on unpartitioned media!\r\n", kern_part);
 	    while(1);
+	}
+
+	if (rd_part != -1 && rd_part != kern_part)
+	{
+	    printf("Warning: palo does not support ramdisk on different"
+		    " partition than kernel\r\n");
 	}
 
 	if (kern_part == 0)
@@ -330,4 +348,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.4 2000/03/17 19:49:23 bame Exp $ */
+/* $Id: ipl.c,v 1.5 2000/03/19 00:19:54 bame Exp $ */
