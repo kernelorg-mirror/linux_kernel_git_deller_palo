@@ -54,6 +54,7 @@ pdc_default_width(int wide)
 	{
 	    retbuf[0] &= ~DEFAULT_W;
 	}
+	retbuf[0] &= ~DEFAULT_E;
 	/* Ask firmware to set the W bit appropriately */
 	r = (*PAGE0->mem_pdc) (PDC_PSW, PDC_SET_DEFAULTS, retbuf[0], 0, 0);
 	if (r < 0)
