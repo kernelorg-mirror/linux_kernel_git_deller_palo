@@ -11,7 +11,6 @@ backwards, so rewind every time a backwards seek is required).
 While in the PALO directory use <i>palo</i> to
 create a file for sequential booting:
 <pre>
-    $ make
     $ ./palo/palo -s \
 	 -b ipl/ipl \
          -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
@@ -74,7 +73,6 @@ or the x86 will sufficie if you have cross-development tools on it.
 
     <p><li>Change to the PALO directory, and build it if necessary.  Then
     <pre>
-	$ make
 	$ ./palo/palo -I \
 	     -b ipl/ipl \
 	     -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
