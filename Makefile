@@ -9,6 +9,10 @@
 # There is a good reason for using "-fwritable-strings", don't delete it.
 #
 
+ROOT = root=/dev/nfs
+NFSROOT = nfsroot=15.1.49.59
+CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT) $(NFSROOT)
+
 all: topcheck makepalo makeipl
 
 makepalo:
@@ -20,9 +24,7 @@ makeipl:
 lifimage:	all Makefile topcheck lifimage-only
 
 lifimage-only:
-	./palo/palo -s -b ipl/ipl -k ${TOPDIR}/vmlinux \
-		-c "0/vmlinux HOME=/ TERM=LINUX root=/dev/nfs nfsroot=15.1.49.59" \
-		lifimage
+	./palo/palo -s -b ipl/ipl -k ${TOPDIR}/vmlinux -c "$(CMDLINE)" lifimage
 
 topcheck:
 	@if [ -z "$(TOPDIR)" ] ; then \
