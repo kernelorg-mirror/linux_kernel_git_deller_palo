@@ -15,6 +15,12 @@
  */
 #include <linux/types.h>
 
+#ifndef BITS_PER_LONG
+#ifndef __LP64__	/* never build this code LP64! */
+#define BITS_PER_LONG 32
+#endif
+#endif
+
 /* #undef __KERNEL__ */
 #include <asm/byteorder.h>
 #include <linux/ext2_fs.h>
@@ -671,4 +677,4 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.3.2.1 2000/06/05 03:58:48 bame Exp $ */
+/* $Id: ext2.c,v 1.4 2000/07/12 21:20:50 bame Exp $ */
