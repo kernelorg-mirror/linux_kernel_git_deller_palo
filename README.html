@@ -1,5 +1,124 @@
 <title> PALO PA-Risc/Linux Boot Loader </title>
 <h1 align=center> PALO PA-Risc/Linux Boot Loader </h1>
+
+<h2 align=center>Creating Bootp or Tape Boot</h2>
+Sequential media such as tape and bootp are usually un-partitioned,
+though they <i>can</i> be partitioned if you don't mind your extra work
+and decreased boot performance (sequential media can't seek
+backwards, so rewind every time a backwards seek is required).
+
+<p>Build PALO, consult README.CROSSCOMPILE if appropriate.
+While in the PALO directory use <i>palo</i> to
+create a file for sequential booting:
+<pre>
+    $ make
+    $ ./palo/palo -s \
+	 -b ipl/ipl \
+         -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
+	 -k path/to/vmlinux \
+	 file-to-create</pre>
+This creates <b>file-to-create</b> as something which is bootable
+by HP firmware.  This file can be copied to a tape or used by
+bootp or copied to a disk.  <b><i>palo</i>
+must have a real file, not a device,
+as "file-to-create"</b>.
+You may also find "<b>make lifimage</b>" useful.
+
+<p> <b>-s</b> means to create a "sequential" non-partitioned medium.
+<b>-b&nbsp;ipl/ipl</b>
+designates which boot loader to place on the medium,
+which is the file "ipl" in the PALO directory.
+<b>-c&nbsp;commandline</b> designates the default kernel command line
+and it should start with "0/vmlinux" for reasons explained later.
+<b>-k&nbsp;path/to/vmlinux</b> tells <i>palo</i> which kernel file to
+place on the boot medium.
+
+<h2 align=center>Creating and Maintaining Bootable Disks </h2>
+Partitioned media usually refers to disks, in this case disks partitioned
+by <i>fdisk</i> or a compatable program.
+Several steps are required to produce a bootable partitioned disk and
+unfortunately until palinux is self-hosted, this requires access to
+both an x86 Linux box (could be some other type) and your HP development box,
+or the x86 will sufficie if you have cross-development tools on it.
+
+<ol>
+    <li>Plug your SCSI disk into your x86 Linux box.  If you plug in to
+	an already-running box rather than plugging then booting, use
+	a command like this to tell the Linux box about the drive you
+	plugged in:
+	<pre>    echo "scsi add-single-device 0 0 3 0" > /proc/scsi/scsi</pre>
+	The "3" is the SCSI ID of the disk and the other numbers will work
+	for you if you only have a single SCSI controller.  For details
+	read the SCSI-Programming HOWTO.
+
+    <p><li>Use <i>fdisk</i> to (re)partition the disk.  When you are
+    finished, the disk <b>must</b> have a partition of type "F0"
+    somewhere in the first 2Gb.  This is where the boot loader
+    and an optional kernel and ramdisk will be stored, so make it
+    big enough for that -- at least 4Mb (I like 6-10Mb).
+    There must also be an ext2 partition within the first 2Gb
+    where you'll store your Linux kernel.
+
+    <p><li>Use <i>mke2fs</i> to initialize the file system on the
+    ext2 partition you chose to hold your kernel.
+
+    <p><li>Mount the partition, copy your kernel and any other
+    interesting files to it, unmount.
+
+    <p><li>Plug your SCSI disk into an HP-UX box and make sure you
+    can access it through a raw disk device (/dev/rdsk/your-disk).
+    <p>
+    NOTE!!! if you have a pa/linux cross-development environment on
+    x86 Linux, you can perform these steps on that box instead of on HP-UX.
+    Details left to the reader however...
+
+    <p><li>Change to the PALO directory, and build it if necessary.  Then
+    <pre>
+	$ make
+	$ ./palo/palo -I \
+	     -b ipl/ipl \
+	     -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
+	     -k path/to/vmlinux \
+	     /dev/rdsk/your-disk</pre>
+
+    <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
+    along with the boot loader in the "F0" partition.
+    You can omit this if you want, since you'll usually be booting
+    a kernel from an ext2 partition instead.  I like to have a kernel
+    there just in case the ext2 one is lost for some reason.  I
+    call it my <i><b>recovery kernel</b></i>.
+
+    <p> <b>-c&nbsp;5/vmlinux</b> must be changed for your situation.  The
+    number, 5, is the partition number of your ext2 partition as
+    reported by fdisk, the same number you use
+    when you mounted the partition (e.g., "mount /dev/sdb5 /mnt").
+    "/vmlinux" is the path to
+    your kernel executable within your ext2 partition.
+    The special partition number "0" is used to load the "recovery"
+    kernel which you placed into the "F0" partition with <b>-k</b>.
+
+    <p><b>-I</b> tells <i>palo</i> to initialize the PALO boot
+    parameters on the drive rather than preserving any existing
+    parameters.
+</ol>
+
+<p>You now have a partitioned bootable disk, try it!
+
+<p>There is no need to run <i>palo</i> when you change the
+kernel in your ext2 partition because it is located dynamically
+by the PALO boot loader when you boot.  However there are probably
+some tasks which will again require <i>palo</i>.
+
+<p>Once you have a partitioned bootable disk, <i>palo</i>
+can be used to change the default command line or kernel or
+boot loader.  The most common task is probably changing the "recovery"
+kernel:
+    <pre>
+	./palo -k path/to/vmlinux /dev/rdsk/your-disk</pre>
+or command line:
+    <pre>
+	./palo -c "new command line" /dev/rdsk/your-disk</pre>
+But hopefully you won't need to use <i>palo</i> very often.
 <h2 align=center> Goals </h2>
 <ul>
     <li> #1 support target is PA/Linux on a disk by itself
@@ -117,117 +236,3 @@ partition which falls within the first 2G of the medium, in addition
 to having a "sequential" kernel, perhaps best seen as a recovery kernel,
 within the <b>F0</b> partition.
 
-
-<h2 align=center>Creating Bootable Media -- Sequential </h2>
-Sequential media such as tape and bootp are usually un-partitioned,
-though they <i>can</i> be partitioned if you don't mind your extra work
-and decreased boot performance (sequential media can't seek
-backwards, so rewind every time a backwards seek is required).
-
-<p>Build PALO.  While in the PALO directory use <i>palo</i> to
-create a file for sequential booting:
-<pre>
-    ./palo -s \
-	 -b ./ipl \
-         -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
-	 -k path/to/vmlinux \
-	 file-to-create</pre>
-This creates <b>file-to-create</b> as something which is bootable
-by HP firmware.  This file can be copied to a tape or used by
-bootp or copied to a disk.  <b><i>palo</i>
-must have a real file, not a device,
-as "file-to-create"</b>.
-
-<p> <b>-s</b> means to create a "sequential" non-partitioned medium.
-<b>-b&nbsp;ipl</b>
-designates which boot loader to place on the medium,
-which is the file "ipl" in the PALO directory.
-<b>-c&nbsp;commandline</b> designates the default kernel command line
-and it should start with "0/vmlinux" for reasons explained later.
-<b>-k&nbsp;path/to/vmlinux</b> tells <i>palo</i> which kernel file to
-place on the boot medium.
-
-<h2 align=center>Creating and Maintaining Bootable Media -- Partitioned </h2>
-Partitioned media usually refers to disks, in this case disks partitioned
-by <i>fdisk</i> or a compatable program.
-Several steps are required to produce a bootable partitioned disk and
-unfortunately until palinux is self-hosted, this requires access to
-both an x86 Linux box (could be some other type) and your HP development box.
-
-<ol>
-    <li>Plug your SCSI disk into your x86 Linux box.  If you plug in to
-	an already-running box rather than plugging then booting, use
-	a command like this to tell the Linux box about the drive you
-	plugged in:
-	<pre>    echo "scsi add-single-device 0 0 3 0" > /proc/scsi/scsi</pre>
-	The "3" is the SCSI ID of the disk and the other numbers will work
-	for you if you only have a single SCSI controller.  For details
-	read the SCSI-Programming HOWTO.
-
-    <p><li>Use <i>fdisk</i> to (re)partition the disk.  When you are
-    finished, the disk <b>must</b> have a partition of type "F0"
-    somewhere in the first 2Gb.  This is where the boot loader
-    and an optional kernel and ramdisk will be stored, so make it
-    big enough for that -- at least 4Mb (I like 6-10Mb).
-    There must also be an ext2 partition within the first 2Gb
-    where you'll store your Linux kernel.
-
-    <p><li>Use <i>mke2fs</i> to initialize the file system on the
-    ext2 partition you chose to hold your kernel.
-
-    <p><li>Mount the partition, copy your kernel and any other
-    interesting files to it, unmount.
-
-    <p><li>Plug your SCSI disk into an HP-UX box and make sure you
-    can access it through a raw disk device (/dev/rdsk/your-disk).
-    <p>
-    NOTE!!! if you have a pa/linux cross-development environment on
-    x86 Linux, you can perform these steps on that box instead of on HP-UX.
-    Details left to the reader however...
-
-    <p><li>Change to the PALO directory, and build it if necessary.  Then
-    <pre>
-	./palo -I \
-	     -b ./ipl \
-	     -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
-	     -k path/to/vmlinux \
-	     /dev/rdsk/your-disk</pre>
-
-    <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
-    along with the boot loader in the "F0" partition.
-    You can omit the kernel if you want, since you'll be booting
-    one from your ext2 partition instead.  I like to have a kernel
-    there just in case the ext2 one is lost for some reason.  I
-    call it my <i><b>recovery kernel</b></i>.
-
-    <p> <b>-c&nbsp;5/vmlinux</b> must be changed for your situation.  The
-    number, 5, is the partition number of your ext2 partition as
-    reported by fdisk, the same number you use
-    when you mounted the partition (e.g., "mount /dev/sdb5 /mnt").
-    "/vmlinux" is the path to
-    your kernel executable within your ext2 partition.
-    The special partition number "0" is used to load the "recovery"
-    kernel from the "F0" partition.
-
-    <p><b>-I</b> tells <i>palo</i> to initialize the PALO boot
-    parameters on the drive rather than preserving any existing
-    parameters.
-</ol>
-
-<p>You now have a partitioned bootable disk, try it!
-
-<p>There is no need to run <i>palo</i> when you change the
-kernel in your ext2 partition because it is located dynamically
-by the PALO boot loader when you boot.  However there are probably
-some tasks which will again require <i>palo</i>.
-
-<p>Once you have a partitioned bootable disk, <i>palo</i>
-can be used to change the default command line or kernel or
-boot loader.  The most common task is probably changing the "recovery"
-kernel:
-    <pre>
-	./palo -k path/to/vmlinux /dev/rdsk/your-disk</pre>
-or command line:
-    <pre>
-	./palo -c "new command line" /dev/rdsk/your-disk</pre>
-But hopefully you won't need to use <i>palo</i> very often.

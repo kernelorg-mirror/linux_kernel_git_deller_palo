@@ -17,12 +17,12 @@ $START$
 	; save the old psw in cr28 and nuke the W bit
 	ssm	0,%r1
 	mtctl	%r1, %cr28
-#if WIDE_SAVVY_ASSEMBLER
+
+	.level 2.0
 #define PSW_W_SM 0x200
 	rsm	PSW_W_SM, %r1
-#else
-	.word	0x02000e61
-#endif
+
+	.level 1.1
 
 	; find out where we were loaded
 	blr	0,%arg1

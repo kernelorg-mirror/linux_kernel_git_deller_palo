@@ -1,15 +1,13 @@
 If you are cross compiling on x86 for parisc:
 
-    You will probably have choose a different x-compiler (CC, LD)
-    in ipl/Makefile
 
-	1) cd palo && make KERNEL=x86-kernel-source-directory
+    1) cd palo && make KERNEL=x86-kernel-source-directory
 
-    This produces a 'palo' which is run-able on x86
+    2) Choose the correct x-compiler (CC, LD) in ipl/Makefile
 
-	2) cd ipl && make KERNEL=parisc-kernel-source-directory
+    3) cd ipl && make KERNEL=parisc-kernel-source-directory
 
-    This produces an 'ipl' which will boot on parisc, once loaded
-    on the boot medium by palo
+    4) cd .. && make TOPDIR=parisc-kernel-source-directory lifimage-only
 
-*********** I have not  personally tested the cross-compile stuff!!!! ******
+    5) copy 'lifimage' to your bootp directory or to tape or whatever, and
+	boot it.
