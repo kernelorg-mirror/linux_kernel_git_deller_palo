@@ -1,6 +1,7 @@
 palo (0.96) unstable; urgency=low
 
   * Many boot message usability improvements.
+  * Closes: #113651, #114515, #114614, #115350, #114999, #114145
 
  -- Paul Bame <bame@debian.org>  Thu,  1 Nov 2001 16:24:24 -0700
 
