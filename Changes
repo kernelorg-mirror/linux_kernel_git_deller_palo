@@ -1,0 +1,10 @@
+4-June				Paul Bame
+    These changes depend upon using a relatively recent cross-compile
+    environment and *especially* one with include/linux and include/asm:
+
+	Remove dependencies on access to native and pa linux kernel trees
+	for header files.
+
+	Remove dependency on pa linux 'arch/parisc/lib/milli.o'
+
+    Got rid of some compiler warnings.

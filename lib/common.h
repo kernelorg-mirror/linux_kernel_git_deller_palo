@@ -1,3 +1,5 @@
+#ifndef __COMMON_H
+#define __COMMON_H
 /* 
  * This file is subject to the terms and conditions of the GNU General Public
  * License.  See the file "COPYING" in the main directory of this archive
@@ -82,4 +84,5 @@ extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.1 2000/03/08 01:28:07 bame Exp $ */
+/* $Id: common.h,v 1.2.2.1 2000/06/05 03:58:49 bame Exp $ */
+#endif /* __COMMON_H */

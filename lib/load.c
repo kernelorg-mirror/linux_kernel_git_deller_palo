@@ -7,6 +7,11 @@
  */
 #include "common.h"
 #include "load.h"
+#include <stdio.h>
+
+#undef USE_FAST_LOAD
+
+#ifndef USE_FAST_LOAD
 
 int load_loadable(char *target, int fd, struct loadable *loadable)
 {
@@ -39,6 +44,30 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
     return 1;
 }
 
+#else
+
+int load_loadable(char *target, int fd, struct loadable *loadable)
+{
+    int i, n;
+
+#error this code is broken
+    if (1) printf("(fast)load_loadable(%p, %d, %p), nsegs = %d\r\n",
+	target, fd, loadable, loadable->n);
+
+    memset(target, 0, loadable->size);
+    n = seekread(fd, target, loadable->size, loadable->offset0);
+    if (1) printf("Loaded %d bytes at 0x%p\r\n", n, target);
+
+    if (n != loadable->size)
+    {
+	printf("ERROR: executable read() failed\r\n");
+	return 0;
+    }
+
+    return 1;
+}
+#endif
+
 extern int prepare_SOM_loadable(int fd, struct loadable *loadable);
 extern int prepare_ELF32_loadable(int fd, struct loadable *loadable);
 extern int prepare_ELF64_loadable(int fd, struct loadable *loadable);
@@ -57,10 +86,22 @@ int prepare_loadable(int fd, struct loadable *loadable)
 {
     int r = PREPARE_CONTINUE, i;
 
+    memset(loadable, 0, sizeof *loadable);
+
     for (i = 0; prepfn[i] != 0 && r == PREPARE_CONTINUE; i++)
     {
 	r = (*prepfn[i])(fd, loadable);
-	if (1) printf("prepare_loadable %p %d\r\n", prepfn[i], r);
+	if (0) printf("prepare_loadable %d, %p %d\r\n", i, prepfn[i], r);
+    }
+
+    if (0 && r == PREPARE_OK)
+    {
+	printf("pl: offset0 0x%08x, entry 0x%08x, first 0x%08x, size 0x%08x, n %d\n",
+	    loadable->offset0,
+	    loadable->entry,
+	    loadable->first,
+	    loadable->size,
+	    loadable->n);
     }
 
     return (r == PREPARE_OK);

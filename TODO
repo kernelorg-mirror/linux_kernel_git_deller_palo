@@ -1,3 +1,4 @@
+Add code to make HP-bootable ISO9660 media.
 
 Read ext2fs.c code for byte swapping.
 	done

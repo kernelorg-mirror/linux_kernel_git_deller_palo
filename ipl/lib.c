@@ -251,23 +251,14 @@ char *enter_text(char *txt, int maxchars)
 		putchar(' ');
 		putchar(c);
 	    }
-	} else
+	} else if ((pos < maxchars) && c >= ' ')
 	{
-	    if ((pos < maxchars) &&
-		((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-		 (c >= '0' && c <= '9') ||
-		 (c == '/' || c == '&' || c == ',' || c == ';' ||
-		  c == '\\' || c == '=' || c == '^' || c == '$' ||
-		  c == ' '))
-		)
-	    {
-		txt[pos] = c;
-		pos++;
-		putchar(c);
-	    }
+	    txt[pos] = c;
+	    pos++;
+	    putchar(c);
 	}
     }
     while (c != 13);
     return txt;
 }
-/* $Id: lib.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */
+/* $Id: lib.c,v 1.2.2.1 2000/07/12 18:04:56 bame Exp $ */

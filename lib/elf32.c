@@ -9,6 +9,7 @@
 #include "load.h"
 
 #include <linux/elf.h>
+#include <stdio.h>
 
 int prepare_ELF32_loadable(int fd, struct loadable *loadable)
 {
@@ -59,6 +60,11 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable)
 	    last = end;
 
 	seg->offset = __be32_to_cpu(ep.p_offset);
+
+	if (loadable->n == 1 || seg->offset < loadable->offset0)
+	{
+	    loadable->offset0 = seg->offset;
+	}
 	seg->length = __be32_to_cpu(ep.p_filesz);
 	seg->mem = start;
 	seg->zeros = __be32_to_cpu(ep.p_memsz) - __be32_to_cpu(ep.p_filesz);

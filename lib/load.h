@@ -16,6 +16,7 @@ struct loadsegment
 
 struct loadable
 {
+    unsigned offset0;			/* offset of "first" segment in file */
     unsigned entry;			/* entry point address */
     unsigned first;			/* lowest address */
     unsigned size;			/* size, not including BSS */

@@ -110,7 +110,6 @@ load_kernel(int fd, unsigned *entryp)
     struct loadable loadable;
     int i;
 
-    memset(&loadable, 0, sizeof loadable);
     if (!prepare_loadable(fd, &loadable))
     {
 	printf("Couldn't grok your kernel executable format\r\n");
@@ -131,6 +130,7 @@ load_kernel(int fd, unsigned *entryp)
 		i, loadable.segment[i].mem, loadable.segment[i].length,
 		loadable.segment[i].offset);
     }
+    loadable.first =  PHYS(loadable.first);
 
     if (!load_loadable((char *)loadable.first, fd, &loadable))
     {
@@ -348,4 +348,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.6 2000/03/21 22:34:25 bame Exp $ */
+/* $Id: ipl.c,v 1.7.2.1 2000/07/12 18:04:56 bame Exp $ */

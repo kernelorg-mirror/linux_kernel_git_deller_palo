@@ -14,6 +14,15 @@
 	.text
 	.EXPORT $START$,entry
 $START$:
+	b,n	continue	; This branch instruction may be used
+				; by 'palo' to determine whether a boot
+				; loader file really is a boot loader, so
+				; if you change it palo may start failing.
+	.word	0		; This word is available for inserting a
+				; checksum when necessary, as on an ISO
+				; image where we have to preserve the
+				; integrity of this ELF executable file.
+continue:
 	;! save the old psw in cr28 and nuke the W bit
 	ssm	0,%r1
 	mtctl	%r1, %cr28
@@ -30,11 +39,6 @@ $START$:
 bbb:
 	ldil	L%($global$), %dp
 	ldo	R%($global$)(%dp), %dp
-
-	;! This hack is for the ELF kludge though it won't work yet
-	;! or isn't needed or something bizzare
-	ldil	L%$START$, %r8
-	ldo	R%($START$)(%r8), %r8
 
 	;! Initial %sp = align(_end)
 	.import _end, code

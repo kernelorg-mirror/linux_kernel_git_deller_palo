@@ -4,35 +4,27 @@ CFILES=\
 
 OFILES=$(CFILES:.c=.o)
 
+
 INCLUDES=common.h load.h palo.h
 
 ###############{
 
 CC=gcc
-CFLAGS=-O -I${NATIVE}/include -I../include -I../lib
+CFLAGS=-g -O -I../include -I../lib
+
+OFILES2=mkbootable.o elf64.o load.o paloio.o som.o elf32.o
 
 # Source sharing with ipl
 VPATH=../lib:.
 
-all:	palo
+all:	palo mkbootable
 
-ktest:
-	@if [ ! -L ${NATIVE}/include/asm ]; \
-	then echo "ERROR: ${NATIVE}/include/asm must exist.  Usually \
-		    you get it by building Linux in your source tree" \
-			>&2 ; \
-	false ; \
-	fi
-	@if [ ! -r ${NATIVE}/include/asm/byteorder.h ]; \
-	then echo "ERROR: You must set NATIVE, currently ${NATIVE}, \
-			to your linux kernel tree \
-			for this platform, not the target platform" >&2 ; \
-	false ; \
-	fi
-
-palo:	load.h ktest $(OFILES) build.o
+palo:	$(OFILES) build.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o palo $(OFILES) build.o
 	-rm -f build.o
+
+mkbootable:	$(OFILES2)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
 
 build.o:
 	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c

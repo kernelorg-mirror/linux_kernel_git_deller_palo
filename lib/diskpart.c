@@ -6,6 +6,7 @@
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
 #include "common.h"
+#include <stdio.h>
 
 int
 is_extended(int id)

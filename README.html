@@ -1,56 +1,43 @@
-<title> PALO PA-Risc/Linux Boot Loader </title>
-<h1 align=center> PALO PA-Risc/Linux Boot Loader </h1>
+<title> <i>palo</i> PA-Risc/Linux Boot Loader </title>
+<h1 align=center> <i>palo</i> PA-Risc/Linux Boot Loader </h1>
 
-<h2 align=center>Building PALO</h2>
-In the top-level PALO Makefile,
-<ul>
-<li> Uncomment the appropriate line to
-	set NATIVE= appropriately for your situation.  NATIVE should point
-	to the top of a linux source tree for the native platform,
-	the one where the cross-compilers will run.  When on hp-ux,
-	NATIVE should be set to the top of your PA/Linux source tree.
+<h2 align=center>Building <i>palo</i></h2>
+<center><table border=1 bgcolor=yellow width=80%><tr><td>
+Normally <i>palo</i> will be built automatically when you run 'make palo' from
+your pa/linux kernel tree.  You can build <i>palo</i> separately, if you want,
+by going to the top-level <i>palo</i> directory and using 'make'.
+</table></center>
 
-	<p><b>If you choose NATIVE= incorrectly</b> the symptom will
-	usually show as "<b>Bad IPL size</b>" when you try to boot.  In
-	this case fix NATIVE= then 'make clean' before proceeding.
+<h2 align=center>Configuring <i>palo</i> for RAM disk or NFS root </h2>
+<i>palo</i> is configured by default to use RAMDISK, which it expects
+to find in the file ../linux-2.3/ramdisk.bin unless you
+change the top-level <i>palo</i> Makefile.
 <p>
-<li> Uncomment and edit either the RAMDISK= or NFSROOT= line to choose
-	a root "disk" for linux.  Note that RAMDISK doesn't work
-	right now (17-March-2000) because of some changes
-	(__setup stuff I think) we had to make 2.3.42 work with SOM.
+You will have to change the top-level <i>palo</i> Makefile in order
+to use an NFS root.  Comment out the RAMDISK= line then uncomment
+and modify the NFSROOT= line appropriately.
 <p>
-<li> Test your work by trying to build palo and a bootabgle image
-	by hand (normally it is
-	built as part of a normal PA/Linux build) using
-	"<tt>make PA=your/palinux/source/tree lifimage</tt>".
-	<b>Assuming you already have built vmlinux</b>, this
-	should produce a bootable file called 'lifimage'.
-	<p><b>You MUST build vmlinux prior to trying to build palo
-	the first time when cross compiling.</b>  Palo requires
-	arch/parisc/lib/milli.o because milli.o seems to be
-	missing from the cross-compiling environment.
 
-<p>
-<li> Normally palo is built as part of the PA/Linux build, simply
-	use '<tt>make palo</tt>' instead of, for example,
-	'<tt>make vmlinux</tt>'.
-</ul>
-
-<h2 align=center>Creating Bootp or Tape Boot</h2>
+<h2 align=center>Creating Bootp or Tape Boot images</h2>
 Sequential media such as tape and bootp are usually un-partitioned,
-though they <i>can</i> be partitioned if you don't mind your extra work
+though they can be partitioned if you don't mind your extra work
 and decreased boot performance (sequential media can't seek
 backwards, so they rewind every time a backwards seek is required).
 
 <p>
-If you choose not to follow the steps above, which allow
-'make palo' to do the right thing, or for some other reason want
-to learn to use palo directly...
-While in the PALO directory here's how to use <i>palo</i> to
+<center><table border=1 bgcolor=yellow width=80%><tr><td>
+Normally the sequential boot image is created automatically when
+you run 'make palo' in your pa/linux source tree.
+If you want to do something different than
+'make palo' , read on...
+</table></center>
+<p>
+While in the <i>palo</i> directory here's how to use <i>palo</i> to
 create a file for sequential booting:
 <pre>
+    $ ./palo/mkboot ipl/iplelf iplboot
     $ ./palo/palo -s \
-	 -b ipl/ipl \
+	 -b ./iplboot \
          -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
 	 -k path/to/vmlinux \
 	 -r path/to/ramdisk \
@@ -63,17 +50,16 @@ as "file-to-create"</b>.
 You may also find "<b>make lifimage</b>" useful.
 
 <p> <b>-s</b> means to create a "sequential" non-partitioned medium.
-<b>-b&nbsp;ipl/ipl</b>
-designates which boot loader to place on the medium,
-which is the file "ipl" in the PALO directory.
+<b>-b&nbsp;./iplboot</b>
+designates which boot loader to place on the medium.
+This is produced from "<tt>ipl/iplelf</tt>" using the
+"<tt>palo/mkbootable</tt>" program.
 <b>-c&nbsp;commandline</b> designates the default kernel command line
 and it should start with "0/vmlinux" for reasons explained later.
 <b>-k&nbsp;path/to/vmlinux</b> tells <i>palo</i> which kernel file to
 place on the boot medium.
 <b>-r&nbsp;path/to/ramdisk</b> causes <i>palo</i> the named file,
 which should be a ramdisk image, to be added to the medium.
-Your kernel command line determines whether the ramdisk is loaded and/or
-used by linux.
 
 <h2 align=center>Kernel Command Line</h2>
 <i>Palo</i> parses the kernel command line to determine which kernel
@@ -94,8 +80,8 @@ Partitioned media usually refers to disks, in this case disks partitioned
 by <i>fdisk</i> or a compatable program.
 Several steps are required to produce a bootable partitioned disk and
 unfortunately until palinux is self-hosted, this requires access to
-both an x86 Linux box (could be some other type) and your HP development box,
-or the x86 will sufficie if you have cross-development tools on it.
+both an x86 Linux box (could be some other type) and your cross-compilation
+box, which hopefully are the same.
 
 <ol>
     <li>Plug your SCSI disk into your x86 Linux box.  If you plug in to
@@ -121,27 +107,22 @@ or the x86 will sufficie if you have cross-development tools on it.
     <p><li>Mount the partition, copy your kernel and any other
     interesting files to it, unmount.
 
-    <p><li>Plug your SCSI disk into an HP-UX box and make sure you
-    can access it through a raw disk device (/dev/rdsk/your-disk).
-    <p>
-    NOTE!!! if you have a pa/linux cross-development environment on
-    x86 Linux, you can perform these steps on that box instead of on HP-UX.
-    Details left to the reader however...
+    <p><li>Plug your SCSI disk into your cross-development box.
 
-    <p><li>Change to the PALO directory, and build it if necessary.  Then
+    <p><li>Change to the <i>palo</i> directory, and build it if necessary.  Then
     <pre>
 	$ ./palo/palo -I \
-	     -b ipl/ipl \
+	     -b iplboot \
 	     -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
 	     -k path/to/vmlinux \
-	     /dev/rdsk/your-disk</pre>
+	     /dev/your-disk</pre>
 
     <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
     along with the boot loader in the "F0" partition.
     You can omit this if you want, since you'll usually be booting
     a kernel from an ext2 partition instead.  I like to have a kernel
     there just in case the ext2 one is lost for some reason.  I
-    call it my <i><b>recovery kernel</b></i>.
+    call it a <i><b>recovery kernel</b></i>.
 
     <p> <b>-c&nbsp;5/vmlinux</b> must be changed for your situation.  The
     number, 5, is the partition number of your ext2 partition as
@@ -152,7 +133,7 @@ or the x86 will sufficie if you have cross-development tools on it.
     The special partition number "0" is used to load the "recovery"
     kernel which you placed into the "F0" partition with <b>-k</b>.
 
-    <p><b>-I</b> tells <i>palo</i> to initialize the PALO boot
+    <p><b>-I</b> tells <i>palo</i> to initialize the <i>palo</i> boot
     parameters on the drive rather than preserving any existing
     parameters.
 </ol>
@@ -161,7 +142,7 @@ or the x86 will sufficie if you have cross-development tools on it.
 
 <p>There is no need to run <i>palo</i> when you change the
 kernel in your ext2 partition because it is located dynamically
-by the PALO boot loader when you boot.  However there are probably
+by the <i>palo</i> boot loader when you boot.  However there are probably
 some tasks which will again require <i>palo</i>.
 
 <p>Once you have a partitioned bootable disk, <i>palo</i>
@@ -169,11 +150,71 @@ can be used to change the default command line or kernel or
 boot loader.  The most common task is probably changing the "recovery"
 kernel:
     <pre>
-	./palo -k path/to/vmlinux /dev/rdsk/your-disk</pre>
+	./palo -k path/to/vmlinux /dev/your-disk</pre>
 or command line:
     <pre>
-	./palo -c "new command line" /dev/rdsk/your-disk</pre>
+	./palo -c "new command line" /dev/your-disk</pre>
 But hopefully you won't need to use <i>palo</i> very often.
+<h2 align=center>Creating ISO9660 Bootable/Mountable CD-ROMs</h2>
+These instructions sketch out how to build a bootable CD-ROM which
+also mounts itself as root.
+<ol>
+<li>Construct a directory containing the root file system you desire.
+One simple source for this is your existing NFS root.
+<p><li>Copy your kernel (usually vmlinux) into the future root file
+system somewhere.  You might choose future-root/vmlinux or
+future-root/boot/vmlinux.
+<p><li>Copy the 'iplboot' file from palo into the future root file
+system somewhere.  You might place this into future-root/boot.
+<p><li>Master the ISO image in your favorite way.  I use xcdroast.
+<p><li>Run <i>palo</i> to make the image bootable:
+    <pre>
+	./palo  -k path/to/vmlinux \
+		-b iplboot \
+		-c '0/vmlinux ROOT=/ TERM=LINUX root=/dev/scd0' \
+		-C \
+		your-iso-image</pre>
+    <p><b>-C</b> tells <i>palo</i> to prepare a CD-ROM image.  'iplboot'
+    and 'path/to/vmlinux' <b>must be exactly the same files</b> (same
+    contents) you previously
+    copied into the future root file system or <i>palo</i> will fail.
+    <p>If your machine has multiple CD-ROMs, /dev/scd0 may have to be
+    changed.
+<p><li>Burn the CD and boot it.
+</ol>
+<p>CD-ROM support at the moment is a bit of a hack.  Here's how it
+works.
+<p><i>palo</i> currently treats CD-ROM as an unpartitioned sequential
+medium like tape or bootp.  Unlike other unpartitioned media, there
+is no room to store the kernel and bootloader (iplboot) near the
+start of the medium, so <i>palo</i> requires you to put those files
+into the ISO file system.  HP boot firmware requires the boot loader
+(iplboot) to be a multiple of 2k in length and be
+stored contiguously on a 2k boundary.  Luckily the ISO file system
+meets all these criteria except for the mod-2k length, which is achieved
+by padding iplboot.
+The palo bootloader (iplboot) also wants the kernel to be stored
+sequentially (except when booting from ext2), and the ISO file system
+works well for this too.
+
+<p>When you run <i>palo</i>, it locates the boot loader and kernel
+files in the ISO file system by doing a raw search through the ISO
+image.  That's why the files in the ISO file system, and those named
+on the <i>palo</i> command line must be identical.
+Once found, pointers to those files are stored in the appropriate
+places in the boot headers.
+
+<p>Ideally <i>palo</i> and the boot loader would both understand
+the ISO file system, but that'll take more investment than I'm
+interested in supplying.  If anyone pursues this, note that I've
+had good luck leveraging code from <i>aboot</i>, one of the Alpha
+boot loaders.  I recommend starting with the ISO code from
+aboot-0.6 or later.
+
+<p>It may be possible to place a MS-DOS partition table on a CD-ROM
+therefore having an "F0" partition as on a hard disk, but I don't feel
+confident this would be understandable by, say, a Windows box.
+
 <h2 align=center> Goals </h2>
 <ul>
     <li> #1 support target is PA/Linux on a disk by itself
@@ -183,7 +224,7 @@ But hopefully you won't need to use <i>palo</i> very often.
 	 second disk for PA/Linux file system.
 	 (NOTE this is currently impossible with the ELF32 compiler)
     <li> Not a support target: dual-boot HP-UX/Linux systems with
-	both Linux and HP-UX file systems on a single disk
+	 both Linux and HP-UX file systems on a single disk
     <li> Possibility: write mnttab into palo so you can boot with
 	"normal" path names on that machine.  If palo knew where
 	to find /etc/mnttab...
@@ -198,10 +239,10 @@ PA/Linux partitioned hard disks:
     <li> require no new disk partitioning tools
 </ul>
 <h2 align=center> Terminology </h2>
-PALO is two programs, a <b>boot loader</b>, which is loaded by the
+<i>palo</i> is two programs, a <b>boot loader</b>, which is loaded by the
 HP firmware into memory and then executed, and <b>boot media management
 tool</b>, which initializes and updates bootable media such as disks.
-The PALO boot loader is stored in a file called <b>ipl</b>, which
+The <i>palo</i> boot loader is stored in a file called <b>ipl</b>, which
 is HP jargon for Initial Program Loader.  It's mostly called
 "the palo boot loader" in this document.
 <p> The boot media management tool is called <b>palo</b>, just as
@@ -251,13 +292,13 @@ The boot program must be located
 <b><i>within the first 2 Gb of the boot medium</i></b>
 (a limitation of older machines, which might not be permanent).
 
-<p>PALO works with both un-partitioned (usually sequential) media
+<p><i>palo</i> works with both un-partitioned (usually sequential) media
 such as tapes, and partitioned (usually random-access) media such
 as disks.  The media format for un-partitioned media is described first
 since it is a subset of the format for partitioned media.
 In the remaining discussion, the term sequential is synonymous with
 un-partitioned, and random-access is synonymous with partitioned
-media.  This restriction is not present in the PALO software however.
+media.  This restriction is not present in the <i>palo</i> software however.
 
 <p>On <b>unpartitioned</b> media,
 the partition table shown in the previous figure is unused and
@@ -270,7 +311,7 @@ by the kernel file and optional ramdisk file.
 disks, the boot loader program must be stored in an area protected
 from disk management software, and often cannot be located at the
 first 2kbyte boundary as on sequential media.
-PALO therefore places
+<i>palo</i> therefore places
 the boot loader, and optionally a kernel and ramdisk,
 in a special partition,
 created by <i>fdisk</i>, of type <b>F0</b>.
@@ -286,8 +327,9 @@ to the sequential case except that some padding is added in order
 that somewhat larger kernels and boot loaders can be added later
 without re-writing the rest of the F0 partition.
 
-<p>On partitioned media, PALO can load a kernel from any ext2-formatted
+<p>On partitioned media, <i>palo</i> can load a kernel from any ext2-formatted
 partition which falls within the first 2G of the medium, in addition
 to having a "sequential" kernel, perhaps best seen as a recovery kernel,
 within the <b>F0</b> partition.
 
+<p align=right><font size=-2>$Id: README.html,v 1.6.2.1 2000/07/12 20:25:22 bame Exp $</font></p>

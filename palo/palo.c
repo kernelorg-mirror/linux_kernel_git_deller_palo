@@ -13,12 +13,13 @@
 #include <assert.h>
 #include <fcntl.h>
 #include <string.h>
+#include <sys/mman.h>
 #include "load.h"
 #include "palo.h"
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.7 2000/03/24 18:38:48 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.8.2.2 2000/07/12 18:04:59 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -137,39 +138,33 @@ write_bootloader(int media, int bootloader,
     void *blimage;
     int r;
 
-    memset(&loadable, 0, sizeof loadable);
-
+    /* We want prepare_ to fail, otherwise we've been given the output */
+    /* of the linker instead of mkbootable */
     r = prepare_loadable(bootloader, &loadable);
-    if (!r)
+    if (r)
 	error(12);
-
-    rblsize = loadable.size + 4;
-    rblsize = (rblsize + FW_BLOCKSIZE - 1) & ~ (FW_BLOCKSIZE - 1);
-
-    if (0) printf("ipl size %d rounded %d\n", loadable.size, rblsize);
-
-    /* IPL max size is 256k */
-    if (rblsize > MAXBLSIZE)
-	error(5, loadable.size);
 
     /* make sure max size boot loader would fit */
     if (where + MAXBLSIZE >= f0end)
 	error(9);
 
     /* load the boot loader into RAM */
-    blimage = (void *)calloc(1, MAXBLSIZE);
+    rblsize = fsize(bootloader);
+    assert((rblsize % FW_BLOCKSIZE) == 0);
+    blimage = (void *)calloc(1, rblsize);
     assert(blimage != NULL);
-    if (!load_loadable(blimage, bootloader, &loadable))
+    if ((r = seekread(bootloader, blimage, rblsize, 0)) != rblsize)
 	error(13);
 
-    /* checksum it */
-    xsum1 = checksum(blimage, loadable.size);
-
-    /* write checksum into RAM */
-    ((int *)blimage)[loadable.size / 4] = B32(-xsum1);
-
-    if (0) printf("XS1 0x%x XS2 0x%x\n", xsum1,
-	    checksum(blimage, loadable.size + 4));
+    /* Is it really a boot loader? */
+#define BLWORD1 0xe8000002
+    if (BLWORD1 != __be32_to_cpu(*(unsigned *)blimage))
+    {
+	fprintf(stderr, "ERROR: first word of boot loader was 0x%08x,"
+		" expected 0x%08x\n", __be32_to_cpu(*(unsigned *)blimage),
+		BLWORD1);
+	exit(2);
+    }
 
     /* write it out */
     seekwrite(media, blimage, rblsize, where);
@@ -253,6 +248,122 @@ do_sequential(int media, int kernel,
 
     /* write some padding to the 2k boundary */
     write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
+
+    if (commandline != 0)
+	strcpy(f.cmdline, commandline);
+
+    STRUCTWRITE(media, f, 0);
+
+    check_bootloader(media, __LINE__);
+}
+
+/* look on each 2k boundary for the file 'target' on 'media'.  Assumes
+ * that 'target' is at least 2k in length.
+ */
+static int
+lookfor(int media, int target)
+{
+    char *targetptr;
+    char *mbuf;
+    int offset;
+    int r = -1;
+    int targetsize = fsize(target);
+    float mediasize = fsize(media);
+
+    targetptr = mmap(0, targetsize, PROT_READ, MAP_SHARED, target, 0);
+    if ((int) targetptr == -1)
+    {
+	perror("mmap(targetptr)");
+	return -1;
+    }
+
+    mbuf = malloc(targetsize);
+    assert(mbuf != NULL);
+
+    for (offset = 0; 1; offset += 2048)
+    {
+	int n;
+	const int PREVIEW = 512;
+
+	n = seekread(media, mbuf, PREVIEW, offset);
+	if (n < PREVIEW)
+	    break;
+	if (memcmp(mbuf, targetptr, PREVIEW) == 0)
+	{
+	    n = seekread(media, mbuf, targetsize, offset);
+	    if (n < targetsize)
+		break;
+	    if (memcmp(mbuf, targetptr, targetsize) == 0)
+	    {
+		r = offset;
+		break;
+	    }
+	}
+    }
+
+    munmap(targetptr, targetsize);
+    free(mbuf);
+
+    return r;
+}
+
+/* Given a writeable ISO9660 CD image containing within its file system
+ * both the boot loader and kernel specified also on the palo command line,
+ * write a "sequential" or "F0" type boot header.
+ */
+void
+do_cdrom(int media, int kernel,
+	const char *commandline, int bootloader, int ramdisk)
+{
+    struct firstblock f;
+    /* always load IPL at second 2k block on sequential media */
+    int where = 1 * FW_BLOCKSIZE;
+    unsigned end = 800 * 1024 * 1024;
+    /* int is safe since CD-ROM is < 2G */
+    int bootloader_offset;
+    int kernel_offset;
+    int ramdisk_offset;
+
+    /* must have a boot loader and kernel */
+    assert(bootloader != -1);
+    assert(kernel != -1);
+
+    /* read the first block/sector, which is FW_BLOCKSIZE, which also */
+    /* conveniently is the CD block size too */
+    STRUCTREAD(media, f, 0);
+
+    /* search the ISO image for the boot loader and kernel files */
+    if ((bootloader_offset = lookfor(media, bootloader)) == -1)
+    {
+	error(15, "boot loader");
+    }
+
+    if ((kernel_offset = lookfor(media, kernel)) == -1)
+	error(15, "kernel image");
+
+    if (ramdisk != -1)
+    {
+	if ((ramdisk_offset = lookfor(media, ramdisk)) == -1)
+	    error(15, "ramdisk image");
+    }
+
+    f.lifmagic0 = 0x80;
+    f.lifmagic1 = 0x00;
+    strcpy(f.palomagic, PALOMAGIC);
+    f.version = PALOHDRVERSION;
+    f.kern_offset = f.kern_sz = 0;
+    f.rd_offset = f.rd_sz = 0;
+
+    /* Overwrite the boot loader because write_bootloader() is easy to use */
+    write_bootloader(media, bootloader, bootloader_offset, end, &f);
+
+    /* Overwrite the kernel because write_kernel() is easy to use */
+    write_kernel(media, kernel, kernel_offset, end, &f);
+
+    if (ramdisk != -1)
+    {
+	write_ramdisk(media, ramdisk, ramdisk_offset, end, &f);
+    }
 
     if (commandline != 0)
 	strcpy(f.cmdline, commandline);
@@ -366,12 +477,13 @@ int
 main(int argc, char *argv[])
 {
     int c;
-    int sequential = 0;
+    enum {SEQUENTIAL, PARTITIONED, CDROM} mediatype = PARTITIONED;
     int bootloader = -1;
     int kernel = -1;
     char *commandline = 0;
     int media = -1;
     int ramdisk = -1;
+    int cdrom = 0;
     char *medianame = NULL;
     int init = 0;
     extern char *bld_info;
@@ -385,15 +497,18 @@ main(int argc, char *argv[])
     fputs("palo version " PALOVERSION " ", stdout);
     puts(bld_info);
 
-    while ((c = getopt(argc, argv, "sb:k:c:r:I")) != EOF)
+    while ((c = getopt(argc, argv, "Csb:k:c:r:I")) != EOF)
     {
 	switch(c)
 	{
+	case 'C':
+	    mediatype = CDROM;
+	    break;
 	case 'I':
 	    init++;
 	    break;
 	case 's':
-	    sequential++;
+	    mediatype = SEQUENTIAL;
 	    break;
 	case 'b':
 	    if ((bootloader = open(optarg, O_RDONLY)) == -1)
@@ -434,59 +549,66 @@ main(int argc, char *argv[])
 
     medianame = argv[optind];
 
-    if (sequential)
+    switch (mediatype)
     {
+    case SEQUENTIAL:
 	if ((media = open(medianame, O_RDWR|O_CREAT, 0666)) == -1)
 	{
 	    perror(medianame);
 	    return 2;
 	}
-	if (kernel == NULL || bootloader == NULL)
-	{
-	    return 2;
-	}
 	do_sequential(media, kernel, commandline, bootloader, ramdisk);
-    }
-    else
+	break;
+    case PARTITIONED:
     {
-	struct diskpartition ptab[MAXPARTS];
-	int partitioned;
-	int f0;
+	    struct diskpartition ptab[MAXPARTS];
+	    int partitioned;
+	    int f0;
 
-	memset(ptab, 0, sizeof ptab);
+	    memset(ptab, 0, sizeof ptab);
 
-	/* non-sequential boot creation requires a file/device */
+	    /* non-sequential boot creation requires a file/device */
+	    if ((media = open(medianame, O_RDWR)) == -1)
+	    {
+		perror(medianame);
+		if (errno == ENOENT)	/* file probably doesn't exist */
+		{
+		    error(1);
+		}
+		return 2;
+	    }
+
+	    /* it better have a partition table too... */
+	    partitioned = load_partitions(media, ptab, MAXPARTS);
+	    if (!partitioned)
+	    {
+		error(10);
+	    }
+
+	    /* find the F0 partition */
+	    for (f0 = 0; f0 < MAXPARTS; f0++)
+	    {
+		if (ptab[f0].id == 0xf0)
+		    break;
+	    }
+	    if (f0 == MAXPARTS)
+		error(11);
+
+	    printf("F0 partition start sector %d length %d\n",
+		    ptab[f0].start, ptab[f0].length);
+
+	    do_randomaccess(init, media, kernel, commandline, bootloader,
+		ramdisk, ptab[f0].start * 512, ptab[f0].length * 512);
+	}
+	break;
+    case CDROM:
 	if ((media = open(medianame, O_RDWR)) == -1)
 	{
 	    perror(medianame);
-	    if (errno == ENOENT)	/* file probably doesn't exist */
-	    {
-		error(1);
-	    }
 	    return 2;
 	}
-
-	/* it better have a partition table too... */
-	partitioned = load_partitions(media, ptab, MAXPARTS);
-	if (!partitioned)
-	{
-	    error(10);
-	}
-
-	/* find the F0 partition */
-	for (f0 = 0; f0 < MAXPARTS; f0++)
-	{
-	    if (ptab[f0].id == 0xf0)
-		break;
-	}
-	if (f0 == MAXPARTS)
-	    error(11);
-
-	printf("F0 partition start sector %d length %d\n",
-		ptab[f0].start, ptab[f0].length);
-
-	do_randomaccess(init, media, kernel, commandline, bootloader,
-	    ramdisk, ptab[f0].start * 512, ptab[f0].length * 512);
+	do_cdrom(media, kernel, commandline, bootloader, ramdisk);
+	break;
     }
 
     fsync(media);

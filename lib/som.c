@@ -8,6 +8,7 @@
 #include "common.h"
 #include "load.h"
 #include <linux/som.h>
+#include <stdio.h>
 
 int prepare_SOM_loadable(int fd, struct loadable *loadable)
 {
@@ -27,6 +28,7 @@ int prepare_SOM_loadable(int fd, struct loadable *loadable)
     STRUCTREAD(fd, aux, __be32_to_cpu(sh.aux_header_location));
 
     loadable->segment[0].offset = __be32_to_cpu(aux.exec_tfile);
+    loadable->offset0 = loadable->segment[0].offset;
     loadable->segment[0].length = __be32_to_cpu(aux.exec_tsize);
     loadable->segment[0].mem = __be32_to_cpu(aux.exec_tmem);
     loadable->segment[0].zeros = __be32_to_cpu(aux.exec_dmem)

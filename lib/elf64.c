@@ -8,6 +8,8 @@
 #include "common.h"
 #include "load.h"
 
+#include <stdint.h>
+#include <stdio.h>
 #include <linux/elf.h>
 
 /* check that the address is zeros in the top 32 bits, then return
@@ -88,6 +90,11 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable)
 	    last = end;
 
 	seg->offset = addr32(ep.p_offset);
+
+	if (loadable->n == 1 || seg->offset < loadable->offset0)
+	{
+	    loadable->offset0 = seg->offset;
+	}
 	seg->length = addr32(ep.p_filesz);
 	seg->mem = start;
 	seg->zeros = addr32(ep.p_memsz) - addr32(ep.p_filesz);

@@ -11,10 +11,13 @@
 static char *errormessages[] = {
 	/* 0 */
 	"Usage: %s [-c commandline] [-k kernel] [-b bootloader] \\\n"
-	"\t\t\t[-r ramdisk] [-s] -I file/device\n"
+	"\t\t\t[-r ramdisk] [-s|I|C] -file/device\n"
 	"\t-I\tinitialize a pre-partitioned device (usually disk)\n"
 	"\t-s\tinitialize an unpartitioned device (usually a file for copying\n"
 	"\t\t\tto tape or bootp)\n"
+	"\t-C\tinitialize an ISO9660 image file (this requires the exact same\n"
+	"\t\t\tsame bootloader, kernel, and ramdisk to be in the \n"
+	"\t\t\timage already\n"
 	"\tThe absence of both -I and -s means update a pre-partitioned device\n",
 
 	/* 1 */
@@ -70,13 +73,16 @@ static char *errormessages[] = {
 	"possibly a ramdisk image.  5-6Mbytes is probably a good size\n",
 
 	/* 12 */
-	"Couldn't grok your boot loader file format\n",
+	"your '-b file' should be the output of mkbootable, not ELF or SOM\n",
 
 	/* 13 */
 	"A fatal error occurred while loading your boot loader into RAM\n",
 
 	/* 14 */
 	"Your %s is too big for your F0 partition\n",
+
+	/* 15 */
+	"Unable to locate %s on ISO image\n",
 };
 
 #define NMESSAGES (sizeof errormessages / sizeof errormessages[0])
@@ -98,4 +104,4 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.1 2000/03/08 01:28:08 bame Exp $ */
+/* $Id: error.c,v 1.2.2.1 2000/07/12 18:04:59 bame Exp $ */

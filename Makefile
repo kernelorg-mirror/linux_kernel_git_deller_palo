@@ -18,19 +18,6 @@ ifeq ($(strip ${PA}),)
     PA := $(shell pwd)/../linux-2.3
 endif
 
-#
-# CROSS COMPILATION 
-# May need to change cross-compiler name in ipl/Makefile too
-#
-
-OS := $(shell uname -s)
-ifeq ($(strip ${OS}),HP-UX)
-    export NATIVE=${PA}
-else
-    # If your native Linux tree is somewhere else, change this
-    export NATIVE=/usr/src/linux
-endif
-
 export PA
 
 # Choose at most one of RAMDISK or NFSROOT below
@@ -38,7 +25,7 @@ export PA
 # Set RAMDISK to a ramdisk image to in order to load the ramdisk on the
 # boot medium and make the default kernel command line to use it
 #
-RAMDISK = ${PA}/ramdisk.bin
+# RAMDISK = ${PA}/ramdisk.bin
 
 #
 # Set NFSROOT to the IP address of your NFS root server to make
@@ -47,7 +34,7 @@ RAMDISK = ${PA}/ramdisk.bin
 # as far as palo is concerned anyway, this Makefile doesn't help you
 # do that and I'm not sure the kernel's very good at it right now either.
 #
-# NFSROOT = 15.1.49.59
+NFSROOT = 15.1.52.69
 
 ifneq ($(strip ${RAMDISK}),)
     PALOSTUFF=-r ${RAMDISK}
@@ -71,17 +58,9 @@ endif
 CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT) $(CONSOLE)
 
 
-all: ktest makepalo makeipl
-
-ktest:
-	@if [ ! -r ${PA}/include/asm/pdc.h ]; \
-	then echo "ERROR: You must set PA to your linux kernel tree \
-			for the parisc platform" >&2 ; \
-	false ; \
-	fi
+all: makepalo makeipl
 
 makepalo:
-	echo NATIVE=${NATIVE}
 	cd palo && make
 
 makeipl:
@@ -89,9 +68,12 @@ makeipl:
 
 lifimage:	all Makefile lifimage-only
 
-lifimage-only:
-	./palo/palo -s -b ipl/ipl -k ${PA}/vmlinux ${PALOSTUFF} \
+lifimage-only: ${PA}/vmlinux iplboot
+	./palo/palo -s -b iplboot -k ${PA}/vmlinux ${PALOSTUFF} \
 		-c "${CMDLINE}" lifimage
+
+iplboot:	makepalo makeipl
+	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
 	rm -f lifimage

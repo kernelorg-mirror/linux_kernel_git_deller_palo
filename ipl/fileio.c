@@ -48,7 +48,7 @@ int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr)
 {
     int r = -1;
 
-    if (0) printf("seekread(%d, 0x%x, %d, %d)\r\n", fd, buf, nbytes, devaddr);
+    if (0) printf("seekread(%d, 0x%p, %d, %d)\r\n", fd, buf, nbytes, devaddr);
     if (fileio[fd].readf != 0)
 	r = (*fileio[fd].readf)(fd, buf, nbytes, devaddr);
 
@@ -60,4 +60,4 @@ void describe(int fd, int *bufalign, int *blocksize)
 {
     (*fileio[fd].describef)(fd, bufalign, blocksize);
 }
-/* $Id: fileio.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: fileio.c,v 1.1.2.1 2000/06/05 03:58:48 bame Exp $ */

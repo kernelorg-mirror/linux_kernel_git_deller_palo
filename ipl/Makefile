@@ -9,38 +9,24 @@ INCLUDES=bootloader.h common.h load.h
 
 ###############{
 
-# this might work with the cross compiler on x86 from the debian package
-# XCOMPILE = hppa1.1-hp-linux-
-# CC	= hppa1.1-hp-linux-gcc
-# LD	= hppa1.1-hp-linux-ld 
-
-# hpux cross compilation
+# cross compilation
 CC	= hppa-linux-gcc
 LD	= hppa-linux-ld
 
 # Source sharing with palo
 VPATH=../lib:.
 
-CFLAGS	= -I${PA}/include -I../lib \
-		-O2 -fwritable-strings -mdisable-fpregs -Wall
-LDFLAGS  = -N -Ttext 0x500000 -e '$$START$$'
+CFLAGS	= -I. -I../lib -O2 -fwritable-strings -mdisable-fpregs -Wall
+LDFLAGS  = -N --Ttext 0x500000 -e '$$START$$'
 
-all:	ipl
+all:	iplelf
 
-ktest:
-	@if [ ! -r ${PA}/include/asm/pdc.h ]; \
-	then echo "ERROR: You must set PA to your linux kernel tree \
-			for the parisc platform" >&2 ; \
-	false ; \
-	fi
-
-# Must use milli.o from the kernel build env for now - probably not good
-ipl:	load.h ktest crt0.o $(OFILES) build.o
-	$(LD) $(LDFLAGS) -o ipl crt0.o $(OFILES) build.o `$(CC) -print-libgcc-file-name`
+iplelf:	load.h crt0.o $(OFILES) build.o
+	$(LD) $(LDFLAGS) -o iplelf crt0.o $(OFILES) build.o `$(CC) -print-libgcc-file-name`
 	-rm -f build.o
 
 clean:
-	rm -f ipl *.o
+	rm -f iplelf *.o
 
 distclean: clean
 

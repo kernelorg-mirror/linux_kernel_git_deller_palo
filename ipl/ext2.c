@@ -625,7 +625,7 @@ static int ext2_read(int fd, char *buf, unsigned count, unsigned devaddr)
 	struct ext2_inode * ip;
 	ip = fd2inode[fd];
 
-	if (Debug) printf("ext2_read(%d, 0x%x, %d, %d)\r\n",
+	if (Debug) printf("ext2_read(%d, 0x%p, %d, %d)\r\n",
 		fd, buf, count, devaddr);
 
 	return ext2_breadi(ip,
@@ -671,4 +671,4 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.2 2000/03/09 00:29:51 bame Exp $ */
+/* $Id: ext2.c,v 1.3.2.1 2000/06/05 03:58:48 bame Exp $ */
