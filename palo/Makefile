@@ -37,7 +37,7 @@ mkbootable:	$(OFILES2)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
 
 clean:
-	rm -f palo *.a *.o usage.h
+	rm -f palo mkbootable *.a *.o usage.h
 
 distclean: clean
 
