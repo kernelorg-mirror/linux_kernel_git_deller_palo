@@ -18,7 +18,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.6 2000/03/21 18:43:11 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.7 2000/03/24 18:38:48 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -479,7 +479,7 @@ main(int argc, char *argv[])
 	    if (ptab[f0].id == 0xf0)
 		break;
 	}
-	if (ptab[f0].id != 0xf0)
+	if (f0 == MAXPARTS)
 	    error(11);
 
 	printf("F0 partition start sector %d length %d\n",
