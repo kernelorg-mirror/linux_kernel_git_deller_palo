@@ -7,6 +7,8 @@
  */
 #include <asm/pdc.h>
 #include "bootloader.h"
+#undef PAGE0
+#define	PAGE0	((struct zeropage *)0x00000000)
 
 /* don't wait for a character -- return 0 if none is currently available */
 int

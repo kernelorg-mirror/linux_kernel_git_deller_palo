@@ -38,7 +38,7 @@ bbb
 	ldil	L%_end, %sp
 	ldo	R%(_end)(%sp), %sp
 
-	; This hack is for the ELF kludge
+	; This hack is for the ELF kludge though it won't work yet :-(
 	ldil	L%$START$, %r8
 	ldo	R%($START$)(%r8), %r8
 

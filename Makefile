@@ -9,12 +9,12 @@
 # There is a good reason for using "-fwritable-strings", don't delete it.
 #
 
-all: topcheck palo/palo ipl/ipl
+all: topcheck makepalo makeipl
 
-palo/palo:
+makepalo:
 	cd palo && make KERNEL=${TOPDIR}
 
-ipl/ipl:
+makeipl:
 	cd ipl && make KERNEL=${TOPDIR}
 
 lifimage:	all Makefile topcheck

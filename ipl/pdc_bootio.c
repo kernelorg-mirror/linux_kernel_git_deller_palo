@@ -8,6 +8,8 @@
 #include <stddef.h>
 #include <asm/pdc.h>
 #include "bootloader.h"
+#undef PAGE0
+#define	PAGE0	((struct zeropage *)0x00000000)
 
 /*
  * Sequential seekread from boot device.
@@ -115,4 +117,4 @@ int pdc_bootdev_open()
     return fileio_open(pdc_bootdev_describe, pdc_bootdev_read);
 }
 
-/* $Id: pdc_bootio.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: pdc_bootio.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */
