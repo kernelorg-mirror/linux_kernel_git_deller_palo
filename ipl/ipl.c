@@ -185,6 +185,70 @@ precopy(int is_interactive_notused, char *loaded_start, char *desired_start)
     putchar('a');
 }
 
+static void
+interact(struct firstblock *f)
+{
+    int c;
+    char *argv[40], *p;
+    const char sep[] = " \t";
+    char numbuf[4];
+    char tmpbuf[256];
+    char fieldbuf[79];
+    int i, argc, editfield;
+
+    while (1)
+    {
+	printf("Current command line:\r\n%s\r\n", f->cmdline);
+	p = f->cmdline;
+	argc = 0;
+	do
+	{
+	    if ((argv[argc++] = strtok(p, sep)) == NULL)
+	    {
+		argc--;
+		break;
+	    }
+	    p = NULL;
+	} while (1);
+	for (i = 0; i < argc; i++)
+	{
+	    printf("%2d: %s\r\n", i, argv[i]);
+	}
+	puts("\r\nEdit which field?\r\n(or 'b' to boot with this command line)? ");
+	numbuf[0] = '0';
+	numbuf[1] = '\0';
+	enter_text(numbuf, sizeof numbuf - 1);
+	puts("\r\n");
+
+	if (numbuf[0] == 'b')
+	    break;
+
+	editfield = parse_number(numbuf, &p);
+
+	if (editfield < argc)
+	{
+	    strcpy(fieldbuf, argv[editfield]);
+	    enter_text(fieldbuf, sizeof fieldbuf - 1);
+	    puts("\r\n");
+	}
+	tmpbuf[0] = '\0';
+
+	for (i = 0; i < argc; i++)
+	{
+	    if (i == editfield)
+	    {
+		strcat(tmpbuf, fieldbuf);
+	    }
+	    else
+	    {
+		strcat(tmpbuf, argv[i]);
+	    }
+	    strcat(tmpbuf, " ");
+	}
+	strcpy(f->cmdline, tmpbuf);
+    }
+}
+
 unsigned
 iplmain(int is_interactive, char *initialstackptr)
 {
@@ -252,10 +316,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	}
 
 	if (is_interactive)
-	{
-	    enter_text(f.cmdline, sizeof f.cmdline - 1);
-	    puts("\r\n");
-	}
+	    interact(&f);
 
 	strcpy(commandline,
 		parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
@@ -350,4 +411,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.8 2000/07/12 21:20:50 bame Exp $ */
+/* $Id: ipl.c,v 1.9 2000/07/14 22:30:31 bame Exp $ */

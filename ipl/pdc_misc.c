@@ -83,3 +83,24 @@ pdc_default_width(int wide)
 	break;
     }
 }
+
+int
+osbits()
+{
+    int retbuf[32];
+    int r;
+    int osbits = 0x2;	/* default to 32-bit OS */
+
+    r = (*PAGE0->mem_pdc) (PDC_MODEL, PDC_MODEL_CAPABILITIES, retbuf, 0, 0);
+    if (r < 0)
+    {
+	printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\r\n");
+    }
+    else
+    {
+	osbits = retbuf[0];
+	printf("Firmware OS bits = %d\r\n", osbits);
+    }
+
+    return osbits;
+}
