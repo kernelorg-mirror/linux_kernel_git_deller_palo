@@ -262,12 +262,12 @@ ls(char *path)
     parse_pfname(path, &part, kern_dir);
     if ((p = strrchr(kern_dir, '/')) != NULL)
     {
-	*p++ = '.';
-	*p++ = '\0';
+	*++p = '.';
+	*++p = '\0';
     }
     else
     {
-	chk_strcat(kern_dir, "/.", sizeof kern_dir, &ok);
+	strcpy(kern_dir, "/.");
     }
 
     printf("Directory listing of %s\n\n", kern_dir);
