@@ -43,7 +43,7 @@ firmware_init(int started_wide)
 
 /* pdc_result[] is big enough for either narrow or wide calls */
 static unsigned pdc_result[64] __attribute__ ((aligned (8)));
-static char iodc_string[128]   __attribute__ ((aligned (64)));
+static char iodc_string[512]   __attribute__ ((aligned (64)));
 
 struct wide_stack {
 	unsigned long long arg0;
@@ -269,6 +269,9 @@ pdc_iodc_cin(char *buf, int size)
     struct pz_device *in = pdc_cons_duplex() ?
 				&PAGE0->mem_cons : &PAGE0->mem_kbd;
 
+    if (size >= sizeof iodc_string)
+	asm("\npdc_iodc_cin_test1fail: b,n .");
+
     r = firmware_call(in->iodc_io,
 		in->hpa, ENTRY_IO_CIN,
 		in->spa, in->dp.layers,
@@ -293,10 +296,13 @@ pdc_iodc_cout(const char *s, int size)
 	/* this test is usually the one to catch overwriting palo with kernel */
 	asm("\npdc_iodc_cout_test1fail: b,n .");
 
+    if (size >= sizeof iodc_string)
+	asm("\npdc_iodc_cout_test2fail: b,n .");
+
     memcpy(iodc_string, s, size);
 
     if (s[0] != iodc_string[0] || s[0] == 0)
-	asm("\npdc_iodc_cout_test2fail: b,n .");
+	asm("\npdc_iodc_cout_test3fail: b,n .");
 
     r = firmware_call(PAGE0->mem_cons.iodc_io,
 		PAGE0->mem_cons.hpa, ENTRY_IO_COUT,
@@ -304,7 +310,7 @@ pdc_iodc_cout(const char *s, int size)
 		pdc_result, 0, iodc_string, size, 0);
 
     if (r != 0)
-	while (1);
+	asm("\npdc_iodc_cout_test4fail: b,n .");
 }
 
 int
