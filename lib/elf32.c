@@ -11,11 +11,13 @@
 #include <linux/elf.h>
 #include <stdio.h>
 
-int prepare_ELF32_loadable(int fd, struct loadable *loadable)
+int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
 {
     struct elf32_hdr eh;
     unsigned last = 0;
     int i;
+
+    *wide = 0;
 
     STRUCTREAD(fd, eh, 0);
 

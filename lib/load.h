@@ -30,4 +30,4 @@ struct loadable
 
 /* load.c */
 int load_loadable(char *target, int fd, struct loadable *loadable);
-int prepare_loadable(int fd, struct loadable *loadable);
+int prepare_loadable(int fd, struct loadable *loadable, int *wide);

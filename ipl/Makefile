@@ -1,7 +1,7 @@
 CFILES=\
 	byteio.c      elf64.c	    ipl.c	  offset.c      som.c \
 	diskpart.c    ext2.c	    lib.c	  pdc_bootio.c  vsprintf.c \
-	elf32.c	      fileio.c	    load.c	  pdc_cons.c
+	elf32.c	      fileio.c	    load.c	  pdc_cons.c	pdc_misc.c
 
 OFILES=$(CFILES:.c=.o)
 

@@ -19,7 +19,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.8.2.2 2000/07/12 18:04:59 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.9 2000/07/12 21:20:53 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -137,10 +137,11 @@ write_bootloader(int media, int bootloader,
     int xsum1;
     void *blimage;
     int r;
+    int wide;
 
     /* We want prepare_ to fail, otherwise we've been given the output */
     /* of the linker instead of mkbootable */
-    r = prepare_loadable(bootloader, &loadable);
+    r = prepare_loadable(bootloader, &loadable, &wide);
     if (r)
 	error(12);
 

@@ -10,10 +10,12 @@
 #include <linux/som.h>
 #include <stdio.h>
 
-int prepare_SOM_loadable(int fd, struct loadable *loadable)
+int prepare_SOM_loadable(int fd, struct loadable *loadable, int *wide)
 {
     struct som_hdr sh;
     struct som_exec_auxhdr aux;
+
+    *wide = 0;
 
     STRUCTREAD(fd, sh, 0);
     /* check for a good SOM header */

@@ -23,9 +23,8 @@ $START$:
 				; image where we have to preserve the
 				; integrity of this ELF executable file.
 continue:
-	;! save the old psw in cr28 and nuke the W bit
-	ssm	0,%r1
-	mtctl	%r1, %cr28
+	;! nuke the W bit
+	ssm	0,%r0
 
 	.level 2.0
 #define PSW_W_SM 0x200
@@ -102,6 +101,7 @@ ret_iplmain:
 	ldw	R%(rd_start)(%arg2), %arg2
 	ldil	L%(rd_end), %arg3
 	ldw	R%(rd_end)(%arg3), %arg3
+
 	bv	0(%ret0)
 	nop
 ret_kernel:

@@ -19,7 +19,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: mkbootable.c,v 1.1.2.1 2000/07/12 18:04:59 bame Exp $";
+static const char Id[] = "$Id: mkbootable.c,v 1.2 2000/07/12 21:20:53 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -53,10 +53,11 @@ fix_bootloader(int out, int bootloader)
     int xsum1;
     void *blimage;
     int r;
+    int wide;
 
     memset(&loadable, 0, sizeof loadable);
 
-    r = prepare_loadable(bootloader, &loadable);
+    r = prepare_loadable(bootloader, &loadable, &wide);
     if (!r)
     {
 	fprintf(stderr, "Can't grok your bootloader executable format\n");

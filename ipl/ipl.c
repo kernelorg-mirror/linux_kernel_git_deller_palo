@@ -105,12 +105,12 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 }
 
 int
-load_kernel(int fd, unsigned *entryp)
+load_kernel(int fd, unsigned *entryp, int *wide)
 {
     struct loadable loadable;
     int i;
 
-    if (!prepare_loadable(fd, &loadable))
+    if (!prepare_loadable(fd, &loadable, wide))
     {
 	printf("Couldn't grok your kernel executable format\r\n");
 	return 0;
@@ -196,6 +196,7 @@ iplmain(int is_interactive, char *initialstackptr)
     extern char commandline[];
     int blocked_bootdev;
     int bootdev;
+    int wide;
 
     /* BSS clear */
     bzero(&_edata, &_end - &_edata);
@@ -290,7 +291,7 @@ iplmain(int is_interactive, char *initialstackptr)
 
 	    /* FIXME!!! This *could* overwrite us -- probably should check */
 	    /* no need to seek() -- we're here because of size of prior seekread() */
-	    if (!load_kernel(kernfd, &entry))
+	    if (!load_kernel(kernfd, &entry, &wide))
 	    {
 		printf("failed to load kernel\r\n");
 		while(1);
@@ -335,7 +336,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	    }
 
 	    bkern_fd = byteio_open(kern_fd);
-	    if (!load_kernel(bkern_fd, &entry))
+	    if (!load_kernel(bkern_fd, &entry, &wide))
 	    {
 		printf("failed to load kernel\r\n");
 		while(1);
@@ -346,6 +347,7 @@ iplmain(int is_interactive, char *initialstackptr)
     printf("branching to kernel entry point 0x%08x\r\n", entry);
     /* FIXME!!! need to pass command line to kernel */
     /* could theoretically use a function pointer, but they're ugly on PA */
+    pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.7.2.1 2000/07/12 18:04:56 bame Exp $ */
+/* $Id: ipl.c,v 1.8 2000/07/12 21:20:50 bame Exp $ */

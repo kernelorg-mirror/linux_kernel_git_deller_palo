@@ -68,11 +68,11 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 }
 #endif
 
-extern int prepare_SOM_loadable(int fd, struct loadable *loadable);
-extern int prepare_ELF32_loadable(int fd, struct loadable *loadable);
-extern int prepare_ELF64_loadable(int fd, struct loadable *loadable);
+extern int prepare_SOM_loadable(int fd, struct loadable *loadable, int *wide);
+extern int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide);
+extern int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide);
 
-typedef int (*prepfn_t)(int fd, struct loadable *loadable);
+typedef int (*prepfn_t)(int fd, struct loadable *loadable, int *wide);
 
 static prepfn_t prepfn[] = {
     prepare_ELF32_loadable,
@@ -82,7 +82,7 @@ static prepfn_t prepfn[] = {
 };
 
 /* try all the loader functions until one works or fails fatally */
-int prepare_loadable(int fd, struct loadable *loadable)
+int prepare_loadable(int fd, struct loadable *loadable, int *wide)
 {
     int r = PREPARE_CONTINUE, i;
 
@@ -90,7 +90,7 @@ int prepare_loadable(int fd, struct loadable *loadable)
 
     for (i = 0; prepfn[i] != 0 && r == PREPARE_CONTINUE; i++)
     {
-	r = (*prepfn[i])(fd, loadable);
+	r = (*prepfn[i])(fd, loadable, wide);
 	if (0) printf("prepare_loadable %d, %p %d\r\n", i, prepfn[i], r);
     }
 

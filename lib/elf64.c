@@ -39,11 +39,13 @@ addr32(uint64_t a)
     return (uint32_t)(a & mask32);
 }
 
-int prepare_ELF64_loadable(int fd, struct loadable *loadable)
+int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 {
     struct elf64_hdr eh;
     uint32_t last = 0;
     int i;
+
+    *wide = 1;
 
     STRUCTREAD(fd, eh, 0);
 
