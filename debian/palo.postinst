@@ -1,0 +1,25 @@
+#!/bin/sh
+
+echo "WARNING!!! This palo.postinst only works for upgrade from 0.9X" >&2
+echo "to 0.94 and is a completely inappropriate/bogus Debian postinstall" >&2
+echo "file.  Do not upload a package containing this crap!  Fix it if you" >&2
+echo "like. -PB"
+
+if [ -f /etc/palo.conf ] # this test is redundant
+then
+    # is there a --bootloader or -b line referring to iplboot?
+    if grep -e '^[ 	]*--bootloader' -e '^[ 	]*-b' /etc/palo.conf >/dev/null
+    then
+	if grep -e '^/boot/iplboot' -e '=/boot/iplboot' /etc/palo.conf >/dev/null
+	then
+	    # OK, need to change the file
+	    cp /etc/palo.conf /etc/palo.conf.old
+	    comment="# obsolete with palo-0.94 # "
+	    sed -e "s:^[ 	]*-b:$comment&:" \
+		-e "s:^[ 	]*--bootloader:$comment&:" \
+		< /etc/palo.conf.old > /etc/palo.conf
+	fi
+    fi
+fi
+
+#DEBHELPER#
