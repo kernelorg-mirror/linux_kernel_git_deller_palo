@@ -318,6 +318,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	if (pdc_cons_duplex())
 	{
 	    strcat(f.cmdline, "ttyS0");
+	    if (strstr(f.cmdline, " TERM=") == 0)
+	        strcat(f.cmdline, " TERM=vt102");
 	}
 	else
 	{
@@ -326,6 +328,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	        strcat(f.cmdline, " sti=0");
 	    if (strstr(f.cmdline, " sti_font=") == 0)
 	        strcat(f.cmdline, " sti_font=VGA8x16");
+	    if (strstr(f.cmdline, " TERM=") == 0)
+	        strcat(f.cmdline, " TERM=linux");
 	}
     }
 
@@ -471,4 +475,4 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.17.2.2 2001/06/13 03:13:15 bame Exp $ */
+/* $Id: ipl.c,v 1.18 2001/06/14 19:39:56 bame Exp $ */
