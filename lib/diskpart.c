@@ -63,7 +63,7 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 	     */
 	    if (offset >= (2 * (GB / 512))) { /* weird () to quiet compiler */
 		printf("Skipping extended partition %d - beyond reach of IPL\n\r",
-				extnum);
+				extnum + 1);
 		break;
 	    }
 	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset) == -1) {
