@@ -8,7 +8,7 @@
 #
 
 # This is here temporarily for folks who still have the old linux makefile
-ifeq ($(strip ${TOPDIR}),)
+ifneq ($(strip ${TOPDIR}),)
     PA=${TOPDIR}
 endif
 
