@@ -1,3 +1,11 @@
+
+palo (1.7) unstable; urgency=low
+
+  * on updates, was reporting "doing a format as ext1".
+    Fixed the message and improved the error handling.
+
+ -- Grant Grundler <grundler@parisc-linux.org>  Fri, 28 Jan 2005 
+
 palo (1.6) unstable; urgency=low
 
   * some fail/restart changes didn't make it in 1.5 by mistake
