@@ -6,7 +6,7 @@ Build-Depends: debhelper
 Standards-Version: 3.1.1
 
 Package: palo
-Architecture: any
+Architecture: hppa
 Depends: ${shlibs:Depends}
 Description: Linux boot loader for parisc/hppa
  This package contains the parisc boot loader itself, plus palo which

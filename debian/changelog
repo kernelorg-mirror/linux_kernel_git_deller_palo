@@ -1,12 +1,20 @@
+palo (0.95) unstable; urgency=low
+
+  * Non-Maintainer Upload
+  * increment palo version in lib/common.h
+  * Cleanup changelog. Closes: #114999
+  * Change arch back to hppa. Closes: #114145
+  * Fix dhelp postinstall problem.  Closes: #113651, #114515, #114614, #115350
+
+ -- Matt Taggart <taggart@debian.org>  Tue, 16 Oct 2001 18:34:45 -0600
+
 palo (0.94) unstable; urgency=low
 
   * Add support for symlinks so we can reference /boot/vmlinux in palo.conf
-    and not have to rerun palo on every kernel upgrade.
-  * Move iplboot into /usr/share/palo.
+    and not have to rerun palo on every kernel upgrade.(Richard Hirst)
+  * Move iplboot into /usr/share/palo.(Richard Hirst)
   * Only generate iplboot if building on hppa machines.  debian-cd needs
-    palo, and is likely to be run on i386.
-  *-- Richard Hirst <rhirst@linuxcare.com>  Wed,  5 Sep 2001 08:48:39 +0100
-
+    palo, and is likely to be run on i386.(Richard Hirst)
   * --bootloader now defaults to /usr/share/palo/iplboot so is usually
     not required.  Adjusted documents slightly to accomodate.
   * add postinstall/prerm scripts to handle changed iplboot location
@@ -17,9 +25,7 @@ palo (0.93) unstable; urgency=low
 
   * Fix boot loader "guess" logic to be smarter on dual-width-capable
     machines when only one kernel is available.
-
   * Remove a couple of gratuitous printfs
-
   * Archive link palo.  Not a bad idea otherwise but required because
     dpkg-shlibdeps started whining.  I'm sure I'll get grief for this.
 
@@ -28,24 +34,18 @@ palo (0.93) unstable; urgency=low
 palo (0.92) unstable; urgency=low
 
   * Removed SOM loader code
-
   * If the user hasn't specified one, palo/ipl adds the correct console=
     to the command line based on whether the boot console is full
     (ttyS0, serial) or half (tty0, graphics) duplex.  Also adds sti=
     and sti_font= if they're missing.
-
   * Palo header version is now 3.  Can store both a 32 and a 64-bit kernel
     in the F0/sequential/CDROM formats.
-
   * When booting from F0/sequential/CDROM palo guesses the 32/64-ness
     by asking firmware if the user doesn't specify 0/vmlinux64 or 0/vmlinux32.
     On boxes which support both 32 and 64, 32 is chosen.
-
   * If no TERM= in kernel cmd line, when guessing serial/sti, add TERM=vt102
     for former and TERM=linux for latter
-
   * Print boot command line even in non-interactive mode
-
   * Place kernels and ramdisks on 2k boundaries on sequential media to help
     avoid reverse seeks during boot.
 
@@ -68,7 +68,6 @@ palo (0.90) unstable; urgency=low
 
 palo (0.89) unstable; urgency=high
 
-
   * Palo can now prepare disks >2G on 32-bit kernels (even though it
     is not using large file I/O calls, which are not useful yet anyway).
     (fixes bugs.parisc-linux.org #125)
@@ -87,7 +86,6 @@ palo (0.88) unstable; urgency=high
     some post-install magic to offer to run palo if /etc/palo.conf
     exists, and a complaint if /etc/palo.conf doesn't exist because
     you should have one from running the installer.
-
   * Changed palo to a native Debian package since it's maintained
     as one.
 
