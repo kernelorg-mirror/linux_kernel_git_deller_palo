@@ -1,0 +1,270 @@
+/* 
+ * This file is subject to the terms and conditions of the GNU General Public
+ * License.  See the file "COPYING" in the main directory of this archive
+ * for more details.
+ *
+ * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
+ */
+#include <stddef.h>
+#include "bootloader.h"
+#include <linux/time.h>
+#include <asm/byteorder.h>
+#include "load.h"
+#include "copy-of-som.h"
+#include "bld_info.h"
+
+int Debug = 0;
+
+void flush_data_cache(char *start, size_t length)
+{
+    char *end = start + length;
+
+    do
+    {
+	asm volatile("fdc 0(%0)" : : "r" (start));
+	start += 16;
+    } while (start < end);
+    asm volatile("fdc 0(%0)" : : "r" (end));
+
+    asm ("sync");
+}
+
+static int
+parse_number(char *s, char **next)
+{
+    int n = 0;
+
+    while (is_digit(*s))
+    {
+	n *= 10;
+	n += *s++ - '0';
+    }
+
+    *next = s;
+
+    return n;
+}
+
+static void
+parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
+{
+    char buf[256];
+    char *p1, *p2;
+
+    /* need a copy to work on */
+    strcpy(buf, cmdline);
+
+    /* parse the kernel partition number */
+    *kpart = parse_number(buf, &p1);
+
+    /* now the kernel name */
+    p2 = strpbrk(p1, " \t");
+    if (p2 != NULL)
+    {
+	*p2 = '\0';
+	strcpy(kname, p1);
+    }
+
+    /* later on we'll parse the ramdisk name */
+    *rdpart = -1;
+}
+
+int
+load_kernel(int fd, unsigned *entryp)
+{
+    struct loadable loadable;
+    int i;
+
+    memset(&loadable, 0, sizeof loadable);
+    if (!prepare_loadable(fd, &loadable))
+    {
+	printf("Couldn't grok your kernel executable format\r\n");
+	return 0;
+    }
+
+    /* need to physicalize those huge addresses */
+    loadable.entry = PHYS(loadable.entry);
+    loadable.first = PHYS(loadable.first);
+
+    printf("\r\nEntry %08x first %08x n %d\r\n",
+		loadable.entry, loadable.first, loadable.n);
+
+    for (i = 0; i < loadable.n; i++)
+    {
+	loadable.segment[i].mem =  PHYS(loadable.segment[i].mem);
+	printf("Segment %d load %08x size %d mediaptr 0x%lx\r\n",
+		i, loadable.segment[i].mem, loadable.segment[i].length,
+		loadable.segment[i].offset);
+    }
+
+    if (!load_loadable((char *)loadable.first, fd, &loadable))
+    {
+	printf("Fatal error loading kernel executable\r\n");
+	return 0;
+    }
+
+    flush_data_cache((char *)loadable.first, loadable.size);
+
+    *entryp = loadable.entry;
+
+    return 1;
+}
+
+/* precopy gets called to copy the code from where was loaded to where
+ * it was relocated, before iplmain() is called.  It is being executed
+ * from a place other than where it is relocated, so beware mystery bugs.
+ */
+
+void
+precopy(int is_interactive_notused, char *loaded_start, char *desired_start)
+{
+    extern char _end;
+
+    /* This seems to work even with a bogus %dp */
+    putchar('p');
+    memcpy(desired_start, loaded_start, &_end - desired_start);
+    flush_data_cache(desired_start, &_end - desired_start);
+    putchar('a');
+}
+
+unsigned
+iplmain(int is_interactive, char *initialstackptr)
+{
+    extern char _end, _edata;
+    int partitioned;
+    unsigned entry;
+    struct diskpartition partition[MAXPARTS];
+    struct firstblock f;
+    extern char commandline[];
+
+    int blocked_bootdev;
+    int bootdev;
+
+    /* BSS clear */
+    bzero(&_edata, _end - _edata);
+
+    putchar('l');	/* if you get this l and no more, string storage */
+			/* in $GLOBAL$ is wrong or %dp is wrong */
+    puts("o ");
+    puts("Built by " IPL_BLD_GUY "@" IPL_BLD_HOST " on " IPL_BLD_DATE "\r\n");
+    printf("iplmain(%d)\n\r", is_interactive);
+    printf("initial-sp %p\r\n", initialstackptr);
+
+    blocked_bootdev = pdc_bootdev_open();
+    bootdev = byteio_open(blocked_bootdev);
+
+    STRUCTREAD(bootdev, f, 0);
+    if (strncmp(f.palomagic, PALOMAGIC, 4) != 0)
+    {
+	printf("ERROR: bad palo magic on boot device\n");
+	while(1);
+    }
+
+    if (f.kern_sz > 0)
+	puts("0/vmlinux\r\n");
+
+    if (f.cmdline[0] != '\0')
+	printf("0/palo-cmdline '%s'\r\n", f.cmdline);
+
+    strcpy(commandline, f.cmdline);
+
+    if (f.rd_sz > 0)
+	puts("0/ramdisk\r\n");
+
+    memset(&partition, 0, sizeof partition);
+    partitioned = load_partitions(bootdev,
+		partition, sizeof partition / sizeof partition[0]);
+
+    if (partitioned)
+	print_ptab(partition, sizeof partition / sizeof partition[0]);
+
+    if (0 && is_interactive) /* interactive not really supported yet */
+    {
+    }
+    else
+    {
+	int kern_part, rd_part;
+	char kern_name[128], rd_name[128];
+
+	if (f.cmdline[0] == '\0')	/* no command line specified */
+	{
+	    strcpy(f.cmdline, "0/vmlinux");
+	}
+
+	if (is_interactive)
+	{
+	    enter_text(f.cmdline, sizeof f.cmdline - 1);
+	}
+	parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name);
+
+	printf("Attempting to load %d:%s\r\n", kern_part, kern_name);
+
+	if (kern_part == 0 && f.kern_sz == 0)
+	{
+	    puts("ERROR: No sequential kernel!\r\n");
+	    while(1);
+	}
+
+	if (kern_part > 0 && !partitioned)
+	{
+	    printf("ERROR: Requesting kernel from partition %d "
+			"on unpartitioned media!\r\n", kern_part);
+	    while(1);
+	}
+
+	if (kern_part == 0)
+	{
+	    int kernfd = offset_open(bootdev, f.kern_offset, f.kern_sz);
+
+	    /* FIXME!!! This *could* overwrite us -- probably should check */
+	    /* no need to seek() -- we're here because of size of prior seekread() */
+	    if (!load_kernel(kernfd, &entry))
+	    {
+		printf("failed to load kernel\r\n");
+		while(1);
+	    }
+	}
+	else /* kern_part > 0 && we're partitioned */
+	{
+	    int kern_fd;
+	    int bkern_fd;
+	    int part_fd;
+	    struct diskpartition *pp;
+
+	    if (kern_part >= MAXPARTS || partition[kern_part - 1].id != 0x83)
+	    {
+		printf("Partition %d, doesn't look like ext2 to me!\r\n",
+			kern_part);
+		while(1);
+	    }
+
+	    pp = &partition[kern_part - 1];
+	
+	    part_fd = offset_open(bootdev, 512 * pp->start, 512 * pp->length);
+
+	    printf("ext2_mount(partition %d) returns %d\r\n",
+		kern_part, ext2_mount(part_fd, 0, 0));
+
+	    kern_fd = ext2_open(kern_name);
+	    printf("ext2_open(%s) = %d\r\n", kern_name, kern_fd);
+	    if (kern_fd < 0)
+	    {
+		printf("open %s failed\r\n", kern_name);
+		while(1);
+	    }
+
+	    bkern_fd = byteio_open(kern_fd);
+	    if (!load_kernel(bkern_fd, &entry))
+	    {
+		printf("failed to load kernel\r\n");
+		while(1);
+	    }
+	}
+    }
+
+    printf("branching to kernel entry point 0x%08x\r\n", entry);
+    /* FIXME!!! need to pass command line to kernel */
+    /* could theoretically use a function pointer, but they're ugly on PA */
+    return entry;
+}
+/* $Id: ipl.c,v 1.6 2000-02-29 17:41:28 bame Exp $ */

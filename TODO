@@ -1,0 +1,38 @@
+
+Read ext2fs.c code for byte swapping.
+	done
+
+Probably need towrite separate I/O routines for random-access IODC media
+	done
+
+Pointers for byteswapping ext2 stuff:
+	include/asm/bitops.h (ext2 section)
+	ext2 code in linux kernel
+	Maybe try to bring in a more up-to-date Linux ext2 code set?
+
+Maybe fix ext2 code to handle multiple open FSs at once
+
+Think about UFS/HFS
+
+Fix 'palo' to know how to update
+	done
+
+Fix 'palo' to read partition tables itself, share code with ipl.
+	done
+
+Use BOOT_BLOCK_INPUT instead of BOOT_INPUT to allow addressing larger media.
+
+Update README for new layout
+	done
+
+Better printing of partition table by ipl
+
+Allow 2/vmlinux == 0/vmlinux when 2 is the f0 partition
+
+A test suite would be nice
+
+Fix the 1k ext2 block size limitation
+
+Make the interactive stuff nicer
+
+Allow updating command line in sequential mode
