@@ -11,6 +11,7 @@
 static char *errormessages[] = {
 	/* 0 */
 #include "usage.h"
+	,
 
 	/* 1 */
 	"The output file you requested does not exist.  If you are trying\n"
@@ -96,4 +97,4 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.3 2000/07/12 21:20:53 bame Exp $ */
+/* $Id: error.c,v 1.4 2000/12/13 20:54:39 bame Exp $ */
