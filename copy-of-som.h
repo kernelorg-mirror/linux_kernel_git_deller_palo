@@ -159,4 +159,4 @@ struct subspace_dictionary_record {
 };
 
 #endif /* _LINUX_SOM_H */
-/* $Id: copy-of-som.h,v 1.3 2000-02-29 17:41:28 bame Exp $ */
+/* $Id: copy-of-som.h,v 1.4 2000-02-29 17:43:59 bame Exp $ */
