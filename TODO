@@ -15,11 +15,24 @@ Create lifipl to show/set IPL parameters in a LIF volume, maybe:
 
 Add ramdisk
 
-Add multiple kernels
+Add multiple kernels - done
 
-Design UI
+Design UI - done, crude but works
 
 Designate partition table
 
 Make sure somebody's really using Kernel_MemFreeStart or whatever it is,
 and remove it if not used.
+
+Consider removing the need for a fixed-address t_bootdata structure,
+which seems redundant as well as a maintenance problem since we pass
+parameters to the kernel on startup too.
+
+Add COPYRIGHT
+
+Add CREDITS
+
+Add README
+
+Make sure the very last byte of the kernel is properly copied from
+the LIF media.

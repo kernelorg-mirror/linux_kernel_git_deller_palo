@@ -1,0 +1,75 @@
+$Id$
+
+PALO is a PA-risc/Linux bOotloader which uses LIF extensively, thus
+being compatible in spirit with HP's native boot strategy.
+
+Lots of this stuff will change!!!!!!!
+
+			Quick Start
+			-----------
+
+On an HP-UX box, run 'make' in this directory, which will produce
+a bootable LIF image called 'lifimage'.  If you run with $TOPDIR
+set to point at your pa-linux kernel tree, 'lifimage' will contain
+$TOPDIR/vmlinux and will be 100% ready to boot.  Otherwise, to add
+your kernel do:
+
+	lifcp -T1970 -r your-kernel lifimage:VMLINUX
+
+You can use different names than VMLINUX, but stick to no more than 9
+characters, and realize the LIF tools limit LIF names pretty sharply.
+
+When you have a new kernel, you can either add it to 'lifimage' with
+
+	lifcp -T1970 -r your-new-kernel lifimage:KERNEL2
+
+or you might consider removing the old kernel first with:
+
+	lifrm lifimage:VMLINUX
+
+You can use 'lifimage' to boot in several ways:
+
+    1) bootp -- simply specify 'lifimage' in bootptab
+    2) tape -- copy 'lifimage' to the beginning of the tape
+    3) disk -- copy 'lifimage' to the beginning of the disk, destroying
+		all prior contents probably.  You can also use
+		the 'mklifimage' script directly on a hard disk,
+		and then use the LIF utilities above directly targetting
+		that disk.  An exercise left to the reader for now.
+
+
+
+
+			What's LIF?
+			-----------
+
+		    What's in the LIF image?
+		    ------------------------
+
+You can examine the LIF image with:
+
+		$ lifls -l lifimage
+
+The first file is PALOISL, which is the bootloader executable.  There
+are considerable tricks to manipulating this file even though it looks
+like a normal LIF file.
+
+The second file is CMDLINE.  It's limited to 256 bytes maximum (but
+the command-line parser probably limits it realistically to 60) and
+contains the default boot command line.  You can change this file
+like this:
+
+		$ lifcp -r lifimage:CMDLINE xxx
+		$ <edit> xxx
+		$ lifcp -r xxx lifimage:CMDLINE
+
+The command line file *must* be physically located in the image
+before any kernel and/or ramdisk (when I add that) that you want to
+boot, because the media is only read sequentially.  You can verify
+the location of CMDLINE and the other files in the image by examining
+the 'start' column of 'lifls -l' output.
+
+Some number of Linux kernels and ramdisk images follow CMDLINE.  They
+can have any legal LIF file name.  Kernels are identified by the
+LIF file type 1970, ramdisks by the type 1959.  Ramdisks aren't
+implemented.
