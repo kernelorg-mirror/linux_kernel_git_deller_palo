@@ -143,8 +143,8 @@ load_rd(int fd, int size)
     if (size <= 0)
 	return 0;
 
-    /* no idea if initrd space must be aligned */
-    rd = malloc(size);
+    /* no idea if initrd space must be aligned, but once it was before... */
+    rd = malloc_aligned(size, 4096);
     printf("Loading ramdisk %d bytes @ %p...", size, rd);
     if (seekread(fd, rd, size, 0) == size)
     {
@@ -210,7 +210,7 @@ iplmain(int is_interactive, char *initialstackptr)
     }
 
     if (f.kern_sz > 0)
-	puts("0/vmlinux\r\n");
+	printf("0/vmlinux %d bytes @ 0x%x\r\n", f.kern_sz, f.kern_offset);
 
     if (f.cmdline[0] != '\0')
 	printf("0/palo-cmdline '%s'\r\n", f.cmdline);
@@ -218,7 +218,7 @@ iplmain(int is_interactive, char *initialstackptr)
     strcpy(commandline, f.cmdline);
 
     if (f.rd_sz > 0)
-	puts("0/ramdisk\r\n");
+	printf("0/ramdisk %d bytes @ 0x%x\r\n", f.rd_sz, f.rd_offset);
 
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
@@ -330,4 +330,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.3 2000/03/10 18:22:41 bame Exp $ */
+/* $Id: ipl.c,v 1.4 2000/03/17 19:49:23 bame Exp $ */

@@ -16,7 +16,7 @@
 #include "load.h"
 #include "palo.h"
 
-static const char Id[] = "$Id: palo.c,v 1.3 2000/03/10 18:52:41 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.4 2000/03/17 19:49:24 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -194,7 +194,7 @@ write_kernel(int media, int kernel, unsigned where, unsigned end,
 
     if (__be32_to_cpu(f->kern_sz) + where >= end)
 	error(14, "kernel");
-    lseek(media, __be32_to_cpu(f->kern_offset), SEEK_SET);
+    lseek(media, where, SEEK_SET);
     return where + cat(media, kernel);
 }
 
@@ -209,7 +209,7 @@ write_ramdisk(int media, int rd, unsigned where, unsigned end,
     if (__be32_to_cpu(f->rd_sz) + where >= end)
 	error(14, "ramdisk");
 
-    lseek(media, __be32_to_cpu(f->rd_offset), SEEK_SET);
+    lseek(media, where, SEEK_SET);
     where += cat(media, rd);
 
     return where;
