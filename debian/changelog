@@ -1,3 +1,9 @@
+palo (1.2) unstable; urgency=low
+
+  * Recognize RAID partition types (Martin K. Petersen)
+
+ -- Paul Bame <bame@debian.org>  Tue, 14 Jan 2003 13:06:45 -0700
+
 palo (1.1) unstable; urgency=low
 
   * Changed argument checking in palo.c
