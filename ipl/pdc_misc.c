@@ -23,7 +23,7 @@
 void die(const char *s)
 {
     puts(s);
-    puts("\n\r");
+    puts("\n");
     while(1);
 }
 
@@ -152,7 +152,7 @@ pdc_default_width(int wide)
 	mask = pdc_result[0];
 	if (wide && ((mask & DEFAULT_W) == 0))
 	{
-	    die("Firmware does not allow selection of default wide mode.\n\r"
+	    die("Firmware does not allow selection of default wide mode.\n"
 	    	"Are you trying to boot a 64-bit kernel on a 32-bit box?");
 	}
 	/* get the current default bit settings */
@@ -161,7 +161,7 @@ pdc_default_width(int wide)
 	if (wide)
 	{
 	    if ((mask & DEFAULT_W) == 0)
-		die("Firmware does not allow selection of default wide mode.\n\r"
+		die("Firmware does not allow selection of default wide mode.\n"
 		    "Are you trying to boot a 64-bit kernel on a 32-bit box?");
 	    pdc_result[0] |= DEFAULT_W;
 	}
@@ -174,10 +174,10 @@ pdc_default_width(int wide)
 	r = firmware_call(mem_pdc, PDC_PSW, PDC_SET_DEFAULTS, pdc_result[0]);
 	if (r < 0)
 	{
-	    printf("PDC_SET_DEFAULTS returns error %d\n\r", r);
+	    printf("PDC_SET_DEFAULTS returns error %d\n", r);
 	    die("Requested default wide/narrow mode not set");
 	}
-	if (0) printf("Set default PSW W bit to %d\n\r", wide);
+	if (0) printf("Set default PSW W bit to %d\n", wide);
 	break;
     case -2:	/* unsupported PDC call */
     default:
@@ -189,7 +189,7 @@ pdc_default_width(int wide)
 	}
 	else /* narrow */
 	{
-	    if (0) printf("Warning: narrow mode requested, PDC_PSW call fails\n\r");
+	    if (0) printf("Warning: narrow mode requested, PDC_PSW call fails\n");
 	}
 	break;
     }
@@ -205,12 +205,12 @@ pdc_os_bits()
     convert_from_wide(pdc_result);
     if (r < 0)
     {
-	if (0) printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\n\r");
+	if (0) printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\n");
     }
     else
     {
 	osbits = pdc_result[0];
-	/* printf("Firmware OS bits = %d\n\r", osbits); */
+	/* printf("Firmware OS bits = %d\n", osbits); */
     }
 
     return osbits;
@@ -246,7 +246,7 @@ pdc_iodc_cin(char *buf, int size)
 }
 
 void
-pdc_iodc_cout(const char *s)
+pdc_iodc_cout(const char *s, int size)
 {
     int r;
 
@@ -254,7 +254,7 @@ pdc_iodc_cout(const char *s)
 	/* this test is usually the one to catch overwriting palo with kernel */
 	asm("\npdc_iodc_cout_test1fail: b,n .");
 
-    strcpy(iodc_string, s);
+    memcpy(iodc_string, s, size);
 
     if (s[0] != iodc_string[0] || s[0] == 0)
 	asm("\npdc_iodc_cout_test2fail: b,n .");
@@ -262,7 +262,7 @@ pdc_iodc_cout(const char *s)
     r = firmware_call(PAGE0->mem_cons.iodc_io,
 		PAGE0->mem_cons.hpa, ENTRY_IO_COUT,
 		PAGE0->mem_cons.spa, PAGE0->mem_cons.dp.layers,
-		pdc_result, 0, iodc_string, strlen(iodc_string), 0);
+		pdc_result, 0, iodc_string, size, 0);
 
     if (r != 0)
 	while (1);

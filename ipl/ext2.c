@@ -8,12 +8,14 @@
 /*
  * This is a set of functions that provides minimal filesystem
  * functionality to the Linux bootstrapper.  All we can do is
- * open and seekread files... but that's all we need 8-)
+ * open and read files... but that's all we need 8-)
  *
  * This file has been ported from the DEC 32-bit Linux version
  * by David Mosberger (davidm@cs.arizona.edu).
  */
+#include <linux/stat.h>
 #include <linux/types.h>
+#include <linux/version.h>
 
 #ifndef BITS_PER_LONG
 #ifndef __LP64__	/* never build this code LP64! */
@@ -21,24 +23,43 @@
 #endif
 #endif
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(2,4,0)
+
+#  undef __KERNEL__
+#  include <linux/ext2_fs.h>
+#  define __KERNEL__
+#  include <linux/fs.h>
+#  ifndef TESTING
+#    include <linux/string.h>
+#  endif
+
+#else /* Linux 2.4.0 or later */
+
+#  undef __KERNEL__
+#  include <linux/ext2_fs.h>
+#  include <linux/fs.h>
+#  define __KERNEL__
+
+#endif
+
 /* #undef __KERNEL__ */
 #include <asm/byteorder.h>
 #include <linux/ext2_fs.h>
-#include <linux/i2o.h>		/* should be unnecessary -PB */
 #include <linux/fs.h>
 /* #define __KERNEL__ */
 
-#include <linux/string.h>
+/* #undef _LINUX_STRING_H_
+#include <linux/string.h> */
 
 #include "bootloader.h"
 
-#define MAX_SUPPORTED_GROUPS	256		/* supports 2GB filesystem */
-#define MAX_OPEN_FILES		4
+#define MAX_OPEN_FILES		5
 
 extern struct bootfs ext2fs;
 
 static struct ext2_super_block sb;
-static struct ext2_group_desc gds[MAX_SUPPORTED_GROUPS];
+static struct ext2_group_desc *gds;
+static struct ext2_inode *root_inode = NULL;
 static int ngroups = 0;
 static int directlim;			/* Maximum direct blkno */
 static int ind1lim;			/* Maximum single-indir blkno */
@@ -63,9 +84,13 @@ static struct inode_table_entry {
 
 /* to work with existing palo I/O */
 #define cons_read(dev, addr, length, seekptr) \
-	seekread(dev, addr, length, seekptr)
+	seekread(dev, (void *)addr, length, seekptr)
 
 #define inplace(xform, var) (var) = xform((var))
+
+#undef DEBUG
+#define Debug 0
+
 
 static void swapsb(struct ext2_super_block *sb)
 {
@@ -187,8 +212,14 @@ static void swapino(struct ext2_inode *i)
 
 static void swapde(struct ext2_dir_entry_2 *de)
 {
+    if (Debug) printf("swapde: 0x%x 0x%x / ",
+				de->inode, de->rec_len);
     inplace(__le32_to_cpu, de->inode);
     inplace(__le16_to_cpu, de->rec_len);
+    if (Debug) printf("0x%x 0x%x %d %d %.*s\n",
+				de->inode, de->rec_len,
+				de->name_len, de->file_type,
+				de->name_len, de->name);
 }
 
 /*
@@ -201,7 +232,6 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 {
 	long sb_block = 1;
 	long sb_offset;
-	long offset;
 	int i;
 
 	dev = cons_dev;
@@ -212,8 +242,10 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 		inode_table[i].free = 1;
 		inode_table[i].inumber = 0;
 	}
+	/* clear the root inode pointer (very important!) */
+	root_inode = NULL;
 	
-	/* seekread in the first superblock */
+	/* read in the first superblock */
 	sb_offset = sb_block * EXT2_MIN_BLOCK_SIZE;
 	if (cons_read(dev, (char *)&sb, sizeof(sb), partition_offset + sb_offset)
 	    != sizeof(sb))
@@ -231,36 +263,31 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 
 	swapsb(&sb);
 
-	ngroups = (sb.s_blocks_count + sb.s_blocks_per_group - 1)
-	  / sb.s_blocks_per_group;
-	if (ngroups > MAX_SUPPORTED_GROUPS) {
-		printf("ext2_init: too many groups (%d): max is %d\n",
-		       ngroups, MAX_SUPPORTED_GROUPS);
-		return -1;
-	}
+	ngroups = (sb.s_blocks_count -
+		   sb.s_first_data_block +
+		   EXT2_BLOCKS_PER_GROUP(&sb) - 1)
+		/ EXT2_BLOCKS_PER_GROUP(&sb);
 
+	gds = (struct ext2_group_desc *)
+	          malloc((size_t)(ngroups * sizeof(struct ext2_group_desc)));
+
+	ext2fs.blocksize = EXT2_BLOCK_SIZE(&sb);
+	if (Debug) printf("ext2 block size %d\n", ext2fs.blocksize);
+
+	/* read in the group descriptors (immediately follows superblock) */
+	cons_read(dev, gds, ngroups * sizeof(struct ext2_group_desc),
+		  partition_offset +
+                  ext2fs.blocksize * (EXT2_MIN_BLOCK_SIZE/ext2fs.blocksize + 1));
+	for (i = 0; i < ngroups; i++)
+	{
+	    swapgrp(&gds[i]);
+	}
 	/*
 	 * Calculate direct/indirect block limits for this file system
 	 * (blocksize dependent):
 	 */
 	ext2fs.blocksize = EXT2_BLOCK_SIZE(&sb);
-	if (0) printf("ext2 block size %d\r\n", ext2fs.blocksize);
-
-	/* read in the group descriptors (immediately follows superblock) */
-	/* on first ext2fs.blocksize-aligned block */
-
-	/* this is the minimum offset it could be */
-	offset = sb_offset + sizeof(sb);
-
-	/* align to the next block boundary */
-	offset = (offset + (ext2fs.blocksize - 1)) & ~(ext2fs.blocksize - 1);
-	cons_read(dev, (char *)gds, ngroups * sizeof(struct ext2_group_desc),
-		offset);
-
-	for (i = 0; i < ngroups; i++)
-	{
-	    swapgrp(&gds[i]);
-	}
+	if (Debug) printf("ext2 block size %d\n", ext2fs.blocksize);
 
 	directlim = EXT2_NDIR_BLOCKS - 1;
 	ptrs_per_blk = ext2fs.blocksize/sizeof(unsigned int);
@@ -274,19 +301,19 @@ static void printinode(const char *s, struct ext2_inode *ip)
 {
     int i;
 
-    printf("%s: inode %p mode 0%o uid %d gid %d size %d\r\n",
+    printf("%s: inode %p mode 0%o uid %d gid %d size %d\n",
 	s, ip, ip->i_mode, ip->i_uid, ip->i_gid, ip->i_size);
 
     for (i = 0; i < EXT2_NDIR_BLOCKS; i++)
     {
-	printf("\tblock %d at %d (0x%x)\r\n", i, ip->i_block[i],
+	printf("\tblock %d at %d (0x%x)\n", i, ip->i_block[i],
 		ip->i_block[i]);
     }
 }
 
 /*
  * Read the specified inode from the disk and return it to the user.
- * Returns NULL if the inode can't be seekread...
+ * Returns NULL if the inode can't be read...
  */
 static struct ext2_inode *ext2_iget(int ino)
 {
@@ -299,6 +326,10 @@ static struct ext2_inode *ext2_iget(int ino)
 
 	ip = 0;
 	for (i = 0; i < MAX_OPEN_FILES; i++) {
+#ifdef DEBUG
+		printf("ext2_iget: looping, entry %d inode %d free %d\n",
+		       i, inode_table[i].inumber, inode_table[i].free);
+#endif
 		if (inode_table[i].free) {
 			itp = &inode_table[i];
 			ip = &itp->inode;
@@ -310,18 +341,32 @@ static struct ext2_inode *ext2_iget(int ino)
 		return NULL;
 	}
 
-	group = ino / sb.s_inodes_per_group;
-	offset = partition_offset + (gds[group].bg_inode_table * ext2fs.blocksize)
-	  + (((ino-1) % sb.s_inodes_per_group) * sizeof(struct ext2_inode));
-	if (cons_read(dev, (char *)ip, sizeof(struct ext2_inode), offset) 
+	group = (ino-1) / sb.s_inodes_per_group;
+#ifdef DEBUG
+	printf("group is %d\n", group);
+#endif
+	offset = partition_offset
+		+ ((long) gds[group].bg_inode_table * (long)ext2fs.blocksize)
+		+ (((ino - 1) % EXT2_INODES_PER_GROUP(&sb))
+		   * EXT2_INODE_SIZE(&sb));
+#ifdef DEBUG
+	printf("ext2_iget: reading %ld bytes at offset %ld "
+	       "(%ld + (%d * %d) + ((%d) %% %d) * %d) "
+	       "(inode %d -> table %d)\n", 
+	       sizeof(struct ext2_inode), offset, partition_offset,
+	       gds[group].bg_inode_table, ext2fs.blocksize,
+	       ino - 1, EXT2_INODES_PER_GROUP(&sb), EXT2_INODE_SIZE(&sb),
+	       ino, (int) (itp - inode_table));
+#endif
+	if (cons_read(dev, ip, sizeof(struct ext2_inode), offset) 
 	    != sizeof(struct ext2_inode))
 	{
-		printf("ext2_iget: seekread error\n");
+		printf("ext2_iget: read error\n");
 		return NULL;
 	}
 
 	swapino(ip);
-	if (0) printinode("iget", ip);
+	if (Debug) printinode("iget", ip);
 
 	itp->free = 0;
 	itp->inumber = ino;
@@ -332,7 +377,7 @@ static struct ext2_inode *ext2_iget(int ino)
 
 
 /*
- * Release our hold on an inode.  Since this is a seekread-only application,
+ * Release our hold on an inode.  Since this is a read-only application,
  * don't worry about putting back any changes...
  */
 static void ext2_iput(struct ext2_inode *ip)
@@ -342,6 +387,10 @@ static void ext2_iput(struct ext2_inode *ip)
 	/* Find and free the inode table slot we used... */
 	itp = (struct inode_table_entry *)ip;
 
+#ifdef DEBUG
+	printf("ext2_iput: inode %d table %d\n", itp->inumber,
+	       (int) (itp - inode_table));
+#endif
 	itp->inumber = 0;
 	itp->free = 1;
 }
@@ -364,7 +413,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 	int blkno;
 	int iblkno;
 	int diblkno;
-	long offset;
+	unsigned long offset;
 
 	ilp = (unsigned int *)iblkbuf;
 	dlp = (unsigned int *)diblkbuf;
@@ -385,11 +434,11 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 
 		/* Read the indirect block */
 		if (cached_iblkno != iblkno) {
-			offset = partition_offset + iblkno * ext2fs.blocksize;
-			if (cons_read(dev, (char *)iblkbuf, ext2fs.blocksize, offset)
+			offset = partition_offset + (long)iblkno * (long)ext2fs.blocksize;
+			if (cons_read(dev, iblkbuf, ext2fs.blocksize, offset)
 			    != ext2fs.blocksize)
 			{
-				printf("ext2_blkno: error on iblk seekread\n");
+				printf("ext2_blkno: error on iblk read\n");
 				return 0;
 			}
 			cached_iblkno = iblkno;
@@ -412,8 +461,8 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 
 		/* Read in the double-indirect block */
 		if (cached_diblkno != diblkno) {
-			offset = partition_offset + diblkno * ext2fs.blocksize;
-			if (cons_read(dev, (char *)diblkbuf, ext2fs.blocksize, offset)
+			offset = partition_offset + (long) diblkno * (long) ext2fs.blocksize;
+			if (cons_read(dev, diblkbuf, ext2fs.blocksize, offset)
 			    != ext2fs.blocksize)
 			{
 				printf("ext2_blkno: err reading dindr blk\n");
@@ -433,11 +482,11 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 		/* Read the indirect block */
     
 		if (cached_iblkno != iblkno) {
-			offset = partition_offset + iblkno * ext2fs.blocksize;
-			if (cons_read(dev, (char *)iblkbuf, ext2fs.blocksize, offset)
+			offset = partition_offset + (long) iblkno * (long) ext2fs.blocksize;
+			if (cons_read(dev, iblkbuf, ext2fs.blocksize, offset)
 			    != ext2fs.blocksize)
 			{
-				printf("ext2_blkno: err on iblk seekread\n");
+				printf("ext2_blkno: err on iblk read\n");
 				return 0;
 			}
 			cached_iblkno = iblkno;
@@ -459,7 +508,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 static int print_ext2_blkno(struct ext2_inode *ip, int blkoff)
 {
     int r = ext2_blkno(ip, blkoff);
-    if (Debug) printf("ext2_blkno(%p, blk %d) ==> %d\n",
+    if (0) printf("ext2_blkno(%p, blk %d) ==> %d\n",
 	ip, blkoff, r);
 
     return r;
@@ -471,14 +520,14 @@ static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 {
 	long dev_blkno, ncontig, offset, nbytes, tot_bytes;
 
-	if (Debug) printf("ext2_breadi(%p, %ld, %ld, %p)\r\n",
+	if (Debug) printf("ext2_breadi(%p, %ld, %ld, %p)\n",
 		ip, blkno, nblks, buffer);
 
 	tot_bytes = 0;
 	if ((blkno+nblks)*ext2fs.blocksize > ip->i_size)
 		nblks = (ip->i_size + ext2fs.blocksize) / ext2fs.blocksize - blkno;
 
-	if (Debug) printf("nblks = %ld\r\n", nblks);
+	if (Debug) printf("nblks = %ld\n", nblks);
 	while (nblks) {
 		/*
 		 * Contiguous reads are a lot faster, so we try to group
@@ -486,25 +535,29 @@ static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 		 */
 		ncontig = 0; nbytes = 0;
 		dev_blkno = print_ext2_blkno(ip, blkno);
-		if (Debug) printf("dev_blkno = %ld\r\n", dev_blkno);
+		if (Debug) printf("dev_blkno = %ld\n", dev_blkno);
 		do {
 			++blkno; ++ncontig; --nblks;
 			nbytes += ext2fs.blocksize;
 		} while (nblks &&
 			 print_ext2_blkno(ip, blkno) == dev_blkno + ncontig);
 
-		if (Debug) printf("dev_blkno = %ld\r\n", dev_blkno);
+		if (Debug) printf("dev_blkno = %ld\n", dev_blkno);
 
 		if (dev_blkno == 0) {
 			/* This is a "hole" */
 			memset(buffer, 0, nbytes);
 		} else {
 			/* Read it for real */
-			offset = partition_offset + dev_blkno*ext2fs.blocksize;
+			offset = partition_offset + (long) dev_blkno* (long) ext2fs.blocksize;
+#ifdef DEBUG
+			printf("ext2_bread: reading %ld bytes at offset %ld\n",
+			       nbytes, offset);
+#endif
 			if (cons_read(dev, buffer, nbytes, offset)
 			    != nbytes)
 			{
-				printf("ext2_bread: seekread error\n");
+				printf("ext2_bread: read error\n");
 				return -1;
 			}
 
@@ -516,104 +569,49 @@ static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 	return tot_bytes;
 }
 
-
-/* symlink handling.
- * This is crude - whenever we find a symlink we replace the path component
- * with the link value, and the restart from the beginning of the path.
- * That is correct for absolute links, but inefficient for relative links.
- * Absolute links will only work if /boot is on the root filesystem.
- * Only copes with fast links (link is less that 60 chars, so is stored
- * in the inode).
- */
-
-static int resolve_symlink(char *name, int offset, int ino)
+static struct ext2_dir_entry_2 *ext2_readdiri(struct ext2_inode *dir_inode,
+					      int rewind)
 {
-	char *tail, *p, buf[256];
-	int l, bufi;
-	struct ext2_inode *lnk_inode;
+	struct ext2_dir_entry_2 *dp;
+	static int diroffset = 0, blockoffset = 0;
 
-	lnk_inode = ext2_iget(ino);
-	if (!lnk_inode) {
-		printf("Unable to get inode %d\r\n", ino);
-		return -1;
+	/* Reading a different directory, invalidate previous state */
+	if (rewind) {
+		diroffset = 0;
+		blockoffset = 0;
+		/* read first block */
+		if (ext2_breadi(dir_inode, 0, 1, blkbuf) < 0)
+			return NULL;
 	}
 
-	/* byteswap the symlink value! */
-	for (l = 0; l < EXT2_N_BLOCKS; l++)
-		inplace(__le32_to_cpu, lnk_inode->i_block[l]);
-
-	/* set tail to reference the section of path after the symlink */
-	tail = name + offset;
-	while (*tail && *tail != '/')
-		tail++;
-
-	/* If the link is absolute we can ignore anything before this
-	 * component of the path.
-	 */
-	p = (char *)lnk_inode->i_block;
-	if (*p != '/') {
-		/* copy section before symlink to local buffer, restoring '/'s that
-		 * have been overwritten by strtok() in ext2_namei().
-		 */
-		for (bufi = 0; bufi < offset; bufi++) {
-			if ((buf[bufi] = name[bufi]) == '\0')
-				buf[bufi] = '/';
-		}
+#ifdef DEBUG
+	printf("ext2_readdiri: blkoffset %d diroffset %d len %d\n",
+		blockoffset, diroffset, dir_inode->i_size);
+#endif
+	if (blockoffset >= ext2fs.blocksize) {
+		diroffset += ext2fs.blocksize;
+		if (diroffset >= dir_inode->i_size)
+			return NULL;
+#ifdef DEBUG
+		printf("ext2_readdiri: reading block at %d\n",
+			diroffset);
+#endif
+		/* assume that this will read the whole block */
+		if (ext2_breadi(dir_inode,
+				diroffset / ext2fs.blocksize,
+				1, blkbuf) < 0)
+			return NULL;
+		blockoffset = 0;
 	}
-	else
-		bufi = 0;
 
-	/* Append the resolved link to the new buffer */
-
-	l = strlen(p);
-	if (bufi + l > 255)
-		goto overrun;
-	memcpy(buf + bufi, p, l);
-	bufi += l;
-
-	/* Append the path tail to the resolved link */
-	l = strlen(tail);
-	if (bufi + l > 255)
-		goto overrun;
-	memcpy(buf + bufi, tail, l);
-	bufi += l;
-
-	ext2_iput(lnk_inode);
-
-	memcpy(name, buf, bufi);
-	name[bufi] = '\0';
-
-	return 0;
-
-overrun:
-	ext2_iput(lnk_inode);
-	printf("Resolved symlink is too long\r\n");
-	while(1)
-		;
+	dp = (struct ext2_dir_entry_2 *) (blkbuf + blockoffset);
+	swapde(dp);
+	blockoffset += dp->rec_len;
+#ifdef DEBUG
+	printf("ext2_readdiri: returning %p = %.*s\n", dp, dp->name_len, dp->name);
+#endif
+	return dp;
 }
-
-
-/* Older ext2 file systems didn't keep the filetype in the dentry.
- * Unfortunately early parisc installs created old-style file systems,
- * so we have to cope.  Only worrry about symlinks for now.
- */
-
-static int update_file_type(struct ext2_dir_entry_2 *dp, int ino)
-{
-	struct ext2_inode *inode;
-
-	inode = ext2_iget(ino);
-	if (!inode) {
-		printf("Unable to get inode %d\r\n", ino);
-		return -1;
-	}
-	if (S_ISLNK(inode->i_mode))
-		dp->file_type = EXT2_FT_SYMLINK;
-	ext2_iput(inode);
-
-	return 0;
-}
-
 
 static struct ext2_inode *ext2_namei(const char *name)
 {
@@ -626,74 +624,53 @@ static struct ext2_inode *ext2_namei(const char *name)
 	/* squirrel away a copy of "namebuf" that we can modify: */
 	strcpy(namebuf, name);
 
-restart:
-	printf("Opening %s\r\n", namebuf);
-
 	/* start at the root: */
-	dir_inode = ext2_iget(EXT2_ROOT_INO);
+	if (!root_inode)
+		root_inode = ext2_iget(EXT2_ROOT_INO);
+	dir_inode = root_inode;
 	if (!dir_inode)
 	  return NULL;
 
 	component = strtok(namebuf, "/");
 	while (component) {
-		int blockoffset, component_length;
-		unsigned diroffset;
+		int component_length;
+		int rewind = 0;
 		/*
 		 * Search for the specified component in the current
 		 * directory inode.
 		 */
 		next_ino = -1;
-
 		component_length = strlen(component);
-		diroffset = 0;
-		while (diroffset < dir_inode->i_size) {
-			blockoffset = 0;
-			if (ext2_breadi(dir_inode,
-					diroffset / ext2fs.blocksize, 1,
-					blkbuf)
-			    < 0)
+
+		/* rewind the first time through */
+		while ((dp = ext2_readdiri(dir_inode, !rewind++))) {
+			if ((dp->name_len == component_length) &&
+			    (strncmp(component, dp->name,
+				     component_length) == 0))
 			{
-				return NULL;
-			}
-			while (blockoffset < ext2fs.blocksize) {
-				dp = (struct ext2_dir_entry_2 *)
-				  (blkbuf + blockoffset);
-				swapde(dp);
-				if ((dp->name_len == component_length) &&
-				    (strncmp(component, dp->name,
-					     component_length) == 0))
-				{
-					/* Found it! */
-					next_ino = dp->inode;
-					if (dp->file_type == EXT2_FT_UNKNOWN)
-						update_file_type(dp, next_ino);
-					if (dp->file_type == EXT2_FT_SYMLINK &&
-							resolve_symlink(namebuf, component - namebuf, next_ino) == 0) {
-						ext2_iput(dir_inode);
-						goto restart;
-					}
-					break;
-				}
-				/* Go to next entry in this block */
-				blockoffset += dp->rec_len;
-			}
-			if (next_ino >= 0) {
+				/* Found it! */
+#ifdef DEBUG
+				printf("ext2_namei: found entry %s\n",
+					component);
+#endif
+				next_ino = dp->inode;
 				break;
 			}
-
-			/*
-			 * If we got here, then we didn't find the
-			 * component.  Try the next block in this
-			 * directory...
-			 */
-			diroffset += ext2fs.blocksize;
+#ifdef DEBUG
+			printf("ext2_namei: looping\n");
+#endif
 		}
+	
+#ifdef DEBUG
+		printf("ext2_namei: next_ino = %d\n", next_ino);
+#endif
 
 		/*
 		 * At this point, we're done with this directory whether
 		 * we've succeeded or failed...
 		 */
-		ext2_iput(dir_inode);
+		if (dir_inode != root_inode)
+			ext2_iput(dir_inode);
 
 		/*
 		 * If next_ino is negative, then we've failed (gone
@@ -732,12 +709,105 @@ static int ext2_bread(int fd, long blkno, long nblks, char *buffer)
 	return ext2_breadi(ip, blkno, nblks, buffer);
 }
 
+#if 0
+/*
+ * Note: don't mix any kind of file lookup or other I/O with this or
+ * you will lose horribly (as it reuses blkbuf)
+ */
+static const char * ext2_readdir(int fd, int rewind)
+{
+	struct ext2_inode * ip = &inode_table[fd].inode;
+	struct ext2_dir_entry_2 * ent;
+	if (!S_ISDIR(ip->i_mode)) {
+		printf("fd %d (inode %d) is not a directory (mode %x)\n",
+		       fd, inode_table[fd].inumber, ip->i_mode);
+		return NULL;
+	}
+	ent = ext2_readdiri(ip, rewind);
+	if (ent) {
+		ent->name[ent->name_len] = '\0';
+		return ent->name;
+	} else { 
+		return NULL;
+	}
+}
+#endif
+
+#if 0
+static int ext2_fstat(int fd, struct stat* buf)
+{
+	struct ext2_inode * ip = &inode_table[fd].inode;
+
+	if (fd >= MAX_OPEN_FILES)
+		return -1;
+	memset(buf, 0, sizeof(struct stat));
+	/* fill in relevant fields */
+	buf->st_ino = inode_table[fd].inumber;
+	buf->st_mode = ip->i_mode;
+	buf->st_flags = ip->i_flags;
+	buf->st_nlink = ip->i_links_count;
+	buf->st_uid = ip->i_uid;
+	buf->st_gid = ip->i_gid;
+	buf->st_size = ip->i_size;
+	buf->st_blocks = ip->i_blocks;
+	buf->st_atime = ip->i_atime;
+	buf->st_mtime = ip->i_mtime;
+	buf->st_ctime = ip->i_ctime;
+
+	return 0; /* NOTHING CAN GO WROGN! */
+}
+#endif
+
+static struct ext2_inode * ext2_follow_link(struct ext2_inode * from,
+					    const char * base)
+{
+	char *linkto;
+
+	if (from->i_blocks) {
+		linkto = blkbuf;
+		if (ext2_breadi(from, 0, 1, blkbuf) == -1)
+			return NULL;
+#ifdef DEBUG
+		printf("long link!\n");
+#endif
+	} else {
+		int n;
+		for (n = 0; n < EXT2_N_BLOCKS; n++) {
+			inplace(__le32_to_cpu, from->i_block[n]);
+		}
+		linkto = (char*)from->i_block;
+	}
+#ifdef DEBUG
+	printf("symlink to %s\n", linkto);
+#endif
+
+	/* Resolve relative links */
+	if (linkto[0] != '/') {
+		char *end = strrchr(base, '/');
+		if (end) {
+			char fullname[(end - base + 1) + strlen(linkto) + 1];
+			strncpy(fullname, base, end - base + 1);
+			fullname[end - base + 1] = '\0';
+			strcat(fullname, linkto);
+#ifdef DEBUG
+			printf("resolved to %s\n", fullname);
+#endif
+			return ext2_namei(fullname);
+		} else {
+			/* Assume it's in the root */
+			return ext2_namei(linkto);
+		}
+	} else {
+		return ext2_namei(linkto);
+	}
+}
+
 static int ext2_read(int fd, char *buf, unsigned count, unsigned devaddr)
 {
 	struct ext2_inode * ip;
 	ip = fd2inode[fd];
 
-	if (Debug) printf("ext2_read(%d, 0x%p, %d, %d)\r\n",
+	if (Debug) printf("ext2_read(%d, 0x%p, %d, %d)\n",
 		fd, buf, count, devaddr);
 
 	return ext2_breadi(ip,
@@ -756,11 +826,19 @@ static void ext2_describe(int fd, int *bufalign,
 
 int ext2_open(const char *filename)
 {
+	/*
+	 * Unix-like open routine.  Returns a small integer (actually
+	 * an index into the inode table...
+	 */
 	struct ext2_inode * ip;
 	int fd = -1;
 
 	ip = ext2_namei(filename);
 	if (ip) {
+		while (S_ISLNK(ip->i_mode)) {
+			ip = ext2_follow_link(ip, filename);
+			if (!ip) return -1;
+		}
 		fd = fileio_open(ext2_describe, ext2_read);
 		if (fd >= 0)
 		{
@@ -774,13 +852,16 @@ int ext2_open(const char *filename)
 
 static void ext2_close(int fd)
 {
-	ext2_iput(&inode_table[fd].inode);
+	/* blah, hack, don't close the root inode ever */
+	if (&inode_table[fd].inode != root_inode)
+		ext2_iput(&inode_table[fd].inode);
 }
 
 
 struct bootfs ext2fs = {
 	0 /* FS_EXT2 */, 0,
 	ext2_mount,
-	ext2_open,  ext2_bread,  ext2_close
+	ext2_open,  ext2_bread,  ext2_close /* ,
+	ext2_readdir, ext2_fstat */
 };
 /* $Id: ext2.c,v 1.5 2000/09/21 16:47:48 bame Exp $ */

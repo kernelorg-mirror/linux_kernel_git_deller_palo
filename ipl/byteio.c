@@ -185,7 +185,6 @@ int byteio_open(int otherfd)
     if (fd >= 0)
     {
 	struct bs *b = &blockio[fd];
-	int n;
 
 	memset(b, 0, sizeof *b);
 	b->fd = otherfd;

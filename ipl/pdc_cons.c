@@ -31,7 +31,16 @@ getchar(void)
 void
 puts(const char *s)
 {
-    pdc_iodc_cout(s);
+    const char *nuline = s;
+
+    while ((nuline = strchr(s, '\n')) != NULL)
+    {
+	pdc_iodc_cout(s, nuline - s + 1);
+	pdc_iodc_cout("\r", 1);
+	s = nuline + 1;
+    }
+    if (*s != '\0')
+	pdc_iodc_cout(s, strlen(s));
 }
 
 void

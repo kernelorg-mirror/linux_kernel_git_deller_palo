@@ -23,18 +23,18 @@ static int pdc_bootdev_read(int fd,
     int nbytes = 0;
     static unsigned devaddr = 0;
 
-    if (Debug) printf("pdc_bootdev_read(fd:%d, dest:0x%p, n:%u, seek:0x%x) 0x%x\n\r",
+    if (Debug) printf("pdc_bootdev_read(fd:%d, dest:0x%p, n:%u, seek:0x%x) 0x%x\n",
 			fd, dest, n, seek, devaddr);
 
     if ((unsigned int)dest & 0x3f) {
-	printf("\n\rERROR: Boot device I/O buffer not properly aligned.\n\r");
+	printf("\nERROR: Boot device I/O buffer not properly aligned.\n");
 	return -1;
     } else if (n % 2048) {
-	printf("\n\rERROR: Boot device read size not a multiple of 2048.\n\r");
+	printf("\nERROR: Boot device read size not a multiple of 2048.\n");
 	return -1;
     } else if (seek & 0x80000000) {
 	/* an unreliable test */
-	printf("Information: Boot device can't seek past 2Gb (ignore next error).\n\r");
+	printf("Information: Boot device can't seek past 2Gb (ignore next error).\n");
 	return -1;
     }
 
@@ -48,7 +48,7 @@ static int pdc_bootdev_read(int fd,
 	/* check for rewind semantic */
 	if (seek < devaddr)
 	{
-	    printf("NOTE: pdc_bootdev_read() asked to seek to 0x%x from 0x%x, rewinding...\n\r", seek, devaddr);
+	    printf("NOTE: pdc_bootdev_read() asked to seek to 0x%x from 0x%x, rewinding...\n", seek, devaddr);
 	    /* IODC needs devaddr 0 to do a rewind */
 	    devaddr = 0;
 	}
@@ -77,13 +77,13 @@ static int pdc_bootdev_read(int fd,
 
 	if (Debug)
 	{
-	    printf("%d@0x%x ", count, devaddr, count);
+	    printf("%d@0x%x ", count, devaddr);
 	    {
 		int i;
 		for (i = 0; i < 16; i++)
 		    printf(" %02x", dest[nbytes + i] & 0xff);
 	    }
-	    puts("\n\r");
+	    puts("\n");
 	}
 
 	if (count == 0)
@@ -103,7 +103,7 @@ static int pdc_bootdev_read(int fd,
 	{
 	    /* this could happen after a partial good seekread, which will */
 	    /* essentially be lost right now */
-	    printf("\n\rERROR: Read from boot device failed (status = %d).\n\r",
+	    printf("\nERROR: Read from boot device failed (status = %d).\n",
 		count);
 	    nbytes = -1;
 	    break;

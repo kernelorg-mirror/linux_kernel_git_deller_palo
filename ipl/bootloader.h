@@ -30,7 +30,7 @@ void firmware_init(int started_wide);
 void pdc_default_width(int wide);
 int pdc_cons_duplex();
 int pdc_iodc_cin(char *buf, int size);
-void pdc_iodc_cout(const char *c);
+void pdc_iodc_cout(const char *c, int size);
 int pdc_os_bits();
 #define OS_32 0x2
 #define OS_64 0x1
@@ -77,6 +77,9 @@ size_t strlen(const char *s);
 size_t strnlen(const char *s, size_t count);
 extern char *enter_text(char *txt, int maxchars);
 extern char * strstr(const char * s1,const char * s2);
+extern char * strchr(const char * s, int c);
+extern char * strncpy(char * dest,const char *src,size_t count);
+extern char * strrchr(const char * s, int c);
 
 /* vsprintf.c */
 int vsprintf(char *buf, const char *fmt, va_list args);

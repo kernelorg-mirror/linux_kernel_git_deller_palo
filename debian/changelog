@@ -3,8 +3,10 @@ palo (0.97) unstable; urgency=low
   * Fixed lintian complaints
   * Minor makefile tweek
   * Optimize boot device reads for better performance
+  * Adopt/adapt aboot-0.9 ext2 code (was from aboot-0.5)
+  * Add '-onlcr' to puts() and removed \r from most printfs
 
- -- Paul Bame <bame@fc.hp.com>  Fri, 16 Nov 2001 14:07:10 -0700
+ -- Paul Bame <bame@debian.org>  Sun, 18 Nov 2001 20:47:57 -0700
 
 palo (0.96) unstable; urgency=low
 
