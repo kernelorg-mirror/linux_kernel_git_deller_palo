@@ -281,14 +281,20 @@ do_sequential(int media, int kernel32, int kernel64,
     if (kernel32 != -1)
 	where = write_kernel32(media, kernel32, where, end, &f);
 
+    /* write some padding to the 2k boundary */
+    where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
+
     if (kernel64 != -1)
 	where = write_kernel64(media, kernel64, where, end, &f);
+
+    /* write some padding to the 2k boundary */
+    where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
 
     if (ramdisk != -1)
 	where = write_ramdisk(media, ramdisk, where, end, &f);
 
     /* write some padding to the 2k boundary */
-    write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
+    where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
 
     if (commandline != 0)
 	strcpy(f.cmdline, commandline);

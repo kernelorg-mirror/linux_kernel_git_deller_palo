@@ -17,7 +17,12 @@ palo (0.92) unstable; urgency=low
   * If no TERM= in kernel cmd line, when guessing serial/sti, add TERM=vt102
     for former and TERM=linux for latter
 
- -- Paul Bame <bame@debian.org>  Tue, 12 Jun 2001 14:54:23 -0600
+  * Print boot command line even in non-interactive mode
+
+  * Place kernels and ramdisks on 2k boundaries on sequential media to help
+    avoid reverse seeks during boot.
+
+ -- Paul Bame <bame@debian.org>  Wed, 20 Jun 2001 10:21:06 -0600
 
 palo (0.91) unstable; urgency=high
 

@@ -293,11 +293,11 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    printf("0/vmlinux64 %d bytes @ 0x%x\n\r", f.kern64_sz, f.kern64_offset);
     }
 
-    if (0 && f.cmdline[0] != '\0')
-	printf("0/palo-cmdline '%s'\n\r", f.cmdline);
-
     if (f.rd_sz > 0)
 	printf("0/ramdisk %d bytes @ 0x%x\n\r", f.rd_sz, f.rd_offset);
+
+    if (f.cmdline[0] != '\0')
+	printf("\n\rCommand line: '%s'\n\r\n\r", f.cmdline);
 
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
