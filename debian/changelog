@@ -1,3 +1,11 @@
+palo (1.4) unstable; urgency=low
+
+  * increase interactive command line size from 127 to 259 bytes
+  * add more robust 'strcat' checking
+  * add interactive 'r' command to reset command line to initial state
+
+ -- Paul Bame <bame@debian.org>  Thu, 25 Mar 2004 13:01:23 -0700
+
 palo (1.3) unstable; urgency=low
 
   * Add ability to format palo partition as ext3 (James Bottomley)

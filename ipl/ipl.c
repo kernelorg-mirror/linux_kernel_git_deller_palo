@@ -14,6 +14,9 @@
 #undef PAGE0
 #define PAGE0   ((struct zeropage *)0x00000000)
 
+/* length of command line buffer (see crt0.S) */
+#define CMDLINELEN (256+4)
+
 int Debug = 0;
 int interactive = 0;
 
@@ -76,13 +79,33 @@ parse_pfname(char *s, int *partition, char *name)
     return p2;
 }
 
+static int
+chk_strcat(char *out, char *in, int len, int *ok)
+{
+    if (*ok)
+    {
+	int need = strlen(out) + strlen(in) + 1;
+	if (need > len)
+	{
+	    printf("Adding '%s' to\n'%s' exceeds length (%d)\n", in, out, len);
+	    *ok = 0;
+	}
+	else
+	{
+	    strcat(out, in);
+	}
+    }
+    return *ok;
+}
+
 /* return pointer to the commandline minus palo stuff */
 static char *
 parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 {
-    char buf[256];
-    static char lcmd[256];
+    char buf[CMDLINELEN];
+    static char lcmd[CMDLINELEN];
     char *suffix1, *suffix2;
+    int ok = 1;
 
     /* need a copy to work on */
     strcpy(buf, cmdline);
@@ -106,7 +129,7 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 	if (*suffix2 == ' ')
 	    suffix2++;
 	suffix3 = parse_pfname(suffix2 + 7, rdpart, rdname);
-	strcat(lcmd, suffix3);
+	chk_strcat(lcmd, suffix3, sizeof lcmd, &ok);
     }
 
     return lcmd;
@@ -177,35 +200,39 @@ load_rd(int fd, int size)
 }
 
 static void
-join(char *out, int argc, char *argv[])
+join(char *out, int argc, char *argv[], int *ok)
 {
-    char tmpbuf[256];
+    char tmpbuf[CMDLINELEN];
     int i;
 
     tmpbuf[0] = '\0';
     for (i = 0; i < argc; i++)
     {
 	if (i > 0)
-	    strcat(tmpbuf, " ");
-	strcat(tmpbuf, argv[i]);
+	    chk_strcat(tmpbuf, " ", sizeof tmpbuf, ok);
+	chk_strcat(tmpbuf, argv[i], sizeof tmpbuf, ok);
     }
     strcpy(out, tmpbuf);
 }
 
 static void
-interact(struct firstblock *f)
+interact(char *commandline, int *ok)
 {
     char *argv[40], *p;
+    char orig[CMDLINELEN];
     const char sep[] = " \t";
     char numbuf[4];
     char fieldbuf[79];
     int i, argc, editfield;
 
+    strcpy(orig, commandline);
+
     while (1)
     {
-	printf("Current command line:\n%s\n", f->cmdline);
-	p = f->cmdline;
+	printf("Current command line:\n%s\n", commandline);
+	p = commandline;
 	argc = 0;
+	*ok = 1;
 	do
 	{
 	    if ((argv[argc++] = strtok(p, sep)) == NULL)
@@ -219,7 +246,7 @@ interact(struct firstblock *f)
 	{
 	    printf("%2d: %s\n", i, argv[i]);
 	}
-	puts("\nEdit which field?\n(or 'b' to boot with this command line)? ");
+	puts("\nEdit which field?\n(or 'b' to boot with this command line, 'r' to restore)? ");
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
 	enter_text(numbuf, sizeof numbuf - 1);
@@ -227,8 +254,14 @@ interact(struct firstblock *f)
 
 	if (numbuf[0] == 'b')
 	{
-	    join(f->cmdline, argc, argv);
+	    join(commandline, argc, argv, ok);
 	    break;
+	}
+
+	if (numbuf[0] == 'r')
+	{
+	    strcpy(commandline, orig);
+	    continue;
 	}
 
 	editfield = parse_number(numbuf, &p);
@@ -241,7 +274,7 @@ interact(struct firstblock *f)
 	    argv[editfield] = fieldbuf;
 	}
 
-	join(f->cmdline, argc, argv);
+	join(commandline, argc, argv, ok);
     }
 }
 
@@ -260,6 +293,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int kern_part, rd_part, i, ext2 = 0, f0 = -1;
     char kern_name[128], rd_name[128];
     char kern_fullname[128];
+    int ok = 1;
 
     /* BSS clear */
     bzero(&_edata, &_end - &_edata);
@@ -329,14 +363,18 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	goto restart;
     }
 
+    if (strlen(f.cmdline) >= sizeof f.cmdline)
+	printf("WARNING: stored command line is longer than allowed\n");
+    strcpy(commandline, f.cmdline);
+
     /* add the right console= if there isn't one yet */
-    if (strstr(f.cmdline, " console=") == 0)
+    if (strstr(commandline, " console=") == 0)
     {
 	printf("\nInformation: No console specified on kernel command line."
 		" This is normal.\nPALO will choose the console currently"
 		" used by firmware ");
 
-        strcat(f.cmdline, " console=");
+        chk_strcat(commandline, " console=", CMDLINELEN, &ok);
 	if (pdc_cons_duplex())
 	{
             int is_mux;
@@ -347,18 +385,18 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
                 printf("Information: The PDC calls to query the console device failed. Assuming console=ttyS0\n");
 
             if(is_mux)
-	        strcat(f.cmdline, "ttyB0");
+	        chk_strcat(commandline, "ttyB0", CMDLINELEN, &ok);
             else
-	        strcat(f.cmdline, "ttyS0");
+	        chk_strcat(commandline, "ttyS0", CMDLINELEN, &ok);
 
-	    if (strstr(f.cmdline, " TERM=") == 0)
-	        strcat(f.cmdline, " TERM=vt102");
+	    if (strstr(commandline, " TERM=") == 0)
+	        chk_strcat(commandline, " TERM=vt102", CMDLINELEN, &ok);
 	}
 	else
 	{
 	    printf("(graphics).\n");
-	    strcat(f.cmdline, "tty0");
-	    if (strstr(f.cmdline, " sti=") == 0)
+	    chk_strcat(commandline, "tty0", CMDLINELEN, &ok);
+	    if (strstr(commandline, " sti=") == 0)
 	    {
 		struct {
 		    unsigned char flags;
@@ -367,8 +405,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		} cons;
 		int i;
 		
-		strcat (f.cmdline, " sti=");
-		if (pdc_read_conspath ((unsigned char *)&cons) > 0)
+		chk_strcat(commandline, " sti=", CMDLINELEN, &ok);
+		if (pdc_read_conspath((unsigned char *)&cons) > 0)
 		{
 		    char pathcomp[4];
 		    
@@ -376,32 +414,32 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		    {
 			if (cons.bc[i] < 64)
 			{
-			    sprintf (pathcomp, "%d/", cons.bc[i]);
-			    strcat (f.cmdline, pathcomp);
+			    sprintf(pathcomp, "%d/", cons.bc[i]);
+			    chk_strcat(commandline, pathcomp, CMDLINELEN, &ok);
 			}
 		    }
-		    sprintf (pathcomp, "%d", cons.mod);
-		    strcat (f.cmdline, pathcomp);
+		    sprintf(pathcomp, "%d", cons.mod);
+		    chk_strcat(commandline, pathcomp, CMDLINELEN, &ok);
 		}
 		else
-		    strcat (f.cmdline, "0");
+		    chk_strcat (commandline, "0", CMDLINELEN, &ok);
 	    }
-	    if (strstr(f.cmdline, " sti_font=") == 0)
-	        strcat(f.cmdline, " sti_font=VGA8x16");
-	    if (strstr(f.cmdline, " TERM=") == 0)
-	        strcat(f.cmdline, " TERM=linux");
+	    if (strstr(commandline, " sti_font=") == 0)
+	        chk_strcat(commandline, " sti_font=VGA8x16", CMDLINELEN, &ok);
+	    if (strstr(commandline, " TERM=") == 0)
+	        chk_strcat(commandline, " TERM=linux", CMDLINELEN, &ok);
 	}
     }
 
     if (interactive)
-	interact(&f);
+	interact(commandline, &ok);
 
     strcpy(commandline,
-	    parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
+	    parse(commandline, &kern_part, kern_name, &rd_part, rd_name));
 
     sprintf(kern_fullname, "%d%s", kern_part, kern_name);
-    strcat(commandline, " palo_kernel=");
-    strcat(commandline, kern_fullname);
+    chk_strcat(commandline, " palo_kernel=", CMDLINELEN, &ok);
+    chk_strcat(commandline, kern_fullname, CMDLINELEN, &ok);
 
     printf("\nCommand line for kernel: '%s'\n", commandline);
 
