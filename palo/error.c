@@ -10,15 +10,7 @@
 
 static char *errormessages[] = {
 	/* 0 */
-	"Usage: %s [-c commandline] [-k kernel] [-b bootloader] \\\n"
-	"\t\t\t[-r ramdisk] [-s|I|C] -file/device\n"
-	"\t-I\tinitialize a pre-partitioned device (usually disk)\n"
-	"\t-s\tinitialize an unpartitioned device (usually a file for copying\n"
-	"\t\t\tto tape or bootp)\n"
-	"\t-C\tinitialize an ISO9660 image file (this requires the exact same\n"
-	"\t\t\tsame bootloader, kernel, and ramdisk to be in the \n"
-	"\t\t\timage already\n"
-	"\tThe absence of both -I and -s means update a pre-partitioned device\n",
+#include "usage.h"
 
 	/* 1 */
 	"The output file you requested does not exist.  If you are trying\n"
@@ -104,4 +96,4 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.2.2.1 2000/07/12 18:04:59 bame Exp $ */
+/* $Id: error.c,v 1.3 2000/07/12 21:20:53 bame Exp $ */

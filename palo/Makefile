@@ -37,9 +37,12 @@ mkbootable:	$(OFILES2)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
 
 clean:
-	rm -f palo *.a *.o
+	rm -f palo *.a *.o usage.h
 
 distclean: clean
+
+usage.h:	usage.txt
+	sed 's/.*/"&\\n"/' < usage.txt > usage.h
 
 ###############}
 
@@ -55,3 +58,4 @@ palo.o :		load.h palo.h
 
 paloio.o :		palo.h
 
+error.o:	usage.h error.c

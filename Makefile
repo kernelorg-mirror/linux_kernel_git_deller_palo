@@ -55,10 +55,12 @@ else
 CONSOLE =
 endif
 
-CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT) $(CONSOLE)
+CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(CONSOLE)
 
-
-all: makepalo makeipl
+all: makepalo makeipl iplboot README palo.conf
+	
+README:	README.html
+	lynx -dump README.html > README
 
 makepalo:
 	cd palo && make
@@ -69,10 +71,14 @@ makeipl:
 lifimage:	all Makefile lifimage-only
 
 lifimage-only: ${PA}/vmlinux iplboot
-	./palo/palo -s -b iplboot -k ${PA}/vmlinux ${PALOSTUFF} \
-		-c "${CMDLINE}" lifimage
+	./palo/palo -f /dev/null \
+		-b iplboot \
+		-k ${PA}/vmlinux \
+		${PALOSTUFF} \
+		-c "${CMDLINE}" \
+		-s lifimage
 
-iplboot:	makepalo makeipl
+iplboot:	makepalo makeipl ipl/iplelf
 	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
@@ -84,3 +90,17 @@ distclean:
 	rm -f lifimage
 	cd ipl && make distclean
 	cd palo && make distclean
+
+INSTALL	=	install
+IFLAGS	=	-o root -g root
+INSTALL	+=	${IFLAGS}
+DESTDIR = ./root
+
+install: all README.html iplboot palo.conf palo/palo
+	${INSTALL} -d ${DESTDIR}/usr/share/doc/palo \
+			${DESTDIR}/etc ${DESTDIR}/sbin ${DESTDIR}/boot
+	${INSTALL} -m644 --backup=numbered palo.conf ${DESTDIR}/etc
+	${INSTALL} palo/palo ${DESTDIR}/sbin
+	@# iplboot isn't natively executable -- don't set mode=x
+	${INSTALL} -m444 iplboot ${DESTDIR}/boot
+	${INSTALL} -m444 README.html README ${DESTDIR}/usr/share/doc/palo

@@ -9,9 +9,10 @@
    
                  Configuring palo for RAM disk or NFS root
                                       
-   palo is configured by default to use RAMDISK, which it expects to find
-   in the file ../linux-2.3/ramdisk.bin unless you change the top-level
-   palo Makefile.
+   The current palo Makefile is configured by default to use RAMDISK
+   (when you 'make palo' in your linux tree), which it expects to find in
+   the file ../linux-2.3/ramdisk.bin unless you change the top-level palo
+   Makefile.
    
    You will have to change the top-level palo Makefile in order to use an
    NFS root. Comment out the RAMDISK= line then uncomment and modify the
@@ -31,33 +32,33 @@
    While in the palo directory here's how to use palo to create a file
    for sequential booting:
     $ ./palo/mkboot ipl/iplelf iplboot
-    $ ./palo/palo -s \
+    $ ./palo/palo \
          -b ./iplboot \
-         -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
+         -c "0/vmlinux HOME=/ TERM=linux console=tty" \
          -k path/to/vmlinux \
          -r path/to/ramdisk \
-         file-to-create
+         -s file-to-create
 
    This creates file-to-create as something which is bootable by HP
    firmware. This file can be copied to a tape or used by bootp or copied
    to a disk. palo must have a real file, not a device, as
    "file-to-create". You may also find "make lifimage" useful.
    
-   -s means to create a "sequential" non-partitioned medium. -b ./iplboot
-   designates which boot loader to place on the medium. This is produced
-   from "ipl/iplelf" using the "palo/mkbootable" program. -c commandline
-   designates the default kernel command line and it should start with
-   "0/vmlinux" for reasons explained later. -k path/to/vmlinux tells palo
-   which kernel file to place on the boot medium. -r path/to/ramdisk
-   causes palo the named file, which should be a ramdisk image, to be
-   added to the medium.
+   -s file-to-create means to create a "sequential" non-partitioned
+   medium. -b ./iplboot designates which boot loader to place on the
+   medium. This is produced from "ipl/iplelf" using the "palo/mkbootable"
+   program. -c commandline designates the default kernel command line and
+   it should start with "0/vmlinux" for reasons explained later.
+   -k path/to/vmlinux tells palo which kernel file to place on the boot
+   medium. -r path/to/ramdisk causes palo the named file, which should be
+   a ramdisk image, to be added to the medium.
    
                             Kernel Command Line
                                       
-   Palo parses the kernel command line to determine which kernel to boot
-   and optionally which ramdisk to load. Given a command line:
-   '0/vmlinux ... initrd=0/ramdisk ...', palo uses '0/vmlinux' as the
-   kernel file and '0/ramdisk' as the ramdisk file. Both names are
+   Palo's boot loader parses the kernel command line to determine which
+   kernel to boot and optionally which ramdisk to load. Given a command
+   line: '0/vmlinux ... initrd=0/ramdisk ...', palo uses '0/vmlinux' as
+   the kernel file and '0/ramdisk' as the ramdisk file. Both names are
    composed of a partition number followed by a file path name within
    that partition. Partition number '0' is magic and refers to the kernel
    (ramdisk) you placed on the boot medium with '-k' ('-r'). The path
@@ -93,11 +94,25 @@
        files to it, unmount.
     5. Plug your SCSI disk into your cross-development box.
     6. Change to the palo directory, and build it if necessary. Then
-        $ ./palo/palo -I \
+        $ ./palo/palo \
              -b iplboot \
-             -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
+             -c "5/vmlinux HOME=/ TERM=linux console=tty" \
              -k path/to/vmlinux \
-             /dev/your-disk
+             -I /dev/your-disk
+       
+   On a self-hosted system, you can accomplish the same thing by placing
+   the following into /etc/palo.conf:
+--bootloader=/boot/iplboot
+--commandline=5/vmlinux HOME=/ TERM=linux console=tty
+--recoverykernel=/boot/vmlinux
+--init-partitioned=/dev/your-disk
+                                      
+   and running palo.
+   
+       Normally palo will be built automatically when you run 'make palo'
+       from your pa/linux kernel tree. You can build palo separately, if
+       you want, by going to the top-level palo directory and using
+       'make'.
        -k path/to/vmlinux designates a kernel to be stored along with the
        boot loader in the "F0" partition. You can omit this if you want,
        since you'll usually be booting a kernel from an ext2 partition
@@ -110,8 +125,9 @@
        executable within your ext2 partition. The special partition
        number "0" is used to load the "recovery" kernel which you placed
        into the "F0" partition with -k.
-       -I tells palo to initialize the palo boot parameters on the drive
-       rather than preserving any existing parameters.
+       -I /dev/your-disk tells palo to initialize the palo boot
+       parameters on the drive rather than preserving any existing
+       parameters.
        
    You now have a partitioned bootable disk, try it!
    
@@ -123,12 +139,14 @@
    Once you have a partitioned bootable disk, palo can be used to change
    the default command line or kernel or boot loader. The most common
    task is probably changing the "recovery" kernel:
-        ./palo -k path/to/vmlinux /dev/your-disk
+        ./palo -k path/to/vmlinux -U /dev/your-disk
 
    or command line:
-        ./palo -c "new command line" /dev/your-disk
+        ./palo -c "new command line" -U /dev/your-disk
 
-   But hopefully you won't need to use palo very often.
+   Which will normally be done in a self-hosted environment by editing
+   /etc/palo.conf and re-running palo. Hopefully you won't need to use
+   palo very often.
    
                 Creating ISO9660 Bootable/Mountable CD-ROMs
                                       
@@ -145,7 +163,7 @@
     5. Run palo to make the image bootable:
         ./palo  -k path/to/vmlinux \
                 -b iplboot \
-                -c '0/vmlinux ROOT=/ TERM=LINUX root=/dev/scd0' \
+                -c '0/vmlinux ROOT=/ TERM=linux root=/dev/scd0' \
                 -C \
                 your-iso-image
        -C tells palo to prepare a CD-ROM image. 'iplboot' and
@@ -161,14 +179,14 @@
    palo currently treats CD-ROM as an unpartitioned sequential medium
    like tape or bootp. Unlike other unpartitioned media, there is no room
    to store the kernel and bootloader (iplboot) near the start of the
-   medium, so palo requires you to put those files into the ISO file
-   system. HP boot firmware requires the boot loader (iplboot) to be a
-   multiple of 2k in length and be stored contiguously on a 2k boundary.
-   Luckily the ISO file system meets all these criteria except for the
-   mod-2k length, which is achieved by padding iplboot. The palo
-   bootloader (iplboot) also wants the kernel to be stored sequentially
-   (except when booting from ext2), and the ISO file system works well
-   for this too.
+   (ISO-standard) medium, so palo requires you to put those files into
+   the ISO file system. HP boot firmware requires the boot loader
+   (iplboot) to be a multiple of 2k in length and be stored contiguously
+   on a 2k boundary. Luckily the ISO file system meets all these criteria
+   except for the mod-2k length, which is achieved by padding iplboot.
+   The palo bootloader (iplboot) also wants the kernel to be stored
+   sequentially (except when booting from ext2), and the ISO file system
+   works well for this too.
    
    When you run palo, it locates the boot loader and kernel files in the
    ISO file system by doing a raw search through the ISO image. That's
@@ -188,12 +206,13 @@
    
                                    Goals
                                       
-     * #1 support target is PA/Linux on a disk by itself
+     * #1 support target is PA/Linux on a disk by itself (another disk(s)
+       may contain a standard HP-UX installation)
      * #2 support target is PA/Linux with kernel on sequential media such
        as tape or tftp/bootp (or CD-ROM??????)
      * #3 support target is PA/Linux kernel on HP-UX disk with second
        disk for PA/Linux file system. (NOTE this is currently impossible
-       with the ELF32 compiler)
+       with the ELF32 compiler **This is now a non-goal** )
      * Not a support target: dual-boot HP-UX/Linux systems with both
        Linux and HP-UX file systems on a single disk
      * Possibility: write mnttab into palo so you can boot with "normal"
@@ -214,9 +233,9 @@
    palo is two programs, a boot loader, which is loaded by the HP
    firmware into memory and then executed, and boot media management
    tool, which initializes and updates bootable media such as disks. The
-   palo boot loader is stored in a file called ipl, which is HP jargon
-   for Initial Program Loader. It's mostly called "the palo boot loader"
-   in this document.
+   palo boot loader is stored in a file called iplboot. "IPL" is HP
+   jargon for Initial Program Loader. It's mostly called "the palo boot
+   loader" in this document.
    
    The boot media management tool is called palo, just as on x86 the LILO
    boot media management tool is called lilo, though it's worth noting
@@ -290,7 +309,8 @@
    The format of the boot loader, kernel, and ramdisk are identical to
    the sequential case except that some padding is added in order that
    somewhat larger kernels and boot loaders can be added later without
-   re-writing the rest of the F0 partition.
+   re-writing the rest of the F0 partition (this feature may not yet be
+   supported by palo however).
    
    On partitioned media, palo can load a kernel from any ext2-formatted
    partition which falls within the first 2G of the medium, in addition

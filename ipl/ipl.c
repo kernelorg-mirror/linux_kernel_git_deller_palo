@@ -191,6 +191,7 @@ join(char *out, int argc, char *argv[])
     char tmpbuf[256];
     int i;
 
+    tmpbuf[0] = '\0';
     for (i = 0; i < argc; i++)
     {
 	if (i > 0)
@@ -408,4 +409,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.10 2000/08/31 19:25:59 bame Exp $ */
+/* $Id: ipl.c,v 1.11 2000/09/05 16:04:15 bame Exp $ */

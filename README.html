@@ -1,4 +1,4 @@
-<title> <i>palo</i> PA-Risc/Linux Boot Loader </title>
+<title> palo PA-Risc/Linux Boot Loader </title>
 <h1 align=center> <i>palo</i> PA-Risc/Linux Boot Loader </h1>
 
 <h2 align=center>Building <i>palo</i></h2>
@@ -9,7 +9,10 @@ by going to the top-level <i>palo</i> directory and using 'make'.
 </table></center>
 
 <h2 align=center>Configuring <i>palo</i> for RAM disk or NFS root </h2>
-<i>palo</i> is configured by default to use RAMDISK, which it expects
+The current
+<i>palo</i> Makefile
+is configured by default to use RAMDISK (when you 'make palo' in your linux tree),
+which it expects
 to find in the file ../linux-2.3/ramdisk.bin unless you
 change the top-level <i>palo</i> Makefile.
 <p>
@@ -36,12 +39,12 @@ While in the <i>palo</i> directory here's how to use <i>palo</i> to
 create a file for sequential booting:
 <pre>
     $ ./palo/mkboot ipl/iplelf iplboot
-    $ ./palo/palo -s \
+    $ ./palo/palo \
 	 -b ./iplboot \
-         -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
+         -c "0/vmlinux HOME=/ TERM=linux console=tty" \
 	 -k path/to/vmlinux \
 	 -r path/to/ramdisk \
-	 file-to-create</pre>
+	 -s file-to-create</pre>
 This creates <b>file-to-create</b> as something which is bootable
 by HP firmware.  This file can be copied to a tape or used by
 bootp or copied to a disk.  <b><i>palo</i>
@@ -49,7 +52,7 @@ must have a real file, not a device,
 as "file-to-create"</b>.
 You may also find "<b>make lifimage</b>" useful.
 
-<p> <b>-s</b> means to create a "sequential" non-partitioned medium.
+<p> <b>-s file-to-create</b> means to create a "sequential" non-partitioned medium.
 <b>-b&nbsp;./iplboot</b>
 designates which boot loader to place on the medium.
 This is produced from "<tt>ipl/iplelf</tt>" using the
@@ -62,7 +65,8 @@ place on the boot medium.
 which should be a ramdisk image, to be added to the medium.
 
 <h2 align=center>Kernel Command Line</h2>
-<i>Palo</i> parses the kernel command line to determine which kernel
+<i>Palo</i>'s boot loader
+parses the kernel command line to determine which kernel
 to boot and optionally which ramdisk to load.
 Given a command line: '0/vmlinux&nbsp;...&nbsp;initrd=0/ramdisk&nbsp;...',
 palo uses '0/vmlinux' as the kernel file and '0/ramdisk' as
@@ -111,11 +115,25 @@ box, which hopefully are the same.
 
     <p><li>Change to the <i>palo</i> directory, and build it if necessary.  Then
     <pre>
-	$ ./palo/palo -I \
+	$ ./palo/palo \
 	     -b iplboot \
-	     -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
+	     -c "5/vmlinux HOME=/ TERM=linux console=tty" \
 	     -k path/to/vmlinux \
-	     /dev/your-disk</pre>
+	     -I /dev/your-disk</pre>
+<center><table border=1 bgcolor=yellow width=80%><tr><td>
+On a self-hosted system, you can accomplish the same thing by placing
+the following into <tt>/etc/palo.conf</tt>:
+<pre>--bootloader=/boot/iplboot
+--commandline=5/vmlinux HOME=/ TERM=linux console=tty
+--recoverykernel=/boot/vmlinux
+--init-partitioned=/dev/your-disk</pre>
+and running <i>palo</i>.
+</table></center>
+
+<p>Normally <i>palo</i> will be built automatically when you run 'make palo' from
+your pa/linux kernel tree.  You can build <i>palo</i> separately, if you want,
+by going to the top-level <i>palo</i> directory and using 'make'.
+</table></center>
 
     <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
     along with the boot loader in the "F0" partition.
@@ -133,7 +151,7 @@ box, which hopefully are the same.
     The special partition number "0" is used to load the "recovery"
     kernel which you placed into the "F0" partition with <b>-k</b>.
 
-    <p><b>-I</b> tells <i>palo</i> to initialize the <i>palo</i> boot
+    <p><b>-I /dev/your-disk</b> tells <i>palo</i> to initialize the <i>palo</i> boot
     parameters on the drive rather than preserving any existing
     parameters.
 </ol>
@@ -150,11 +168,13 @@ can be used to change the default command line or kernel or
 boot loader.  The most common task is probably changing the "recovery"
 kernel:
     <pre>
-	./palo -k path/to/vmlinux /dev/your-disk</pre>
+	./palo -k path/to/vmlinux -U /dev/your-disk</pre>
 or command line:
     <pre>
-	./palo -c "new command line" /dev/your-disk</pre>
-But hopefully you won't need to use <i>palo</i> very often.
+	./palo -c "new command line" -U /dev/your-disk</pre>
+Which will normally be done in a self-hosted environment by
+editing /etc/palo.conf and re-running palo.
+Hopefully you won't need to use <i>palo</i> very often.
 <h2 align=center>Creating ISO9660 Bootable/Mountable CD-ROMs</h2>
 These instructions sketch out how to build a bootable CD-ROM which
 also mounts itself as root.
@@ -166,12 +186,12 @@ system somewhere.  You might choose future-root/vmlinux or
 future-root/boot/vmlinux.
 <p><li>Copy the 'iplboot' file from palo into the future root file
 system somewhere.  You might place this into future-root/boot.
-<p><li>Master the ISO image in your favorite way.  I use xcdroast.
+<p><li>Master the ISO image in your favorite way.  I use <i>xcdroast</i>.
 <p><li>Run <i>palo</i> to make the image bootable:
     <pre>
 	./palo  -k path/to/vmlinux \
 		-b iplboot \
-		-c '0/vmlinux ROOT=/ TERM=LINUX root=/dev/scd0' \
+		-c '0/vmlinux ROOT=/ TERM=linux root=/dev/scd0' \
 		-C \
 		your-iso-image</pre>
     <p><b>-C</b> tells <i>palo</i> to prepare a CD-ROM image.  'iplboot'
@@ -187,7 +207,8 @@ works.
 <p><i>palo</i> currently treats CD-ROM as an unpartitioned sequential
 medium like tape or bootp.  Unlike other unpartitioned media, there
 is no room to store the kernel and bootloader (iplboot) near the
-start of the medium, so <i>palo</i> requires you to put those files
+start of the (ISO-standard) medium, so <i>palo</i> requires you
+to put those files
 into the ISO file system.  HP boot firmware requires the boot loader
 (iplboot) to be a multiple of 2k in length and be
 stored contiguously on a 2k boundary.  Luckily the ISO file system
@@ -218,11 +239,14 @@ confident this would be understandable by, say, a Windows box.
 <h2 align=center> Goals </h2>
 <ul>
     <li> #1 support target is PA/Linux on a disk by itself
+    	 (another disk(s) may contain a standard HP-UX installation)
     <li> #2 support target is PA/Linux with kernel on sequential media such
 	 as tape or tftp/bootp (or CD-ROM??????)
     <li> #3 support target is PA/Linux kernel on HP-UX disk with
 	 second disk for PA/Linux file system.
-	 (NOTE this is currently impossible with the ELF32 compiler)
+	 (NOTE this is currently impossible with the ELF32 compiler
+	 <font color=red>**This is now a non-goal**</font>
+	 )
     <li> Not a support target: dual-boot HP-UX/Linux systems with
 	 both Linux and HP-UX file systems on a single disk
     <li> Possibility: write mnttab into palo so you can boot with
@@ -242,8 +266,8 @@ PA/Linux partitioned hard disks:
 <i>palo</i> is two programs, a <b>boot loader</b>, which is loaded by the
 HP firmware into memory and then executed, and <b>boot media management
 tool</b>, which initializes and updates bootable media such as disks.
-The <i>palo</i> boot loader is stored in a file called <b>ipl</b>, which
-is HP jargon for Initial Program Loader.  It's mostly called
+The <i>palo</i> boot loader is stored in a file called <b>iplboot</b>.
+"IPL" is HP jargon for Initial Program Loader.  It's mostly called
 "the palo boot loader" in this document.
 <p> The boot media management tool is called <b>palo</b>, just as
 on x86 the LILO boot media management tool is called <b>lilo</b>,
@@ -325,11 +349,12 @@ of the partition.
 <p>The format of the boot loader, kernel, and ramdisk are identical
 to the sequential case except that some padding is added in order
 that somewhat larger kernels and boot loaders can be added later
-without re-writing the rest of the F0 partition.
+without re-writing the rest of the F0 partition (this feature may
+not yet be supported by <i>palo</i> however).
 
 <p>On partitioned media, <i>palo</i> can load a kernel from any ext2-formatted
 partition which falls within the first 2G of the medium, in addition
 to having a "sequential" kernel, perhaps best seen as a recovery kernel,
 within the <b>F0</b> partition.
 
-<p align=right><font size=-2>$Id: README.html,v 1.6.2.1 2000/07/12 20:25:22 bame Exp $</font></p>
+<p align=right><font size=-2>$Id: README.html,v 1.7 2000/07/12 21:20:48 bame Exp $</font></p>

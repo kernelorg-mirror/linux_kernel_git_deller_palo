@@ -5,6 +5,8 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
+#define LONG_OPTIONS 1
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
@@ -13,13 +15,19 @@
 #include <assert.h>
 #include <fcntl.h>
 #include <string.h>
+#include <ctype.h>
 #include <sys/mman.h>
+#if LONG_OPTIONS
+# define _GNU_SOURCE
+# include <getopt.h>
+#endif
 #include "load.h"
 #include "palo.h"
 
+
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.9 2000/07/12 21:20:53 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.10 2000/07/14 22:30:32 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -50,7 +58,7 @@ check_bootloader(int media, int line)
     int xsum;
     unsigned int *ipl;
 
-    printf("check_bootloader %d\n", line);
+    if (0) printf("check_bootloader %d\n", line);
 
     STRUCTREAD(media, f, 0);
 
@@ -474,6 +482,29 @@ do_randomaccess(int init, int media, int kernel,
     check_bootloader(media, __LINE__);
 }
 
+#define MAXARGS 200
+
+#if LONG_OPTIONS
+static struct option Longopts[] =
+{
+    {"configfile", 1, 0, 'f'},
+    {"commandline", 1, 0, 'c'},
+    {"recoverykernel", 1, 0, 'k'},
+    {"bootloader", 1, 0, 'b'},
+    {"ramdisk", 1, 0, 'r'},
+    {"init-partitioned", 1, 0, 'I'},
+    {"update-partitioned", 1, 0, 'U'},
+    {"init-tape", 1, 0, 's'},
+    {"init-cdrom", 1, 0, 'C'},
+    {"help", 0, 0, '?'},
+    {0, 0, 0, 0}
+};
+# define GETOPT(argc, argv, optstring) \
+	getopt_long(argc, argv, optstring, Longopts, 0)
+#else
+# define GETOPT(argc, argv, optstring) getopt(argc, argv, optstring)
+#endif
+
 int
 main(int argc, char *argv[])
 {
@@ -488,6 +519,11 @@ main(int argc, char *argv[])
     char *medianame = NULL;
     int init = 0;
     extern char *bld_info;
+    const char gargs[] = "f:C:s:b:k:c:r:I:?";
+    char *config_file = "/etc/palo.conf";
+    char *newargv[MAXARGS];
+    int newargc;
+    FILE *fconfig;
 
     assert(sizeof (struct firstblock) == 2048);
     {
@@ -498,18 +534,95 @@ main(int argc, char *argv[])
     fputs("palo version " PALOVERSION " ", stdout);
     puts(bld_info);
 
-    while ((c = getopt(argc, argv, "Csb:k:c:r:I")) != EOF)
+    /* do we have a -f? */
+    while ((c = GETOPT(argc, argv, gargs)) != EOF)
     {
 	switch(c)
 	{
+	case 'f':
+	    config_file = optarg;
+	    break;
+	case '?':
+	    error(0, argv[0]);
+	}
+    }
+
+    newargc = 0;
+    newargv[newargc++] = argv[0];
+    /* grab args from the config file */
+    if ((fconfig = fopen(config_file, "r")) == NULL)
+    {
+	fprintf(stderr, "Warning: ");
+        perror(config_file);
+    }
+    else
+    {
+        char buf[256];
+
+	while(newargc < MAXARGS && fgets(buf, sizeof buf, fconfig) != NULL)
+	{
+	    char *ptr = buf;
+	    char *end;
+
+	    /* skip over leading whitespace */
+	    while (isspace(*ptr))
+	    	ptr++;
+
+	    /* skip comment */
+	    if (*ptr == '#')
+	    	continue;
+
+	    /* strip trailing whitespace */
+	    end = ptr + strlen(ptr) - 1;
+	    while (isspace(*end))
+	    	end--;
+	    *++end = '\0';
+
+	    /* skip blank lines */
+	    if (*ptr == '\0')
+	        continue;
+
+	    newargv[newargc++] = strdup(buf);
+	}
+	fclose(fconfig);
+    }
+
+    /* add the original command-line args */
+    for (c = 1; c < argc && newargc < MAXARGS; c++)
+    {
+        newargv[newargc++] = argv[c];
+    }
+
+    /* NULL pointer for good measure */
+    if (newargc < MAXARGS)
+        newargv[newargc] = 0;
+
+    /* convince getopt to re-start */
+    optind = 1;
+
+    while ((c = GETOPT(newargc, newargv, gargs)) != EOF)
+    {
+	switch(c)
+	{
+	case 'f':
+	    break;
 	case 'C':
 	    mediatype = CDROM;
+	    medianame = optarg;
 	    break;
 	case 'I':
-	    init++;
+	    init = 1;
+	    mediatype = PARTITIONED;
+	    medianame = optarg;
+	    break;
+	case 'U':
+	    init = 0;
+	    mediatype = PARTITIONED;
+	    medianame = optarg;
 	    break;
 	case 's':
 	    mediatype = SEQUENTIAL;
+	    medianame = optarg;
 	    break;
 	case 'b':
 	    if ((bootloader = open(optarg, O_RDONLY)) == -1)
@@ -543,12 +656,16 @@ main(int argc, char *argv[])
 	}
     }
 
-    if (optind >= argc)
+    if (optind < argc)
     {
 	error(0, argv[0]);
     }
 
-    medianame = argv[optind];
+    if (medianame == NULL)
+    {
+	fprintf(stderr, "%s: Need one of -CIs or -U\n", argv[0]);
+        error(0, argv[0]);
+    }
 
     switch (mediatype)
     {
