@@ -296,9 +296,6 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (f.rd_sz > 0)
 	printf("0/ramdisk %d bytes @ 0x%x\n\r", f.rd_sz, f.rd_offset);
 
-    if (f.cmdline[0] != '\0')
-	printf("\n\rCommand line: '%s'\n\r\n\r", f.cmdline);
-
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
 		partition, sizeof partition / sizeof partition[0]);
@@ -338,6 +335,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     strcpy(commandline,
 	    parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
+
+    printf("\n\rCommand line: '%s'\n\r\n\r", commandline);
 
     printf("Kernel: partition %d file %s\n\r", kern_part, kern_name);
 
