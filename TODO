@@ -32,6 +32,12 @@ Allow 2/vmlinux == 0/vmlinux when 2 is the f0 partition
 A test suite would be nice
 
 Fix the 1k ext2 block size limitation
+    done
+
+Test 2k block size
+
+Test 4k block size
+    done
 
 Make the interactive stuff nicer
 

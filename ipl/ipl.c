@@ -56,14 +56,15 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 
     /* parse the kernel partition number */
     *kpart = parse_number(buf, &p1);
+printf("buf %p p1 %p\r\n", buf, p1);
 
     /* now the kernel name */
     p2 = strpbrk(p1, " \t");
     if (p2 != NULL)
     {
 	*p2 = '\0';
-	strcpy(kname, p1);
     }
+    strcpy(kname, p1);
 
     /* later on we'll parse the ramdisk name */
     *rdpart = -1;
@@ -267,4 +268,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.9 2000/03/03 00:36:55 bame Exp $ */
+/* $Id: ipl.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */

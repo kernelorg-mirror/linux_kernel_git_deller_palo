@@ -19,7 +19,7 @@ seekwrite(int fd, char *buf, unsigned size, unsigned where)
     int n = size < sizeof check ? size : sizeof check;
     off_t off;
 
-    if (1) printf("seekwrite(%d, %p, %u, %u)\n", fd, buf, size, where);
+    if (0) printf("seekwrite(%d, %p, %u, %u)\n", fd, buf, size, where);
 
     fsync(fd);
     if (lseek(fd, where, SEEK_SET) != where)
@@ -111,7 +111,7 @@ cat(int out, int in)
 	total += n;
     }
 
-    printf("cat() wrote %u bytes\n", total);
+    if (0) printf("cat() wrote %u bytes\n", total);
     return total;
 }
 

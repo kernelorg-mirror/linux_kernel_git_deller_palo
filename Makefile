@@ -17,7 +17,9 @@ makepalo:
 makeipl:
 	cd ipl && make KERNEL=${TOPDIR}
 
-lifimage:	all Makefile topcheck
+lifimage:	all Makefile topcheck lifimage-only
+
+lifimage-only:
 	./palo/palo -s -b ipl/ipl -k ${TOPDIR}/vmlinux \
 		-c "0/vmlinux HOME=/ TERM=LINUX root=/dev/nfs nfsroot=15.1.49.59" \
 		lifimage

@@ -17,7 +17,7 @@
 #include "palo.h"
 #include "bld_info.h"
 
-static const char Id[] = "$Id: palo.c,v 1.1 2000/02/29 17:41:28 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.1 2000/03/08 01:28:08 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -27,7 +27,7 @@ checksum(void *p, size_t len)
     int *x = (int *)p;
     int i;
 
-    if (1) printf("checksum(%p, %u) = ", p, len);
+    if (0) printf("checksum(%p, %u) = ", p, len);
     len /= 4;
 
     for (i = 0; i < len; i++)
@@ -35,7 +35,7 @@ checksum(void *p, size_t len)
 	xsum += __be32_to_cpu(x[i]);
     }
 
-    if (1) printf("0x%08x\n", xsum);
+    if (0) printf("0x%08x\n", xsum);
 
     return (xsum);
 }
@@ -165,7 +165,7 @@ write_bootloader(int media, int bootloader,
     /* write checksum into RAM */
     ((int *)blimage)[loadable.size / 4] = __be32_to_cpu(-xsum1);
 
-    if (1) printf("XS1 0x%x XS2 0x%x\n", xsum1,
+    if (0) printf("XS1 0x%x XS2 0x%x\n", xsum1,
 	    checksum(blimage, loadable.size + 4));
 
     /* write it out */

@@ -196,6 +196,7 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 {
 	long sb_block = 1;
 	long sb_offset;
+	long offset;
 	int i;
 
 	dev = cons_dev;
@@ -233,15 +234,6 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 		return -1;
 	}
 
-	/* seekread in the group descriptors (immediately follows superblock) */
-	cons_read(dev, (char *)gds, ngroups * sizeof(struct ext2_group_desc),
-		  partition_offset + sb_offset + sizeof(sb));
-
-	for (i = 0; i < ngroups; i++)
-	{
-	    swapgrp(&gds[i]);
-	}
-
 	/*
 	 * Calculate direct/indirect block limits for this file system
 	 * (blocksize dependent):
@@ -250,6 +242,23 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 	printf("ext2 block size %d\r\n", ext2fs.blocksize);
 	if (ext2fs.blocksize != 1024)
 	    printf("Warning! sizes other than 1k may fail!\r\n");
+
+	/* read in the group descriptors (immediately follows superblock) */
+	/* on first ext2fs.blocksize-aligned block */
+
+	/* this is the minimum offset it could be */
+	offset = sb_offset + sizeof(sb);
+
+	/* align to the next block boundary */
+	offset = (offset + (ext2fs.blocksize - 1)) & ~(ext2fs.blocksize - 1);
+	cons_read(dev, (char *)gds, ngroups * sizeof(struct ext2_group_desc),
+		offset);
+
+	for (i = 0; i < ngroups; i++)
+	{
+	    swapgrp(&gds[i]);
+	}
+
 	directlim = EXT2_NDIR_BLOCKS - 1;
 	ptrs_per_blk = ext2fs.blocksize/sizeof(unsigned int);
 	ind1lim = ptrs_per_blk + directlim;
@@ -283,6 +292,7 @@ static struct ext2_inode *ext2_iget(int ino)
 	struct inode_table_entry *itp = 0;
 	int group;
 	long offset;
+
 
 	ip = 0;
 	for (i = 0; i < MAX_OPEN_FILES; i++) {
@@ -662,5 +672,4 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
-/* $Id: ext2.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: ext2.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */
