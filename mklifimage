@@ -3,12 +3,12 @@
 LIF=lifimage
 
 # convert the ISL SOM file and pick up the length and entry point
-eval $(isl_strip ipl s_ipl)
+eval $(isl_strip ipl paloipl)
 
 # need to pad volume size?
 lifinit -s4096 -v5000000 -e$ipl_entry -l$ipl_length -K2 -d16 -nLINUX $LIF
 
-lifcp -r -T-12800 -K2 s_ipl $LIF:PALOIPL
+lifcp -r -T-12800 -K2 paloipl $LIF:PALOIPL
 
 echo "vmlinux HOME=/ TERM=LINUX console=ttyS0" > cmdline
 lifcp -r cmdline $LIF:CMDLINE

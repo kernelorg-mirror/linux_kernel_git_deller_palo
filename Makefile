@@ -46,8 +46,13 @@ OSFILES =	$(SFILES:.S=.o)
 OFILES  =	$(OCFILES) $(OSFILES)
 
 
-all: ipl
+all: lifimage
 
+lifimage:	mklifimage paloipl
+	mklifimage
+
+paloipl:	ipl isl_strip
+	
 hpux_check:
 ifneq ($(shell uname),HP-UX)
 	@echo ""
@@ -72,7 +77,7 @@ bld_info.h:
 
 clean:
 ifeq ($(shell uname),HP-UX)
-	rm -f *.o bld_info.h
+	rm -f *.o bld_info.h paloipl lifimage
 	rm -f ipl	# do not remove ipl, if we cross-compile !
 else
 	@echo "*** IPL-Bootloader-files have not been removed for cross-compiling ***"
