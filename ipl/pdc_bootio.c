@@ -30,10 +30,11 @@ static int pdc_bootdev_read(int fd,
 	printf("\n\rERROR: Boot device I/O buffer not properly aligned.\n\r");
 	return -1;
     } else if (n % 2048) {
-	printf("\n\rERROR: Boot device seekread size not a multiple of 2048.\n\r");
+	printf("\n\rERROR: Boot device read size not a multiple of 2048.\n\r");
 	return -1;
-    } else if (seek & 0x8000000) {
+    } else if (seek & 0x80000000) {
 	/* an unreliable test */
+	printf("\n\rNote: Boot device can't seek past 2Gb.\n\r");
 	return -1;
     }
 
@@ -110,4 +111,4 @@ int pdc_bootdev_open()
     return fileio_open(pdc_bootdev_describe, pdc_bootdev_read);
 }
 
-/* $Id: pdc_bootio.c,v 1.4 2001/05/14 03:54:21 bame Exp $ */
+/* $Id: pdc_bootio.c,v 1.5 2001/05/15 19:23:11 helgaas Exp $ */

@@ -11,7 +11,7 @@
 #include <asm/byteorder.h>
 #include <linux/genhd.h>
 
-#define PALOVERSION "0.90"
+#define PALOVERSION "0.91"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
@@ -80,5 +80,5 @@ extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.7 2001/05/14 03:54:22 bame Exp $ */
+/* $Id: common.h,v 1.8 2001/05/15 19:23:12 helgaas Exp $ */
 #endif /* __COMMON_H */
