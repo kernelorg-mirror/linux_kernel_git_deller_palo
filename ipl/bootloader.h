@@ -21,6 +21,7 @@ struct bootfs {
 	int	(*open)(const char *filename);
 	int	(*bread)(int fd, long blkno, long nblks, char *buf);
 	void	(*close)(int fd);
+	const char *	(*readdir)(int fd, int rewind);
 };
 
 
@@ -60,6 +61,8 @@ void describe(int fd, int *bufalign, int *blocksize);
 int ext2_mount(long cons_dev, long p_offset, long quiet);
 int ext2_open(const char *filename);
 int ext2_filesize(int fd);
+const char * ext2_readdir(int fd, int rewind);
+void ext2_close(int fd);
 
 /* lib.c */
 void blockprint(int zero_offset, char *buf, int nbytes);

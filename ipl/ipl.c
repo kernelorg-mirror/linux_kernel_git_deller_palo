@@ -215,6 +215,42 @@ join(char *out, int argc, char *argv[], int *ok)
     strcpy(out, tmpbuf);
 }
 
+static struct diskpartition partition[MAXPARTS];
+static int ext2 = 0;
+static int bootdev;
+
+static void
+partition_transform(int *kern_part, int *rd_part)
+{
+    int i, palo_part = -1;
+
+    /* if the F0 partition is the same as the requested kernel partition,
+     * for now change it to zero to re-use the existing logic.  Should do
+     * the reverse in the future probably.
+     */
+    for (i = 0; i < sizeof partition / sizeof partition[0]; i++)
+    {
+	if (partition[i].id == PALO_PARTITION)
+	{
+	    palo_part = i + 1;
+	    if (*kern_part == palo_part)
+		*kern_part = 0;
+
+	    if (rd_part && *rd_part == palo_part)
+		*rd_part = 0;
+
+	    break;
+	}
+    }
+
+    if (ext2 && *kern_part == 0) {
+	*kern_part = palo_part;
+	if(rd_part && *rd_part == 0)
+	    *rd_part = palo_part;
+    }
+
+}
+
 static void
 interact(char *commandline, int *ok)
 {
@@ -246,7 +282,7 @@ interact(char *commandline, int *ok)
 	{
 	    printf("%2d: %s\n", i, argv[i]);
 	}
-	puts("\nEdit which field?\n(or 'b' to boot with this command line, 'r' to restore)? ");
+	puts("\nEdit which field?\n(or 'b' to boot with this command line, 'r' to restore, 'l' to list dir)? ");
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
 	enter_text(numbuf, sizeof numbuf - 1);
@@ -261,6 +297,48 @@ interact(char *commandline, int *ok)
 	if (numbuf[0] == 'r')
 	{
 	    strcpy(commandline, orig);
+	    continue;
+	}
+
+	if (numbuf[0] == 'l')
+	{
+	    char  *p, kern_dir[256];
+	    const char *dir;
+	    int fd, part, part_fd;
+	    
+
+	    join(commandline, argc, argv, ok);
+	    parse_pfname(argv[0], &part, kern_dir);
+	    p = strrchr(kern_dir, '/');
+	    *(p+1) = '.';
+	    *(p+2) = '\0';
+
+	    printf("Directory listing of %s\n\n", kern_dir);
+
+	    partition_transform(&part, NULL);
+
+	    part--;		/* partition table starts from zero */
+	    part_fd = offset_open(bootdev, 512 * partition[part].start,
+				      512 * partition[part].length);
+	    if(ext2_mount(part_fd, 0, 0) == -1) {
+		printf("Failed to mount partition %d\n", part);
+		continue;
+	    }
+
+	    if((fd = ext2_open(kern_dir)) == -1) {
+		printf("Failed to open directory %s\n", kern_dir);
+		continue;
+	    }
+
+	    while((dir = ext2_readdir(fd, 0)) != NULL)
+		if(dir[0] != '.') /* skip hidden files and . and .. */
+		    printf("  %s\n", dir);
+	    
+	    printf("\n");
+	    ext2_close(fd);
+	    /* There's no umount ... since the next mount reuses
+	     * the current one's data structures ... */
+
 	    continue;
 	}
 
@@ -284,13 +362,11 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     extern char _end, _edata;
     int partitioned;
     unsigned entry;
-    struct diskpartition partition[MAXPARTS];
     struct firstblock f;
     extern char commandline[];
     int blocked_bootdev;
-    int bootdev;
     int wide;
-    int kern_part, rd_part, i, ext2 = 0, palo_part = -1;
+    int kern_part, rd_part;
     char kern_name[128], rd_name[128];
     char kern_fullname[128];
     int ok = 1;
@@ -448,30 +524,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (rd_part != -1)
 	printf("Selected ramdisk: %s from partition %d\n", rd_name, rd_part);
 
-    /* if the F0 partition is the same as the requested kernel partition,
-     * for now change it to zero to re-use the existing logic.  Should do
-     * the reverse in the future probably.
-     */
-    for (i = 0; i < sizeof partition / sizeof partition[0]; i++)
-    {
-	if (partition[i].id == PALO_PARTITION)
-	{
-	    palo_part = i + 1;
-	    if (kern_part == palo_part)
-		kern_part = 0;
-
-	    if (rd_part == palo_part)
-		rd_part = 0;
-
-	    break;
-	}
-    }
-
-    if (ext2 && kern_part == 0) {
-	kern_part = palo_part;
-	if(rd_part == 0)
-	    rd_part = palo_part;
-    }
+    partition_transform(&kern_part, &rd_part);
 
     if (kern_part > 0 && !partitioned)
     {
