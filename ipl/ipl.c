@@ -257,7 +257,6 @@ ls(char *path)
     char  *p, kern_dir[256];
     const char *dir;
     int fd, part, part_fd;
-    int ok = 1;
 
     parse_pfname(path, &part, kern_dir);
     if ((p = strrchr(kern_dir, '/')) != NULL)
@@ -661,7 +660,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	     partition[kern_part - 1].id != PALO_PARTITION) )
 	{
 	    printf("ERROR: Partition %d must be ext2\n", kern_part);
-	    while(1);
+	    goto restart;
 	}
 
 	pp = &partition[kern_part - 1];
@@ -678,7 +677,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	{
 	    printf("ERROR: open %s from partition %d failed\n",
 		kern_name, kern_part);
-	    while(1);
+	    goto restart;
 	}
 
 	bkern_fd = byteio_open(kern_fd);

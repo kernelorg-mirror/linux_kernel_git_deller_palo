@@ -4,7 +4,8 @@ palo (1.5) unstable; urgency=low
   * Heisenbug (overwriting a buffer) found
   * Added an 'l' command for list kernel directory (jejb)
   * Accept both \b and \0177 as the interactive erase character (jejb)
-  * Be sure to restart interactively after more failures (Joel)
+  * Be sure to restart interactively after more failures (Joel and
+    Bjoern A. Zeeb)
 
  -- Paul Bame <bame@ldl.fc.hp.com>  Wed, 14 May 2004 09:00:29 -0600
 
