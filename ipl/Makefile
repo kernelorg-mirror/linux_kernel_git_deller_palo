@@ -15,8 +15,8 @@ INCLUDES=bootloader.h common.h load.h
 # LD	= hppa1.1-hp-linux-ld 
 
 # hpux cross compilation
-CC	= hppa1.1-linux-gcc
-LD	= hppa1.1-linux-ld
+CC	= hppa-linux-gcc
+LD	= hppa-linux-ld
 
 # Source sharing with palo
 VPATH=../lib:.
