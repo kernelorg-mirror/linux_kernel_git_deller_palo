@@ -49,12 +49,12 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable)
 	    continue;
 
 	/* vaddr or paddr? */
-	start = __be32_to_cpu(ep.p_paddr);
+	start = __be32_to_cpu(ep.p_vaddr);
 	if (loadable->n == 1 || start < loadable->first)
 	{
 	    loadable->first = start;
 	}
-	end = __be32_to_cpu(ep.p_paddr) + __be32_to_cpu(ep.p_filesz);
+	end = __be32_to_cpu(ep.p_vaddr) + __be32_to_cpu(ep.p_filesz);
 	if (end > last)
 	    last = end;
 

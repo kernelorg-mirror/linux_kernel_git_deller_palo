@@ -18,7 +18,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.5 2000/03/19 00:19:54 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.6 2000/03/21 18:43:11 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -229,7 +229,7 @@ do_sequential(int media, int kernel,
     struct firstblock f;
     /* always load IPL at second 2k block on sequential media */
     int where = 1 * FW_BLOCKSIZE;
-    unsigned end = 10 * 1024 * 1024;
+    unsigned end = 20 * 1024 * 1024;
 
     /* must have a boot loader for initialization */
     assert(bootloader != -1);

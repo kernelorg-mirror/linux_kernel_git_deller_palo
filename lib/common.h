@@ -14,8 +14,8 @@
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
 
-/* assume kernel will always be loaded into the first 4M of physical memory */
-#define PHYS(virtual)	((virtual) & 0x003fffff)
+/* assume kernel will always be loaded into the "lower" physical memory */
+#define PHYS(virtual)	((virtual) & 0x00ffffff)
 
 #define DECLARE_ALIGNED_STRING(name, length, align) \
 	char _##name[length * align]; \
@@ -82,4 +82,4 @@ extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: common.h,v 1.1 2000/03/08 01:28:07 bame Exp $ */

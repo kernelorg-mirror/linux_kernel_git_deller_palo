@@ -19,6 +19,11 @@ addr32(uint64_t a)
     const int mask32 = 0xffffffff;
     const int mask16 = 0xffff;
     a = __be64_to_cpu(a);
+    printf("checkaddr32(%04x:%04x:%04x:%04x)\r\n",
+	    (uint32_t)(a >> (16 * 3)) & mask16,
+	    (uint32_t)(a >> (16 * 2)) & mask16,
+	    (uint32_t)(a >> (16 * 1)) & mask16,
+	    (uint32_t)(a >> (16 * 0)) & mask16);
     if ((a & ~mask32) != 0)
     {
 	printf("checkaddr32(%04x:%04x:%04x:%04x) not valid 32 bit\n",
@@ -63,20 +68,22 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable)
     for (i = 0; i < eh.e_phnum; i++)
     {
 	struct elf64_phdr ep;
-	struct loadsegment *seg = &loadable->segment[loadable->n++];
+	struct loadsegment *seg;
 	uint32_t start, end;
 
 	STRUCTREAD(fd, ep, addr32(eh.e_phoff) + i * sizeof ep);
 	if (__be32_to_cpu(ep.p_type) != PT_LOAD)
 	    continue;
 
-	/* vaddr or paddr? */
-	start = addr32(ep.p_paddr);
+	seg = &loadable->segment[loadable->n++];
+
+	/* vaddr or paddr? HP-UX kernel elf seems to use vaddr */
+	start = addr32(ep.p_vaddr);
 	if (loadable->n == 1 || start < loadable->first)
 	{
 	    loadable->first = start;
 	}
-	end = addr32(ep.p_paddr) + addr32(ep.p_filesz);
+	end = addr32(ep.p_vaddr) + addr32(ep.p_filesz);
 	if (end > last)
 	    last = end;
 
