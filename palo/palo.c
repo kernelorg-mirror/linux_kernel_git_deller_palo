@@ -717,7 +717,7 @@ main(int argc, char *argv[])
 	    break;
 	case 'c':
 	    commandline = optarg;
-	    if (strlen(commandline) > 255)
+	    if (strlen(commandline) > 127)
 		error(3);
 	    break;
 	default:
