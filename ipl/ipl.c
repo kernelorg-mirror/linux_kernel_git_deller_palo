@@ -7,7 +7,6 @@
  */
 #include <stddef.h>
 #include "bootloader.h"
-#include <linux/time.h>
 #include <asm/byteorder.h>
 #include "load.h"
 
