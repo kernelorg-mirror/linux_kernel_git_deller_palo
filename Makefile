@@ -15,17 +15,23 @@ endif
 # here is one which should work for nearly everyone, unless they
 # have a different name for their linux-2.3 tree:
 ifeq ($(strip ${PA}),)
-    PA=`pwd`/../linux-2.3
+    PA := $(shell pwd)/../linux-2.3
 endif
 
 #
-# CROSS COMPILATION - see also README.CROSSCOMPILE
+# CROSS COMPILATION 
 # May need to change cross-compiler name in ipl/Makefile too
 #
-# Try this for x86 and other non-PA x-compile
-NATIVE=/usr/src/linux
-# This works for x-compiling on hpux
-# NATIVE=${PA}
+
+OS := $(shell uname -s)
+ifeq ($(strip ${OS}),HP-UX)
+    export NATIVE=${PA}
+else
+    # If your native Linux tree is somewhere else, change this
+    export NATIVE=/usr/src/linux
+endif
+
+export PA
 
 # Choose at most one of RAMDISK or NFSROOT below
 #
@@ -66,12 +72,11 @@ ktest:
 	fi
 
 makepalo:
-	export PA=${PA}; export NATIVE=${NATIVE}; cd palo && make
+	echo NATIVE=${NATIVE}
+	cd palo && make
 
 makeipl:
-	#export PA=${PA}; export NATIVE=${NATIVE}; env | sort
-	#false
-	export PA=${PA}; export NATIVE=${NATIVE}; cd ipl && make
+	cd ipl && make
 
 lifimage:	all Makefile lifimage-only
 

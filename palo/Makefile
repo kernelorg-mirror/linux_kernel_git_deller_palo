@@ -9,7 +9,6 @@ INCLUDES=common.h load.h palo.h
 ###############{
 
 CC=gcc
-NATIVE=/usr/src/linux
 CFLAGS=-O -I${NATIVE}/include -I../include -I../lib
 
 # Source sharing with ipl
