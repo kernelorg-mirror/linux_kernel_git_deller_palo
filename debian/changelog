@@ -1,3 +1,28 @@
+palo (1.1) unstable; urgency=low
+
+  * Changed argument checking in palo.c
+    Originally you could specify a kernel command line of up to 255
+    characters, but in reality the firstblock structure could only
+    hold 127. The check in palo.c has been changed to 127.
+
+  * These changes relate to:
+        - Build palo without kernel header source
+
+    Removed conditional header includes depending on kernel version
+    Removed the include for fs.h since we don't really need it.
+        - ./ipl/ext2.c
+
+    Removed the include for time.h since we don't really need it.
+        - ./ipl/ipl.c
+
+    Added ./include/asm and ./include/linux/byteorder to accomodate
+    for all the new asm/* and linux/byteorder/* header files that
+    were required to build palo without kernel headers.
+
+  * Changes in this update done by Carlos O'Donell
+
+ -- Paul Bame <bame@debian.org>  Mon, 05 Aug 2002 00:56:53 -0400
+
 palo (1.0) unstable; urgency=low
 
   * package override has been fixed so debian/rules changes should
