@@ -52,7 +52,9 @@ endif
 ifeq ($(strip ${CONFIG_STI_CONSOLE}),y)
 CONSOLE = console=tty0
 else
-CONSOLE =
+  ifeq ($(strip ${CONFIG_SERIAL_CONSOLE}),y)
+    CONSOLE = console=ttyS0
+  endif
 endif
 
 CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(CONSOLE)
