@@ -1,7 +1,7 @@
 Source: palo
 Section: base
 Priority: important
-Maintainer: Paul Bame <paul_bame@hp.com>
+Maintainer: Paul Bame <bame@debian.org>
 Build-Depends: debhelper
 Standards-Version: 3.1.1
 

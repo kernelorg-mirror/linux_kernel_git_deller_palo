@@ -101,7 +101,7 @@ DESTDIR = ./root
 install: all README.html iplboot palo.conf palo/palo
 	${INSTALL} -d ${DESTDIR}/usr/share/doc/palo \
 			${DESTDIR}/etc ${DESTDIR}/sbin ${DESTDIR}/boot
-	${INSTALL} -m644 --backup=numbered palo.conf ${DESTDIR}/etc
+	${INSTALL} -m644 palo.conf ${DESTDIR}/usr/share/doc/palo
 	${INSTALL} palo/palo ${DESTDIR}/sbin
 	@# iplboot isn't natively executable -- don't set mode=x
 	${INSTALL} -m444 iplboot ${DESTDIR}/boot

@@ -1,3 +1,16 @@
+palo (0.87) unstable; urgency=high
+
+  * No longer ship /etc/palo.conf as config file -- expect installer
+    to provide one now.  Example in /usr/share/doc/palo.  Should have
+    some post-install magic to offer to run palo if /etc/palo.conf
+    exists, and a complaint if /etc/palo.conf doesn't exist because
+    you should have one from running the installer.
+
+  * Changed palo to a native Debian package since it's maintained
+    as one.
+
+ -- Paul Bame <bame@debian.org>  Tue,  8 May 2001 13:34:51 -0600
+
 palo (0.86-1) unstable; urgency=high
 
   * Probably required to support later non-0xc0100000 kernels
@@ -12,5 +25,5 @@ palo (0.85-1) unstable; urgency=low
 
 Local variables:
 mode: debian-changelog
-add-log-mailing-address "paul_bame@hp.com"
+add-log-mailing-address "bame@debian.org"
 End:
