@@ -1,4 +1,7 @@
-palo (0.87) unstable; urgency=high
+palo (0.88) unstable; urgency=high
+  * Fix several lintian bugs by uncommenting 2 lines in debian/rules
+
+ -- Paul Bame <bame@debian.org>  Fri, 11 May 2001 16:07:18 -0600
 
   * No longer ship /etc/palo.conf as config file -- expect installer
     to provide one now.  Example in /usr/share/doc/palo.  Should have
@@ -8,8 +11,6 @@ palo (0.87) unstable; urgency=high
 
   * Changed palo to a native Debian package since it's maintained
     as one.
-
- -- Paul Bame <bame@debian.org>  Tue,  8 May 2001 13:34:51 -0600
 
 palo (0.86-1) unstable; urgency=high
 

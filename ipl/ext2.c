@@ -245,8 +245,6 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 	 */
 	ext2fs.blocksize = EXT2_BLOCK_SIZE(&sb);
 	printf("ext2 block size %d\r\n", ext2fs.blocksize);
-	if (ext2fs.blocksize != 1024)
-	    printf("Warning! sizes other than 1k may fail!\r\n");
 
 	/* read in the group descriptors (immediately follows superblock) */
 	/* on first ext2fs.blocksize-aligned block */
@@ -677,4 +675,4 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.4 2000/07/12 21:20:50 bame Exp $ */
+/* $Id: ext2.c,v 1.5 2000/09/21 16:47:48 bame Exp $ */
