@@ -18,19 +18,16 @@ INCLUDES=bld_info.h bootloader.h common.h load.h
 CC	= hppa1.1-linux-gcc
 LD	= hppa1.1-linux-ld
 
-CFLAGS	= -I${KERNEL}/include -O2 -fwritable-strings -mdisable-fpregs -Wall
+# Source sharing with palo
+VPATH=../lib:.
+
+CFLAGS	= -I${KERNEL}/include -I../lib \
+		-O2 -fwritable-strings -mdisable-fpregs -Wall
 LDFLAGS  = -N -Ttext 0x500000 -e '$$START$$'
 
 KERNEL=/usr/src/linux
 
 all:	ipl
-
-# We share lots of source files with palo, but build them separately
-# in case this is a cross-compile situation
-load.h:
-	ln -s ../lib/*.[ch] .
-	@echo 'Please run make again' >&2
-	@false
 
 ktest:
 	@if [ ! -r ${KERNEL}/include/asm/pdc.h ]; \
@@ -47,7 +44,6 @@ clean:
 	rm -f ipl *.o
 
 distclean: clean
-	rm -f `ls ../lib`
 
 bld_info.h:
 	@echo \#define IPL_BLD_DATE \"`date`\" >> bld_info.h

@@ -6,22 +6,16 @@ OFILES=$(CFILES:.c=.o)
 
 INCLUDES=common.h load.h palo.h
 
-
-
 ###############{
 
 CC=gcc
 KERNEL=/usr/src/linux
-CFLAGS=-O -I${KERNEL}/include -I../include
+CFLAGS=-O -I${KERNEL}/include -I../include -I../lib
+
+# Source sharing with ipl
+VPATH=../lib:.
 
 all:	palo
-
-# We share lots of source files with ipl, but build them separately
-# in case this is a cross-compile situation
-load.h:
-	ln -s ../lib/*.[ch] .
-	@echo 'Please run make again' >&2
-	@false
 
 ktest:
 	@if [ ! -r ${KERNEL}/include/asm/byteorder.h ]; \
@@ -37,7 +31,6 @@ clean:
 	rm -f palo *.o
 
 distclean: clean
-	rm -f `ls ../lib`
 
 bld_info.h:
 	@echo \#define IPL_BLD_DATE \"`date`\" >> bld_info.h
