@@ -186,4 +186,18 @@ void mprintf(char *s,...)
     va_end(ap);
 }
 
+/*
+ * Look for character 'c' within the first 'len' bytes of 's' returning
+ * a pointer to 'c' if found else NULL.
+ */
+char *
+nindex(char *s, char c, int len)
+{
+    while (len--)
+    {
+        if (*s++ == c)
+	    return --s;
+    }
 
+    return 0;
+}

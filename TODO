@@ -21,3 +21,5 @@ Design UI
 
 Designate partition table
 
+Make sure somebody's really using Kernel_MemFreeStart or whatever it is,
+and remove it if not used.

@@ -32,6 +32,8 @@ BOOT_CFLAGS	= -O2 -fwritable-strings -mdisable-fpregs
 BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC)
 # -H -nostdlib
 
+CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) --pedantic -Wall
+
 INCLUDES = -I $(TOPDIR)/include
 
 HEADERS =	ipl.h lif.h bld_info.h \
@@ -43,7 +45,6 @@ OCFILES =	$(CFILES:.c=.o)
 OSFILES =	$(SFILES:.S=.o)
 OFILES  =	$(OCFILES) $(OSFILES)
 
-CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES)
 
 all: ipl
 

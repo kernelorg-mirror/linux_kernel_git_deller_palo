@@ -15,7 +15,7 @@
 #define fdce(x) __asm__ __volatile__("fdce 0(0,%0)\n\tsync\n" : : "r" (x) )
 #define fice(x) __asm__ __volatile__("fice 0(0,%0)\n\tsync\n" : : "r" (x) )
 
-extern void cache_init(void);		/* initializes cache-flushing */
+extern void init_cache(void);		/* initializes cache-flushing */
 extern void flush_datacache(void);	/* flushes data-cache only */
 extern void flush_codecache(void);	/* flushes code-cache only */
 extern void flush_all_caches(void);	/* flushes code and data-cache */

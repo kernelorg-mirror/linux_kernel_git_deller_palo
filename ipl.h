@@ -45,6 +45,12 @@ extern int pdc_getc(void);
 extern void pdc_putc(unsigned char);
 extern void pdc_console_init(void);
 
+extern unsigned int bd_init(unsigned int freememaddr);
+extern void bd_read(char *dest, unsigned int count);
+extern unsigned int bd_read_unsigned4byte();
+extern void bd_seek(unsigned int offset);
+extern unsigned int bd_tell();
+
 /* why did they use unsigned instead of pointers? */
 extern void memdump(unsigned addr, unsigned size);
 extern void fillmem(unsigned dest, unsigned n, char value);
@@ -54,9 +60,10 @@ extern char *my_strcmp(char *name1, char *name2, char token);
 extern void my_strcpy(char *dest, char *src);
 extern void screwed(void);
 extern void mprintf(char *s,...);
+extern char *nindex(char *s, char c, int len);
 
 /* main.S:exec_kernel() will never return ! */
-extern exec_kernel(unsigned entry_point,
+extern void exec_kernel(unsigned entry_point,
 		   char *commandline,
 		   unsigned Kernel_FreeMemStart,
 		   unsigned half_bss_size);
@@ -70,7 +77,7 @@ extern unsigned entry_point;	/* entry-point of the Kernel..    */
 extern unsigned rstaddr;
 extern unsigned Kernel_FreeMemStart;	/* first usable memory-address    */
 extern unsigned half_bss_size;	/* size of BSS in 16bit (2 Bytes) */
-extern char commandline[79];
+extern char commandline[];
 
 
 /* block size used when talking to IODC routines */
@@ -84,7 +91,10 @@ extern char commandline[79];
  */
 #define TEMP_KERNEL_LOCATION 0x200000
 
-#define DEFAULT_COMMANDLINE     "/stand/vmlinux HOME=/ TERM=LINUX console=tty"
+#define DEFAULT_COMMANDLINE     "vmlinux HOME=/ TERM=LINUX console=ttyS0"
+
+#define LIF_VMLINUX_TYPE	1970
+#define LIF_RAMDISK_TYPE	1959
 
 #endif /* ___IPL_H___ */
 
