@@ -38,6 +38,14 @@ NFSROOT = 10.10.10.2
 
 ROOT=root=/dev/sda1
 
+#
+# In case you want to use ISA cards (or any edge triggered EISA cards) in your 
+# EISA slots, just uncomment the following line and specify the corresponding 
+# irq level(s)
+#
+# EISAIRQ = eisa_irq_edge=3,4,5,7,9,10,11,14,15
+
+
 ifneq ($(strip ${RAMDISK}),)
     PALOSTUFF=-r ${RAMDISK}
     ROOT=root=/dev/ram initrd=0/ramdisk
@@ -48,7 +56,7 @@ ifneq ($(strip ${NFSROOT}),)
     ROOT=root=/dev/nfs nfsroot=${NFSROOT} ip=bootp
 endif
 
-CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(CONSOLE)
+CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(EISAIRQ) $(CONSOLE)
 
 all: makepalo README palo.conf
 	
