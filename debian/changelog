@@ -1,3 +1,12 @@
+palo (1.00) unstable; urgency=low
+
+  * package override has been fixed so debian/rules changes should
+    now be honored, causing palo to be built on all architectures
+    priority optional
+  * closes: 140580
+
+ -- Paul Bame <bame@debian.org>  Mon,  1 Apr 2002 09:45:42 -0700
+
 palo (0.99) unstable; urgency=low
 
   * remove extraneous files from source pkg (Closes: #130365)
