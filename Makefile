@@ -34,7 +34,7 @@ export PA
 # as far as palo is concerned anyway, this Makefile doesn't help you
 # do that and I'm not sure the kernel's very good at it right now either.
 #
-NFSROOT = 15.1.52.69
+NFSROOT = 10.10.10.2
 
 ifneq ($(strip ${RAMDISK}),)
     PALOSTUFF=-r ${RAMDISK}
