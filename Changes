@@ -1,3 +1,11 @@
+August 5, 2002	-	Carlos O'Donell
+
+Changed argument checking in palo.c
+	- Originally you could specify a kernel command line of up to 255
+	characters, but in reality the firstblock structure could only 
+	hold 127. The check in palo.c has been changed to 127.
+---	
+
 July 28, 2002	-	Carlos O'Donell
 
 These changes relate to:
