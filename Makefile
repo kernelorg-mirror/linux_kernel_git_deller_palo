@@ -47,10 +47,16 @@ OSFILES =	$(SFILES:.S=.o)
 OFILES  =	$(OCFILES) $(OSFILES)
 
 
-all: lifimage
+all: topcheck lifimage
 
 lifimage:	mklifimage ipl isl_strip
-	mklifimage
+	./mklifimage
+
+topcheck:
+	@if [ -z "$(TOPDIR)" ] ; then \
+	    echo 'You must set $$TOPDIR to the top of your parisc/linux kernel tree first'; \
+	    false; \
+	fi
 
 hpux_check:
 ifneq ($(shell uname),HP-UX)
