@@ -1,3 +1,9 @@
+palo (0.86-1) unstable; urgency=high
+
+  * Probably required to support later non-0xc0100000 kernels
+
+ -- Paul Bame <paul_bame@hp.com>  Wed, 14 Feb 2001 15:22:45 -0700
+
 palo (0.85-1) unstable; urgency=low
 
   * Initial Release.
