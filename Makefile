@@ -59,7 +59,16 @@ ifneq ($(strip ${NFSROOT}),)
     ROOT=root=/dev/nfs nfsroot=${NFSROOT}
 endif
 
-CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT)
+#
+# Autoselect CONSOLE="console=tty0" if STI-console is activated.
+#
+ifeq ($(strip ${CONFIG_STI_CONSOLE}),y)
+CONSOLE = console=tty0
+else
+CONSOLE =
+endif
+
+CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT) $(CONSOLE)
 
 
 all: ktest makepalo makeipl
