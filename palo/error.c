@@ -10,10 +10,11 @@
 
 static char *errormessages[] = {
 	/* 0 */
-	"Usage: %s [-c commandline] [-k kernel] [-b bootloader] [-s] -I"
-	"file/device\n"
+	"Usage: %s [-c commandline] [-k kernel] [-b bootloader] \\\n"
+	"\t\t\t[-r ramdisk] [-s] -I file/device\n"
 	"\t-I\tinitialize a pre-partitioned device (usually disk)\n"
-	"\t-s\tinitialize an unpartitioned device (usually tape, bootp)\n"
+	"\t-s\tinitialize an unpartitioned device (usually a file for copying\n"
+	"\t\t\tto tape or bootp)\n"
 	"\tThe absence of both -I and -s means update a pre-partitioned device\n",
 
 	/* 1 */
@@ -97,4 +98,4 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: error.c,v 1.1 2000/03/08 01:28:08 bame Exp $ */

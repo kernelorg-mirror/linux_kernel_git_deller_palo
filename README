@@ -46,6 +46,7 @@ file for sequential booting:
          -b ipl/ipl \
          -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
          -k path/to/vmlinux \
+         -r path/to/ramdisk \
          file-to-create
 
 This creates file-to-create as something which is bootable by HP firmware.
@@ -58,6 +59,22 @@ designates which boot loader to place on the medium, which is the file "ipl"
 in the PALO directory. -c commandline designates the default kernel command
 line and it should start with "0/vmlinux" for reasons explained later.
 -k path/to/vmlinux tells palo which kernel file to place on the boot medium.
+-r path/to/ramdisk causes palo the named file, which should be a ramdisk
+image, to be added to the medium. Your kernel command line determines
+whether the ramdisk is loaded and/or used by linux.
+
+                             Kernel Command Line
+
+Palo parses the kernel command line to determine which kernel to boot and
+optionally which ramdisk to load. Given a command line:
+'0/vmlinux ... initrd=0/ramdisk ...', palo uses '0/vmlinux' as the kernel
+file and '0/ramdisk' as the ramdisk file. Both names are composed of a
+partition number followed by a file path name within that partition.
+Partition number '0' is magic and refers to the kernel (ramdisk) you placed
+on the boot medium with '-k' ('-r'). The path name on the '0' partition is
+ignored, '0/vmlinux' and '0/xyzzy' work identically, but it's a good idea to
+be consistent with what you'll call kernels and ramdisks on an ext2
+partition.
 
                   Creating and Maintaining Bootable Disks
 

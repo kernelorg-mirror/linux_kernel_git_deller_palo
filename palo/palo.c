@@ -16,7 +16,9 @@
 #include "load.h"
 #include "palo.h"
 
-static const char Id[] = "$Id: palo.c,v 1.4 2000/03/17 19:49:24 bame Exp $";
+#define B32(x)	__be32_to_cpu((x))
+
+static const char Id[] = "$Id: palo.c,v 1.5 2000/03/19 00:19:54 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -31,7 +33,7 @@ checksum(void *p, size_t len)
 
     for (i = 0; i < len; i++)
     {
-	xsum += __be32_to_cpu(x[i]);
+	xsum += B32(x[i]);
     }
 
     if (0) printf("0x%08x\n", xsum);
@@ -57,44 +59,46 @@ check_bootloader(int media, int line)
 	error(6, "LIF header");
     }
 
-    if (__be32_to_cpu(f.ipl_addr) < 2048 ||
-	(__be32_to_cpu(f.ipl_addr) % 2048) != 0)
+    if (B32(f.ipl_addr) < 2048 ||
+	(B32(f.ipl_addr) % 2048) != 0)
 	error(6, "ipl_addr");
 
-    if (__be32_to_cpu(f.ipl_size) <= 0 ||
-	__be32_to_cpu(f.ipl_size) >= 256 * 1024 ||
-	(__be32_to_cpu(f.ipl_size) % 2048) != 0)
+    if (B32(f.ipl_size) <= 0 ||
+	B32(f.ipl_size) >= 256 * 1024 ||
+	(B32(f.ipl_size) % 2048) != 0)
 	error(6, "ipl_size");
 
-    if (__be32_to_cpu(f.ipl_entry) >= __be32_to_cpu(f.ipl_size) ||
-	__be32_to_cpu(f.ipl_entry) < 0 ||
-	(__be32_to_cpu(f.ipl_entry) % 4) != 0)
+    if (B32(f.ipl_entry) >= B32(f.ipl_size) ||
+	B32(f.ipl_entry) < 0 ||
+	(B32(f.ipl_entry) % 4) != 0)
 	error(6, "ipl_entry");
 
-    ipl_words = __be32_to_cpu(f.ipl_size) / sizeof ipl[0];
+    ipl_words = B32(f.ipl_size) / sizeof ipl[0];
 
     /* seekread the IPL */
     ipl = calloc(ipl_words, sizeof ipl[0]);
 
     /* would be a good idea to check this call? */
-    seekread(media, (char *)ipl, __be32_to_cpu(f.ipl_size),
-	__be32_to_cpu(f.ipl_addr));
+    seekread(media, (char *)ipl, B32(f.ipl_size),
+	B32(f.ipl_addr));
 
     /* calculate xsum */
-    xsum = checksum(ipl, __be32_to_cpu(f.ipl_size));
+    xsum = checksum(ipl, B32(f.ipl_size));
 
     if (xsum != 0)
     {
 	fprintf(stderr, "calculated xsum 0x%x got 0x%x\n",
 		-xsum, ipl[ipl_words - 1]);
-	xsum -= __be32_to_cpu(ipl[ipl_words - 1]);
+	xsum -= B32(ipl[ipl_words - 1]);
 	fprintf(stderr, "calculated xsum 0x%x got 0x%x\n",
 		-xsum, ipl[ipl_words - 1]);
 	exit(2);
     }
 
     printf("ipl: addr %d size %d entry 0x%x",
-	f.ipl_addr, f.ipl_size, f.ipl_entry);
+			B32(f.ipl_addr),
+			B32(f.ipl_size),
+			B32(f.ipl_entry));
 
     if (strncmp(f.palomagic, PALOMAGIC, 4) != 0)
     {
@@ -110,8 +114,8 @@ check_bootloader(int media, int line)
     }
 
     printf(" ko %d ksz %d rdo %d rdsz %d\n<%s>\n",
-	f.kern_offset, f.kern_sz,
-	f.rd_offset, f.rd_sz,
+	B32(f.kern_offset), B32(f.kern_sz),
+	B32(f.rd_offset), B32(f.rd_sz),
 	f.cmdline);
 
     return 1;
@@ -162,7 +166,7 @@ write_bootloader(int media, int bootloader,
     xsum1 = checksum(blimage, loadable.size);
 
     /* write checksum into RAM */
-    ((int *)blimage)[loadable.size / 4] = __be32_to_cpu(-xsum1);
+    ((int *)blimage)[loadable.size / 4] = B32(-xsum1);
 
     if (0) printf("XS1 0x%x XS2 0x%x\n", xsum1,
 	    checksum(blimage, loadable.size + 4));
@@ -192,7 +196,7 @@ write_kernel(int media, int kernel, unsigned where, unsigned end,
     f->kern_offset = __cpu_to_be32(where);
     f->kern_sz = __cpu_to_be32(fsize(kernel));
 
-    if (__be32_to_cpu(f->kern_sz) + where >= end)
+    if (B32(f->kern_sz) + where >= end)
 	error(14, "kernel");
     lseek(media, where, SEEK_SET);
     return where + cat(media, kernel);
@@ -206,7 +210,7 @@ write_ramdisk(int media, int rd, unsigned where, unsigned end,
     f->rd_offset = __cpu_to_be32(where);
     f->rd_sz = __cpu_to_be32(fsize(rd));
 
-    if (__be32_to_cpu(f->rd_sz) + where >= end)
+    if (B32(f->rd_sz) + where >= end)
 	error(14, "ramdisk");
 
     lseek(media, where, SEEK_SET);
@@ -335,18 +339,18 @@ do_randomaccess(int init, int media, int kernel,
 
 	if (bootloader != -1)
 	{
-	    write_bootloader(media, bootloader, bstart, __be32_to_cpu(f.kern_offset), &f);
+	    write_bootloader(media, bootloader, bstart, B32(f.kern_offset), &f);
 	}
 
 	if (kernel != -1)
 	{
-	    write_kernel(media, kernel, __be32_to_cpu(f.kern_offset),
-		__be32_to_cpu(f.rd_offset), &f);
+	    write_kernel(media, kernel, B32(f.kern_offset),
+		B32(f.rd_offset), &f);
 	}
 
 	if (ramdisk != -1)
 	{
-	    write_ramdisk(media, ramdisk, __be32_to_cpu(f.rd_offset), end, &f);
+	    write_ramdisk(media, ramdisk, B32(f.rd_offset), end, &f);
 	}
 
 	if (commandline != 0)
