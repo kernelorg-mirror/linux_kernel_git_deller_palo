@@ -1,14 +1,17 @@
 palo (0.94) unstable; urgency=low
 
-  * --bootloader now defaults to /usr/share/palo/iplboot so is usually
-    not required.  Adjusted documents slightly to accomodate.
   * Add support for symlinks so we can reference /boot/vmlinux in palo.conf
     and not have to rerun palo on every kernel upgrade.
   * Move iplboot into /usr/share/palo.
   * Only generate iplboot if building on hppa machines.  debian-cd needs
     palo, and is likely to be run on i386.
+  *-- Richard Hirst <rhirst@linuxcare.com>  Wed,  5 Sep 2001 08:48:39 +0100
 
- -- Richard Hirst <rhirst@linuxcare.com>  Wed,  5 Sep 2001 08:48:39 +0100
+  * --bootloader now defaults to /usr/share/palo/iplboot so is usually
+    not required.  Adjusted documents slightly to accomodate.
+  * add postinstall/prerm scripts to handle changed iplboot location
+
+ -- Paul Bame <bame@debian.org>  Sat,  8 Sep 2001 12:32:21 -0600
 
 palo (0.93) unstable; urgency=low
 
