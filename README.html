@@ -52,21 +52,21 @@ PA-RISC Linux, but if you need to do it by hand here are some clues:
     <p><li>Use <i>palo</i> to make the disk bootable:
     <pre>
 	$ palo \
-	     -b /boot/iplboot \
+	     -b /usr/share/palo/iplboot \
 	     -c "5/vmlinux HOME=/ TERM=linux console=tty" \
 	     -k path/to/vmlinux \
 	     -I /dev/your-disk</pre>
 <center><table border=1 bgcolor=yellow width=80%><tr><td>
 On a self-hosted system, you can accomplish the same thing by placing
 the following into <tt>/etc/palo.conf</tt>:
-<pre>--bootloader=/boot/iplboot
+<pre>--bootloader=/usr/share/palo/iplboot
 --commandline=5/vmlinux HOME=/ TERM=linux console=tty
 --recoverykernel=/boot/vmlinux
 --init-partitioned=/dev/your-disk</pre>
 and running <i>palo</i>.
 </table></center>
 
-    <p> <b>-b&nbsp;/boot/iplboot</b> designates the boot loader.
+    <p> <b>-b&nbsp;/usr/share/palo/iplboot</b> designates the boot loader.
 
     <p> <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
     along with the boot loader in the "F0" partition.

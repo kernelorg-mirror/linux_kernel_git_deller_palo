@@ -517,6 +517,104 @@ static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 }
 
 
+/* symlink handling.
+ * This is crude - whenever we find a symlink we replace the path component
+ * with the link value, and the restart from the beginning of the path.
+ * That is correct for absolute links, but inefficient for relative links.
+ * Absolute links will only work if /boot is on the root filesystem.
+ * Only copes with fast links (link is less that 60 chars, so is stored
+ * in the inode).
+ */
+
+static int resolve_symlink(char *name, int offset, int ino)
+{
+	char *tail, *p, buf[256];
+	int l, bufi;
+	struct ext2_inode *lnk_inode;
+
+	lnk_inode = ext2_iget(ino);
+	if (!lnk_inode) {
+		printf("Unable to get inode %d\r\n", ino);
+		return -1;
+	}
+
+	/* byteswap the symlink value! */
+	for (l = 0; l < EXT2_N_BLOCKS; l++)
+		inplace(__le32_to_cpu, lnk_inode->i_block[l]);
+
+	/* set tail to reference the section of path after the symlink */
+	tail = name + offset;
+	while (*tail && *tail != '/')
+		tail++;
+
+	/* If the link is absolute we can ignore anything before this
+	 * component of the path.
+	 */
+	p = (char *)lnk_inode->i_block;
+	if (*p != '/') {
+		/* copy section before symlink to local buffer, restoring '/'s that
+		 * have been overwritten by strtok() in ext2_namei().
+		 */
+		for (bufi = 0; bufi < offset; bufi++) {
+			if ((buf[bufi] = name[bufi]) == '\0')
+				buf[bufi] = '/';
+		}
+	}
+	else
+		bufi = 0;
+
+	/* Append the resolved link to the new buffer */
+
+	l = strlen(p);
+	if (bufi + l > 255)
+		goto overrun;
+	memcpy(buf + bufi, p, l);
+	bufi += l;
+
+	/* Append the path tail to the resolved link */
+	l = strlen(tail);
+	if (bufi + l > 255)
+		goto overrun;
+	memcpy(buf + bufi, tail, l);
+	bufi += l;
+
+	ext2_iput(lnk_inode);
+
+	memcpy(name, buf, bufi);
+	name[bufi] = '\0';
+
+	return 0;
+
+overrun:
+	ext2_iput(lnk_inode);
+	printf("Resolved symlink is too long\r\n");
+	while(1)
+		;
+}
+
+
+/* Older ext2 file systems didn't keep the filetype in the dentry.
+ * Unfortunately early parisc installs created old-style file systems,
+ * so we have to cope.  Only worrry about symlinks for now.
+ */
+
+static int update_file_type(struct ext2_dir_entry_2 *dp, int ino)
+{
+	struct ext2_inode *inode;
+
+	inode = ext2_iget(ino);
+	if (!inode) {
+		printf("Unable to get inode %d\r\n", ino);
+		return -1;
+	}
+	if (S_ISLNK(inode->i_mode))
+		dp->file_type = EXT2_FT_SYMLINK;
+	ext2_iput(inode);
+
+	return 0;
+}
+
+
 static struct ext2_inode *ext2_namei(const char *name)
 {
 	char namebuf[256];
@@ -527,6 +625,9 @@ static struct ext2_inode *ext2_namei(const char *name)
 
 	/* squirrel away a copy of "namebuf" that we can modify: */
 	strcpy(namebuf, name);
+
+restart:
+	printf("Opening %s\r\n", namebuf);
 
 	/* start at the root: */
 	dir_inode = ext2_iget(EXT2_ROOT_INO);
@@ -564,6 +665,13 @@ static struct ext2_inode *ext2_namei(const char *name)
 				{
 					/* Found it! */
 					next_ino = dp->inode;
+					if (dp->file_type == EXT2_FT_UNKNOWN)
+						update_file_type(dp, next_ino);
+					if (dp->file_type == EXT2_FT_SYMLINK &&
+							resolve_symlink(namebuf, component - namebuf, next_ino) == 0) {
+						ext2_iput(dir_inode);
+						goto restart;
+					}
 					break;
 				}
 				/* Go to next entry in this block */

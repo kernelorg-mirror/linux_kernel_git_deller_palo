@@ -27,6 +27,17 @@ build-stamp:
 	touch build-stamp
 
 clean:
+	# If we are on an hppa platform we need to regenerate iplboot
+	# here.  Do it now so it is available for the source pkg build.
+	@if [ `dpkg --print-architecture` = hppa ]; \
+	then \
+		echo "Regenerating iplboot"; \
+		$(MAKE) realclean; \
+		$(MAKE) iplboot; \
+	else \
+		echo "Leaving iplboot inplace as not packaging for hppa"; \
+	fi
+
 	dh_testdir
 	dh_testroot
 	rm -f build-stamp configure-stamp

@@ -1,9 +1,9 @@
-Palo could use /boot/iplboot by default, override with -b rather than
+Palo could use /usr/share/iplboot by default, override with -b rather than
 require -b
 
 Maybe fix ext2 code to handle multiple open FSs at once
 
-Symlinks and 'ls' on ext2 would be nice
+'ls' on ext2 would be nice
 
 Think about UFS/HFS/ISO9660
 

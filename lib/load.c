@@ -8,6 +8,7 @@
 #include "common.h"
 #include "load.h"
 #include <stdio.h>
+#include <string.h>
 
 #undef USE_FAST_LOAD
 

@@ -2,8 +2,8 @@ Usage: palo [options]
     (if an option is repeated, the last instance of it takes precedence)
     -?,	--help	Print this information
     -c,	--commandline=default kernel command line
-    -k, --recoverykernel=path to recovery kernel (perhaps /boot/vmlinuz)
-    -b, --bootloader=path to boot loader (usually /boot/iplboot)
+    -k, --recoverykernel=path to recovery kernel (perhaps /boot/vmlinux)
+    -b, --bootloader=path to boot loader (usually /usr/share/palo/iplboot)
     -r, --ramdisk=path to initial ramdisk image
     -I, --init-partitioned=partitioned device or file
     		Initialize a pre-partitioned device, usually a hard disk.
