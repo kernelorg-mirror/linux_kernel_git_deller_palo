@@ -17,8 +17,15 @@ VPATH=../lib:.
 all:	palo
 
 ktest:
+	@if [ ! -L ${NATIVE}/include/asm ]; \
+	then echo "ERROR: ${NATIVE}/include/asm must exist.  Usually \
+		    you get it by building Linux in your source tree" \
+			>&2 ; \
+	false ; \
+	fi
 	@if [ ! -r ${NATIVE}/include/asm/byteorder.h ]; \
-	then echo "ERROR: You must set NATIVE to your linux kernel tree \
+	then echo "ERROR: You must set NATIVE, currently ${NATIVE}, \
+			to your linux kernel tree \
 			for this platform, not the target platform" >&2 ; \
 	false ; \
 	fi
