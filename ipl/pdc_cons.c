@@ -20,7 +20,7 @@ getchar(void)
     struct pz_device *in = (PAGE0->mem_cons.cl_class == CL_DUPLEX) ?
 				&PAGE0->mem_cons : &PAGE0->mem_kbd;
 
-    (*PAGE0->mem_cons.iodc_io)(
+    (*(firmware_call)PAGE0->mem_cons.iodc_io)(
 		PAGE0->mem_cons.hpa,
 		ENTRY_IO_CIN,
 		in->spa,
@@ -49,7 +49,7 @@ puts(const char *s)
     if (s[0] != iodc_string[0] || s[0] == 0)
 	while (1);
 
-    r = (*PAGE0->mem_cons.iodc_io)(
+    r = (*(firmware_call)PAGE0->mem_cons.iodc_io)(
 		PAGE0->mem_cons.hpa,
 		ENTRY_IO_COUT,
 		PAGE0->mem_cons.spa,

@@ -24,6 +24,8 @@ struct bootfs {
 };
 
 
+typedef int (*firmware_call)();
+
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
 typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
 
@@ -79,4 +81,4 @@ int printf(const char *fmt, ...);
 /* offset.c */
 int offset_open(int otherfd, int offset, int length);
 
-/* $Id: bootloader.h,v 1.1 2000/03/08 01:28:06 bame Exp $ */
+/* $Id: bootloader.h,v 1.2 2000/03/17 19:49:23 bame Exp $ */

@@ -36,7 +36,7 @@ pdc_default_width(int wide)
     unsigned retbuf[32];
 
     /* Ask firmware which default PSW bits we're allowed to set */
-    r = (*PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_MASK, retbuf, 0, 0);
+    r = (*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_MASK, retbuf, 0, 0);
 
     switch(r)
     {
@@ -47,7 +47,7 @@ pdc_default_width(int wide)
 	    die("Firmware does not allow selection of default wide mode");
 	}
 	/* get the current default bit settings */
-	(*PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_DEFAULTS, retbuf, 0, 0);
+	(*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_DEFAULTS, retbuf, 0, 0);
 	if (wide)
 	{
 	    if ((mask & DEFAULT_W) == 0)
@@ -60,7 +60,7 @@ pdc_default_width(int wide)
 	}
 	retbuf[0] &= ~DEFAULT_E;
 	/* Ask firmware to set the W bit appropriately */
-	r = (*PAGE0->mem_pdc) (PDC_PSW, PDC_SET_DEFAULTS, retbuf[0], 0, 0);
+	r = (*(firmware_call)PAGE0->mem_pdc) (PDC_PSW, PDC_SET_DEFAULTS, retbuf[0], 0, 0);
 	if (r < 0)
 	{
 	    printf("PDC_SET_DEFAULTS returns error %d\r\n", r);
@@ -91,7 +91,7 @@ osbits()
     int r;
     int osbits = 0x2;	/* default to 32-bit OS */
 
-    r = (*PAGE0->mem_pdc) (PDC_MODEL, PDC_MODEL_CAPABILITIES, retbuf, 0, 0);
+    r = (*(firmware_call)PAGE0->mem_pdc) (PDC_MODEL, PDC_MODEL_CAPABILITIES, retbuf, 0, 0);
     if (r < 0)
     {
 	printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\r\n");

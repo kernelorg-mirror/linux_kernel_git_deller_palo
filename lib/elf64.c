@@ -21,7 +21,7 @@ addr32(uint64_t a)
     const int mask32 = 0xffffffff;
     const int mask16 = 0xffff;
     a = __be64_to_cpu(a);
-    printf("checkaddr32(%04x:%04x:%04x:%04x)\r\n",
+    if (0) printf("checkaddr32(%04x:%04x:%04x:%04x)\r\n",
 	    (uint32_t)(a >> (16 * 3)) & mask16,
 	    (uint32_t)(a >> (16 * 2)) & mask16,
 	    (uint32_t)(a >> (16 * 1)) & mask16,

@@ -52,7 +52,7 @@ static int pdc_bootdev_read(int fd,
 
     while (nbytes < n)
     {
-	int r = (*PAGE0->mem_boot.iodc_io) (
+	int r = (*(firmware_call)PAGE0->mem_boot.iodc_io) (
 			    PAGE0->mem_boot.hpa, ENTRY_IO_BOOTIN,
 			    PAGE0->mem_boot.spa, PAGE0->mem_boot.dp.layers,
 			    iodc_retbuf, devaddr,
@@ -117,4 +117,4 @@ int pdc_bootdev_open()
     return fileio_open(pdc_bootdev_describe, pdc_bootdev_read);
 }
 
-/* $Id: pdc_bootio.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */
+/* $Id: pdc_bootio.c,v 1.2 2000/03/08 17:56:15 bame Exp $ */
