@@ -19,11 +19,7 @@ int prepare_SOM_loadable(int fd, struct loadable *loadable)
     if (__be16_to_cpu(sh.system_id) != SOM_SID_PARISC_1_1 ||
 	__be16_to_cpu(sh.a_magic) != SOM_EXEC_NONSHARE)
     {
-#if 0
 	return PREPARE_CONTINUE;
-#else
-	/* dum dee dum */
-#endif
     }
 
     printf("SOM-format executable %08x\n", sh.aux_header_location);

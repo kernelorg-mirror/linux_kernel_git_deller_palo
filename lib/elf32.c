@@ -23,12 +23,12 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable)
 	eh.e_ident[EI_MAG2] != ELFMAG2 ||
 	eh.e_ident[EI_MAG3] != ELFMAG3 ||
 	eh.e_ident[EI_CLASS] != ELFCLASS32 ||
-	eh.e_type != ET_EXEC)
+	__be16_to_cpu(eh.e_type) != ET_EXEC)
     {
 	return PREPARE_CONTINUE;
     }
 
-    if (eh.e_machine != EM_PARISC)
+    if (__be16_to_cpu(eh.e_machine) != EM_PARISC)
     {
 	printf("Fatal - ELF, but not for PARISC\n");
 	return PREPARE_FATAL;
@@ -37,35 +37,36 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable)
     printf("ELF32 executable\n");
 
     /* We like this kind of ELF... */
+    eh.e_phnum = __be16_to_cpu(eh.e_phnum);
     for (i = 0; i < eh.e_phnum; i++)
     {
 	struct elf32_phdr ep;
 	struct loadsegment *seg = &loadable->segment[loadable->n++];
 	unsigned start, end;
 
-	STRUCTREAD(fd, ep, eh.e_phoff + i * sizeof ep);
-	if (ep.p_type != PT_LOAD)
+	STRUCTREAD(fd, ep, __be32_to_cpu(eh.e_phoff) + i * sizeof ep);
+	if (__be32_to_cpu(ep.p_type) != PT_LOAD)
 	    continue;
 
 	/* vaddr or paddr? */
-	start = ep.p_paddr;
+	start = __be32_to_cpu(ep.p_paddr);
 	if (loadable->n == 1 || start < loadable->first)
 	{
 	    loadable->first = start;
 	}
-	end = ep.p_paddr + ep.p_filesz;
+	end = __be32_to_cpu(ep.p_paddr) + __be32_to_cpu(ep.p_filesz);
 	if (end > last)
 	    last = end;
 
-	seg->offset = ep.p_offset;
-	seg->length = ep.p_filesz;
+	seg->offset = __be32_to_cpu(ep.p_offset);
+	seg->length = __be32_to_cpu(ep.p_filesz);
 	seg->mem = start;
-	seg->zeros = ep.p_memsz - ep.p_filesz;
+	seg->zeros = __be32_to_cpu(ep.p_memsz) - __be32_to_cpu(ep.p_filesz);
     }
 
     loadable->size = last - loadable->first;
     /* is entry a virtual or physical address? */
-    loadable->entry = eh.e_entry;
+    loadable->entry = __be32_to_cpu(eh.e_entry);
 
     return PREPARE_OK;
 }

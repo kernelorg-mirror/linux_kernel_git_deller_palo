@@ -12,7 +12,7 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 {
     int i;
 
-    printf("load_loadable(%p, %d, %p), nsegs = %d\r\n",
+    if (0) printf("load_loadable(%p, %d, %p), nsegs = %d\r\n",
 	target, fd, loadable, loadable->n);
 
     for (i = 0; i < loadable->n; i++)
@@ -25,7 +25,7 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 	memset(t, 0, seg->length + seg->zeros);
 	n = seekread(fd, t, seg->length, seg->offset);
 
-	if (1) printf("loaded segment read %d/%d bytes at %p first word is %x\r\n",
+	if (0) printf("loaded segment read %d/%d bytes at %p first word is %x\r\n",
 		n, seg->length, t, ((unsigned *)t)[0]);
 
 	if (n != seg->length)
@@ -60,7 +60,7 @@ int prepare_loadable(int fd, struct loadable *loadable)
     for (i = 0; prepfn[i] != 0 && r == PREPARE_CONTINUE; i++)
     {
 	r = (*prepfn[i])(fd, loadable);
-	printf("prepare_loadable %p %d\n", prepfn[i], r);
+	if (0) printf("prepare_loadable %p %d\n", prepfn[i], r);
     }
 
     /* got to end of list without groking file format */
