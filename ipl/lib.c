@@ -232,11 +232,12 @@ char *enter_text(char *txt, int maxchars)
 	    txt[pos] = 0;
 	    return txt;
 	};
-	if (c == '\b')
+	if (c == '\b' || c == 127 )
 	{			/* BS -> delete prev. char */
 	    if (pos)
 	    {
 		pos--;
+		c='\b';
 		putchar(c);
 		putchar(' ');
 		putchar(c);
