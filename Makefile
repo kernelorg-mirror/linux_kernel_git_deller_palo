@@ -84,7 +84,7 @@ iplboot:	ipl/iplelf palo/mkbootable
 	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
-	rm -f lifimage
+	rm -f lifimage iplboot
 	cd ipl && make clean
 	cd palo && make clean
 

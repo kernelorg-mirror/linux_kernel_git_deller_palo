@@ -1,0 +1,10 @@
+palo (0.85-1) unstable; urgency=low
+
+  * Initial Release.
+
+ -- Paul Bame <paul_bame@hp.com>  Thu, 18 Jan 2001 18:49:42 -0700
+
+Local variables:
+mode: debian-changelog
+add-log-mailing-address "paul_bame@hp.com"
+End:
