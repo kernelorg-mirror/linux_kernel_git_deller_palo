@@ -14,6 +14,9 @@ palo (0.92) unstable; urgency=low
     by asking firmware if the user doesn't specify 0/vmlinux64 or 0/vmlinux32.
     On boxes which support both 32 and 64, 32 is chosen.
 
+  * If no TERM= in kernel cmd line, when guessing serial/sti, add TERM=vt102
+    for former and TERM=linux for latter
+
  -- Paul Bame <bame@debian.org>  Tue, 12 Jun 2001 14:54:23 -0600
 
 palo (0.91) unstable; urgency=high
