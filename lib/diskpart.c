@@ -44,23 +44,26 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 	    ex = i;
     }
 
-    offset = mptab[ex].start;
-    while (extnum < maxparts)
+    if (ex != -1)
     {
-	seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset);
-	if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
+	offset = mptab[ex].start;
+	while (extnum < maxparts)
 	{
-	    printf("Bad DOS magic in extended partition\r\n");
-	    break;
-	}
+	    seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset);
+	    if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
+	    {
+		printf("Bad DOS magic in extended partition\r\n");
+		break;
+	    }
 
-	mptab[extnum].start = __le32_to_cpu(ptab[0].start_sect) + offset;
-	mptab[extnum].length = __le32_to_cpu(ptab[0].nr_sects);
-	mptab[extnum].id = ptab[0].sys_ind;
-	extnum++;
-	if (!is_extended(ptab[1].sys_ind))
-	    break;
-	offset = mptab[ex].start + __le32_to_cpu(ptab[1].start_sect);
+	    mptab[extnum].start = __le32_to_cpu(ptab[0].start_sect) + offset;
+	    mptab[extnum].length = __le32_to_cpu(ptab[0].nr_sects);
+	    mptab[extnum].id = ptab[0].sys_ind;
+	    extnum++;
+	    if (!is_extended(ptab[1].sys_ind))
+		break;
+	    offset = mptab[ex].start + __le32_to_cpu(ptab[1].start_sect);
+	}
     }
 
     return 1;
