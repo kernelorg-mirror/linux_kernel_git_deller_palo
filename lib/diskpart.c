@@ -109,7 +109,8 @@ print_ptab_pretty(struct diskpartition *mptab, int maxparts)
 		mptab[i].id,
 		mptab[i].id == 0x83 ? "ext2" :
 			(mptab[i].id == 0x82 ? "swap" :
-				(mptab[i].id == 0xf0 ? "Palo" : "Unknown")));
+				(mptab[i].id == 0xfd ? "RAID" : 
+					(mptab[i].id == 0xf0 ? "Palo" : "Unknown"))));
     }
 }
 
