@@ -451,8 +451,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {
-	die("ERROR: No command line on boot media\n");
-	goto restart;
+	die("ERROR: No command line on boot media -- faking one\n");
+	strcpy(f.cmdline, "0/vmlinux root=???");
+	interactive = 1;
     }
 
     if (strlen(f.cmdline) >= sizeof f.cmdline)
