@@ -73,7 +73,6 @@ volatile static int posx = 0;	/* for simple TAB-Simulation... */
 void pdc_putc(unsigned char c)
 {
     unsigned int n;
-    unsigned long flags;
 
     /* Bail if no console output device. */
     if (!PAGE0->mem_cons.iodc_io)

@@ -1,5 +1,5 @@
 /*
- * $Id: ipl.c,v 1.3 1999-10-28 16:22:59 bame Exp $
+ * $Id: ipl.c,v 1.4 1999-10-29 16:35:01 bame Exp $
  *
  *-----------------------------------------------------------------------------
  *
@@ -51,9 +51,6 @@
 /* These should be stable and safe */
 #include <linux/som.h>
 #include <linux/elf.h>
-
-/* This one MUST be shared so we and the kernel agree, or obsoleted... */
-#include <asm-parisc/bootdata.h>
 
 #include "copy-pdc.h"
 #include "copy-cache.h"
@@ -315,7 +312,7 @@ static void init_commandline(lif_entry *lifdir, int ndir)
 	mprintf("Reading CMDLINE...");
 	/* OK we have a good LIF command line file, grab its contents */
 	bd_seek(lif_commandline->start * LIF_SECTOR_SIZE);
-	bd_read(&commandline, 1 * LIF_SECTOR_SIZE);
+	bd_read(commandline, 1 * LIF_SECTOR_SIZE);
 	mprintf("done.\n");
 
 	/* Let's null-terminate the string at the nuline */
@@ -443,13 +440,19 @@ static int interact(lif_entry *lifdir, int ndir)
     return 1;
 }
 
+/*
+ * parse the command line, check the LIF files needed are present,
+ * load the requested kernel (and someday ramdisk), relocate it, and
+ * execute it, never to return.
+ *
+ * If this function returns, some error has occurred.
+ */
 static void parse_check_load(lif_entry *lifdir, int ndir)
 {
     char *ptr;
     char *undo = NULL;
     char kname[20];
     lif_entry *lif_vmlinux;
-    t_bootdata *bootdata;
 
     /* parse out the LIF kernel name - first token on the line */
     if ((ptr = nindex(commandline, ' ', sizeof commandline)) != NULL)
@@ -469,14 +472,14 @@ static void parse_check_load(lif_entry *lifdir, int ndir)
     if (lif_vmlinux == NULL)
     {
 	mprintf("ERROR: kernel '%s', not found\n", kname);
-	return 0;
+	return;
     }
 
     if (lif_vmlinux->start * LIF_SECTOR_SIZE < bd_tell())
     {
 	mprintf("ERROR: kernel '%s' must be located after CMDLINE file\n",
 		kname);
-	return 0;
+	return;
     }
 
     /* At some point, need to do the same stuff for the RAMDISK */
@@ -485,7 +488,7 @@ static void parse_check_load(lif_entry *lifdir, int ndir)
     flush_all_caches();
     mprintf("Reading kernel file...");
     bd_seek(lif_vmlinux->start * LIF_SECTOR_SIZE);
-    bd_read(TEMP_KERNEL_LOCATION,
+    bd_read((char *)TEMP_KERNEL_LOCATION,
 	    lif_vmlinux->len * LIF_SECTOR_SIZE);
     mprintf("done.\n");
     mprintf("Commandline: '%s'\n", commandline);
@@ -494,27 +497,13 @@ static void parse_check_load(lif_entry *lifdir, int ndir)
     if (!prepare_kernel())
     {
 	mprintf("ERROR couldn't figure out the kernel file\n");
-        return 0;
+        return;
     }
 
     /* adjust the Kernel_FreeMemStart to 64-byte boundary */
     /* NOTE this is ignored by the current kernel */
     Kernel_FreeMemStart = (Kernel_FreeMemStart + 63) & ~63;
     /* mprintf("free memory starts at    0x%x\n", Kernel_FreeMemStart ); */
-
-    /* NOTE using a fixed address for this is cruddy */
-    /* set boot-info-data into structure for Linux-kernel */
-    bootdata = (t_bootdata *) ADJ_LOW((unsigned)BOOTDATA_PTR);
-    bootdata->data_valid_signature = BOOTDATA_DATA_VALID_SIGNATURE;
-    if (initrd_start)
-    {
-	bootdata->initrd_start = ADJ_HIGH(initrd_start);
-	bootdata->initrd_end = ADJ_HIGH(initrd_end);
-    } else
-    {
-	bootdata->initrd_start = bootdata->initrd_end = 0;
-    }
-    my_strcpy(bootdata->commandline, commandline);
 
     /* set LED's & print info */
     chassis_write(OSTAT_INIT, 0xCEDF);	/* bootstrap launching kernel */
@@ -566,14 +555,14 @@ void IPL_main(unsigned is_interactive, unsigned next_addr)
     next_addr = bd_init(next_addr);	/* setup boot-device I/O buffer */
 
     mprintf("Reading LIF header...");
-    bd_read(&lifheader, sizeof lifheader);
+    bd_read((char *)&lifheader, sizeof lifheader);
     /* lifmagic and ipl_* have already been checked by firmware, no re-check */
 
     mprintf("Reading LIF directory...");
     lifdir = (lif_entry *)next_addr;
     next_addr += LIF_SECTOR_SIZE * lifheader.dir_size;
     bd_seek(LIF_SECTOR_SIZE * lifheader.dir_start);
-    bd_read(lifdir, LIF_SECTOR_SIZE * lifheader.dir_size);
+    bd_read((char *)lifdir, LIF_SECTOR_SIZE * lifheader.dir_size);
 
     ndir = LIF_SECTOR_SIZE * lifheader.dir_size / sizeof (lif_entry);
     mprintf("%d directory slots\n", ndir);

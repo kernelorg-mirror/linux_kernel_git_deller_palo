@@ -74,6 +74,8 @@ char *my_strcmp(char *name1, char *name2, char token)
 	name1++;
 	name2++;
     }
+
+    return 0;
 }
 
 void my_strcpy(char *dest, char *src)
@@ -120,7 +122,7 @@ void screwed(void)
  */
 void mprintf(char *s,...)
 {
-    int i, t, p;
+    int i, p;
     unsigned up;
     char c, buf[16], *cp;
     va_list ap;

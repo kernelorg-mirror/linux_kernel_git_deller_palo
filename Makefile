@@ -29,7 +29,7 @@ RELOC = 0x500000
 #MILLI =  ../../../lib/milli.o
 
 BOOT_CFLAGS	= -O2 -fwritable-strings -mdisable-fpregs
-BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC)
+BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC) +vnocompatwarnings
 # -H -nostdlib
 
 # CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) --pedantic -Wall
