@@ -2,8 +2,8 @@ Source: palo
 Section: base
 Priority: optional
 Maintainer: Paul Bame <bame@debian.org>
-Build-Depends: debhelper
-Standards-Version: 3.1.1
+Build-Depends: debhelper (>= 4)
+Standards-Version: 3.6.1.0
 
 Package: palo
 Architecture: any
