@@ -1,4 +1,15 @@
+palo (0.89) unstable; urgency=high
+
+
+  * Palo can now prepare disks >2G on 32-bit kernels (even though it
+    is not using large file I/O calls, which are not useful yet anyway).
+    (fixes bugs.parisc-linux.org #125)
+   * fixed bugs.parisc-linux.org #89
+
+ -- Paul Bame <bame@debian.org>  Fri, 11 May 2001 19:07:18 -0600
+
 palo (0.88) unstable; urgency=high
+
   * Fix several lintian bugs by uncommenting 2 lines in debian/rules
 
  -- Paul Bame <bame@debian.org>  Fri, 11 May 2001 16:07:18 -0600

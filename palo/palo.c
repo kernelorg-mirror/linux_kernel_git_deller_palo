@@ -27,7 +27,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.10 2000/07/14 22:30:32 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.11 2000/12/13 20:54:39 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -88,8 +88,8 @@ check_bootloader(int media, int line)
     ipl = calloc(ipl_words, sizeof ipl[0]);
 
     /* would be a good idea to check this call? */
-    seekread(media, (char *)ipl, B32(f.ipl_size),
-	B32(f.ipl_addr));
+    if (seekread(media, (char *)ipl, B32(f.ipl_size), B32(f.ipl_addr)) == -1)
+	error(6, "read failed");
 
     /* calculate xsum */
     xsum = checksum(ipl, B32(f.ipl_size));
@@ -711,8 +711,9 @@ main(int argc, char *argv[])
 	    }
 	    if (f0 == MAXPARTS)
 		error(11);
+	    print_ptab_pretty(ptab, MAXPARTS);
 
-	    printf("F0 partition start sector %d length %d\n",
+	    if (0) printf("F0 partition start sector %d length %d\n",
 		    ptab[f0].start, ptab[f0].length);
 
 	    do_randomaccess(init, media, kernel, commandline, bootloader,

@@ -116,7 +116,7 @@ load_kernel(int fd, unsigned *entryp, int *wide)
 
     if (!prepare_loadable(fd, &loadable, wide))
     {
-	printf("Couldn't grok your kernel executable format\r\n");
+	printf("Couldn't grok your kernel executable format\n\r");
 	return 0;
     }
 
@@ -124,13 +124,13 @@ load_kernel(int fd, unsigned *entryp, int *wide)
     loadable.entry = PHYS(loadable.entry);
     loadable.first = PHYS(loadable.first);
 
-    printf("\r\nEntry %08x first %08x n %d\r\n",
+    printf("\n\rEntry %08x first %08x n %d\n\r",
 		loadable.entry, loadable.first, loadable.n);
 
     for (i = 0; i < loadable.n; i++)
     {
 	loadable.segment[i].mem =  PHYS(loadable.segment[i].mem);
-	printf("Segment %d load %08x size %d mediaptr 0x%lx\r\n",
+	printf("Segment %d load %08x size %d mediaptr 0x%lx\n\r",
 		i, loadable.segment[i].mem, loadable.segment[i].length,
 		loadable.segment[i].offset);
     }
@@ -138,7 +138,7 @@ load_kernel(int fd, unsigned *entryp, int *wide)
 
     if (!load_loadable((char *)loadable.first, fd, &loadable))
     {
-	printf("Fatal error loading kernel executable\r\n");
+	printf("Fatal error loading kernel executable\n\r");
 	return 0;
     }
 
@@ -167,7 +167,7 @@ load_rd(int fd, int size)
 	rd_end = rd + size;
     }
     flush_data_cache((char *)rd, size);
-    puts("\r\n");
+    puts("\n\r");
 
     return (rd_start != 0);
 }
@@ -199,7 +199,7 @@ interact(struct firstblock *f)
 
     while (1)
     {
-	printf("Current command line:\r\n%s\r\n", f->cmdline);
+	printf("Current command line:\n\r%s\n\r", f->cmdline);
 	p = f->cmdline;
 	argc = 0;
 	do
@@ -213,13 +213,13 @@ interact(struct firstblock *f)
 	} while (1);
 	for (i = 0; i < argc; i++)
 	{
-	    printf("%2d: %s\r\n", i, argv[i]);
+	    printf("%2d: %s\n\r", i, argv[i]);
 	}
-	puts("\r\nEdit which field?\r\n(or 'b' to boot with this command line)? ");
+	puts("\n\rEdit which field?\n\r(or 'b' to boot with this command line)? ");
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
 	enter_text(numbuf, sizeof numbuf - 1);
-	puts("\r\n");
+	puts("\n\r");
 
 	if (numbuf[0] == 'b')
 	{
@@ -233,7 +233,7 @@ interact(struct firstblock *f)
 	{
 	    strcpy(fieldbuf, argv[editfield]);
 	    enter_text(fieldbuf, sizeof fieldbuf - 1);
-	    puts("\r\n");
+	    puts("\n\r");
 	    argv[editfield] = fieldbuf;
 	}
 
@@ -253,7 +253,7 @@ iplmain(int is_interactive, char *initialstackptr)
     int blocked_bootdev;
     int bootdev;
     int wide;
-    int kern_part, rd_part;
+    int kern_part, rd_part, i;
     char kern_name[128], rd_name[128];
 
     /* BSS clear */
@@ -264,11 +264,11 @@ iplmain(int is_interactive, char *initialstackptr)
 
     putchar('p');	/* if you get this p and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
-    puts("alo ipl ");
+    puts("alo ipl " PALOVERSION " ");
     puts(bld_info);
-    puts("\r\n");
+    puts("\n\r");
     if (0) printf("iplmain(%d)\n\r", is_interactive);
-    if (0) printf("initial-sp %p\r\n", initialstackptr);
+    if (0) printf("initial-sp %p\n\r", initialstackptr);
     blocked_bootdev = pdc_bootdev_open();
     bootdev = byteio_open(blocked_bootdev);
 
@@ -280,20 +280,20 @@ iplmain(int is_interactive, char *initialstackptr)
     }
 
     if (f.kern_sz > 0)
-	printf("0/vmlinux %d bytes @ 0x%x\r\n", f.kern_sz, f.kern_offset);
+	printf("0/vmlinux %d bytes @ 0x%x\n\r", f.kern_sz, f.kern_offset);
 
-    if (f.cmdline[0] != '\0')
-	printf("0/palo-cmdline '%s'\r\n", f.cmdline);
+    if (0 && f.cmdline[0] != '\0')
+	printf("0/palo-cmdline '%s'\n\r", f.cmdline);
 
     if (f.rd_sz > 0)
-	printf("0/ramdisk %d bytes @ 0x%x\r\n", f.rd_sz, f.rd_offset);
+	printf("0/ramdisk %d bytes @ 0x%x\n\r", f.rd_sz, f.rd_offset);
 
     memset(&partition, 0, sizeof partition);
     partitioned = load_partitions(bootdev,
 		partition, sizeof partition / sizeof partition[0]);
 
     if (partitioned)
-	print_ptab(partition, sizeof partition / sizeof partition[0]);
+	print_ptab_pretty(partition, sizeof partition / sizeof partition[0]);
 
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {
@@ -306,28 +306,46 @@ iplmain(int is_interactive, char *initialstackptr)
     strcpy(commandline,
 	    parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
 
-    printf("Kernel: partition %d file %s\r\n", kern_part, kern_name);
+    printf("Kernel: partition %d file %s\n\r", kern_part, kern_name);
 
     if (rd_part != -1)
-	printf("Ramdisk: partition %d file %s\r\n", rd_part, rd_name);
+	printf("Ramdisk: partition %d file %s\n\r", rd_part, rd_name);
+
+    /* if the F0 partition is the same as the requested kernel partition,
+     * for now change it to zero to re-use the existing logic.  Should do
+     * the reverse in the future probably.
+     */
+    for (i = 0; i < sizeof partition / sizeof partition[0]; i++)
+    {
+	if (partition[i].id == 0xf0)
+	{
+	    if (kern_part == i + 1)
+		kern_part = 0;
+
+	    if (rd_part == i + 1)
+		rd_part = 0;
+
+	    break;
+	}
+    }
 
     if (kern_part == 0 && f.kern_sz == 0)
     {
-	puts("ERROR: No sequential kernel!\r\n");
+	puts("ERROR: No sequential kernel!\n\r");
 	while(1);
     }
 
     if (kern_part > 0 && !partitioned)
     {
 	printf("ERROR: Requesting kernel from partition %d "
-		    "on unpartitioned media!\r\n", kern_part);
+		    "on unpartitioned media!\n\r", kern_part);
 	while(1);
     }
 
     if (rd_part != -1 && rd_part != kern_part)
     {
 	printf("Warning: palo does not support ramdisk on different"
-		" partition than kernel\r\n");
+		" partition than kernel\n\r");
     }
 
     if (kern_part == 0)
@@ -339,7 +357,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	/* no need to seek() -- we're here because of size of prior seekread() */
 	if (!load_kernel(kernfd, &entry, &wide))
 	{
-	    printf("failed to load kernel\r\n");
+	    printf("failed to load kernel\n\r");
 	    while(1);
 	}
 
@@ -348,7 +366,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	    rdfd = offset_open(bootdev, f.rd_offset, f.rd_sz);
 	    if (!load_rd(rdfd, f.rd_sz))
 	    {
-		printf("failed to load ramdisk - proceeding anyway\r\n");
+		printf("failed to load ramdisk - proceeding anyway\n\r");
 	    }
 	}
     }
@@ -361,7 +379,7 @@ iplmain(int is_interactive, char *initialstackptr)
 
 	if (kern_part >= MAXPARTS || partition[kern_part - 1].id != 0x83)
 	{
-	    printf("Partition %d, doesn't look like ext2 to me!\r\n",
+	    printf("Partition %d, doesn't look like ext2 to me!\n\r",
 		    kern_part);
 	    while(1);
 	}
@@ -370,29 +388,29 @@ iplmain(int is_interactive, char *initialstackptr)
     
 	part_fd = offset_open(bootdev, 512 * pp->start, 512 * pp->length);
 
-	printf("ext2_mount(partition %d) returns %d\r\n",
+	printf("ext2_mount(partition %d) returns %d\n\r",
 	    kern_part, ext2_mount(part_fd, 0, 0));
 
 	kern_fd = ext2_open(kern_name);
-	printf("ext2_open(%s) = %d\r\n", kern_name, kern_fd);
+	printf("ext2_open(%s) = %d\n\r", kern_name, kern_fd);
 	if (kern_fd < 0)
 	{
-	    printf("open %s failed\r\n", kern_name);
+	    printf("open %s failed\n\r", kern_name);
 	    while(1);
 	}
 
 	bkern_fd = byteio_open(kern_fd);
 	if (!load_kernel(bkern_fd, &entry, &wide))
 	{
-	    printf("failed to load kernel\r\n");
+	    printf("failed to load kernel\n\r");
 	    while(1);
 	}
     }
 
-    printf("branching to kernel entry point 0x%08x\r\n", entry);
+    printf("branching to kernel entry point 0x%08x\n\r", entry);
     /* FIXME!!! need to pass command line to kernel */
     /* could theoretically use a function pointer, but they're ugly on PA */
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.14 2001/03/13 18:53:15 bame Exp $ */
+/* $Id: ipl.c,v 1.15 2001/03/14 00:39:28 bame Exp $ */

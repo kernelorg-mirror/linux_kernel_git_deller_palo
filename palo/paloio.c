@@ -17,85 +17,98 @@ seekwrite(int fd, char *buf, unsigned size, unsigned where)
 {
     char check[1024];
     int n = size < sizeof check ? size : sizeof check;
+    int r = 0;
     off_t off;
 
     if (0) printf("seekwrite(%d, %p, %u, %u)\n", fd, buf, size, where);
 
+    if (where & 0x80000000)
+    {
+	r = -1;
+    }
+
     fsync(fd);
-    if (lseek(fd, where, SEEK_SET) != where)
+    if (r != -1 && lseek(fd, where, SEEK_SET) != where)
     {
 	perror("lseek");
-	exit(10);
+	r = -1;
     }
 
-    if (write(fd, buf, size) == -1)
+    if (r != -1 && (r = write(fd, buf, size)) == -1)
     {
 	perror("write");
-	exit(10);
+	r = -1;
     }
 
-    if ((off = lseek(fd, 0, SEEK_CUR)) != where + size)
+    if (r != -1 && (off = lseek(fd, 0, SEEK_CUR)) != where + size)
     {
 	fprintf(stderr, "position %ld not %u\n", off, where + size);
-	exit(10);
+	r = -1;
     }
 
     fsync(fd);
 
     /* readback */
-    if (lseek(fd, where, SEEK_SET) != where)
+    if (r != -1 && lseek(fd, where, SEEK_SET) != where)
     {
 	perror("lseek2");
-	exit(10);
+	r = -1;
     }
 
-    if (read(fd, check, n) != n)
+    if (r != -1 && read(fd, check, n) != n)
     {
 	perror("readback(check)");
-	exit(10);
+	r = -1;
     }
 
-    if (memcmp(check, buf, n) != 0)
+    if (r != -1 && memcmp(check, buf, n) != 0)
     {
 	fprintf(stderr, "readback failed!\n");
-	exit(10);
+	r = -1;
     }
 
     /* leave the file positioned where expected */
-    if (lseek(fd, where + size, SEEK_SET) != where + size)
+    if (r != -1 && lseek(fd, where + size, SEEK_SET) != where + size)
     {
 	perror("lseek3");
-	exit(10);
+	r = -1;
     }
 
-    return size;
+    return r;
 }
 
 int
 seekread(int fd, char *buf, unsigned size, unsigned where)
 {
     off_t off;
-    if (0) printf("seekread(%d, %p, %u, %u)\n", fd, buf, size, where);
+    int r = 0;
+    if (0) printf("seekread(%d, %p, %x, %x)\n", fd, buf, size, where);
 
-    if (lseek(fd, where, SEEK_SET) != where)
+    if (where & 0x80000000)
+    {
+	r = -1;
+    }
+
+    if (r != -1 && lseek(fd, where, SEEK_SET) != where)
     {
 	perror("lseek");
-	exit(10);
+	r = -1;
     }
 
-    if (read(fd, buf, size) != size)
+    if (r != -1 && (r = read(fd, buf, size)) != size)
     {
 	perror("read");
-	exit(10);
+	r = -1;
     }
 
-    if ((off = lseek(fd, 0, SEEK_CUR)) != where + size)
+    if (r != -1 && (off = lseek(fd, 0, SEEK_CUR)) != where + size)
     {
 	fprintf(stderr, "lseek said %ld not %u\n", off, where + size);
-	exit(10);
+	r = -1;
     }
+    if (0) printf("returning %x\n", size);
 
-    return size;
+    return r;
 }
 
 int

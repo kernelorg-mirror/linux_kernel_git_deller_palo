@@ -32,7 +32,9 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
     unsigned offset;
 	
     /* seekread MBR */
-    seekread(bootdev, (char *)&fb, sizeof fb, 0);
+    if (seekread(bootdev, (char *)&fb, sizeof fb, 0) == -1)
+	return 0;
+
     if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
 	return 0;
 
@@ -50,10 +52,16 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 	offset = mptab[ex].start;
 	while (extnum < maxparts)
 	{
-	    seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset);
+	    /* we're currently using 32-bit file seeks which is ok since
+	     * the IPL is also limited to 2G right now.  So on big disks
+	     * this next read may fail, and we need to let that happen
+	     * gracefully.
+	     */
+	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset) == -1)
+		break;
 	    if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
 	    {
-		printf("Bad DOS magic in extended partition\r\n");
+		printf("Bad DOS magic in extended partition\n\r");
 		break;
 	    }
 
@@ -77,10 +85,31 @@ print_ptab(struct diskpartition *mptab, int maxparts)
     for (i = 0; i < maxparts; i++)
     {
 	if (mptab[i].id != 0)
-	    printf("/dev/ida%-2d %02x %10u %10u\r\n",
+	    printf("/dev/ida%-2d %02x %10u %10u\n\r",
 		i + 1, mptab[i].id,
 		mptab[i].start,
 		mptab[i].length);
+    }
+}
+
+void
+print_ptab_pretty(struct diskpartition *mptab, int maxparts)
+{
+    int i;
+    const int mbshift = 20 - 9;
+
+    printf("Partition Start(MB) End(MB) Id Type\n\r");
+    for (i = 0; i < maxparts; i++)
+    {
+	if (mptab[i].id != 0 && ! is_extended(mptab[i].id))
+	    printf("%-9x %7d   %5d   %2x %s\n\r",
+		i + 1,
+		1 + (mptab[i].start >> mbshift),
+		(mptab[i].start + mptab[i].length) >> mbshift,
+		mptab[i].id,
+		mptab[i].id == 0x83 ? "ext2" :
+			(mptab[i].id == 0x82 ? "swap" :
+				(mptab[i].id == 0xf0 ? "Palo" : "Unknown")));
     }
 }
 

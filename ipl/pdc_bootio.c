@@ -33,6 +33,9 @@ static int pdc_bootdev_read(int fd,
     } else if (n % 2048) {
 	printf("\nERROR: Boot device seekread size not a multiple of 2048.\n");
 	return -1;
+    } else if (seek & 0x8000000) {
+	/* an unreliable test */
+	return -1;
     }
 
     if (PAGE0->mem_boot.cl_class == CL_RANDOM)
@@ -117,4 +120,4 @@ int pdc_bootdev_open()
     return fileio_open(pdc_bootdev_describe, pdc_bootdev_read);
 }
 
-/* $Id: pdc_bootio.c,v 1.2 2000/03/08 17:56:15 bame Exp $ */
+/* $Id: pdc_bootio.c,v 1.3 2000/09/05 16:04:15 bame Exp $ */
