@@ -11,7 +11,7 @@
 ;!
 ;!	interactive - 0 if not interactive, 1 if interactive.
 ;!
-	.text
+	.section .init
 	.EXPORT $START$,entry
 $START$:
 	b,n	continue	; This branch instruction may be used
@@ -132,7 +132,7 @@ infinite_loop:
 	b .
 	nop
 
-	.text
+	.section .init
 	.export	memmove
 	/* void *memmove(void * dest,const void *src,size_t count)
 	 *
