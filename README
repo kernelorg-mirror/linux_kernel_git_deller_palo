@@ -42,21 +42,18 @@
        files to it, unmount.
      * Use palo to make the disk bootable:
         $ palo \
-             -b /usr/share/palo/iplboot \
              -c "5/vmlinux HOME=/ TERM=linux console=tty" \
              -k path/to/vmlinux \
              -I /dev/your-disk
 
       On a self-hosted system, you can accomplish the same thing by placing
       the following into /etc/palo.conf:
-   --bootloader=/usr/share/palo/iplboot
    --commandline=5/vmlinux HOME=/ TERM=linux console=tty
    --recoverykernel=/boot/vmlinux
    --init-partitioned=/dev/your-disk
 
    and running palo.
 
-       -b /usr/share/palo/iplboot designates the boot loader.
        -k path/to/vmlinux designates a kernel to be stored along with the
        boot  loader in the "F0" partition. You can omit this if you want,
        since  you'll  usually  be booting a kernel from an ext2 partition

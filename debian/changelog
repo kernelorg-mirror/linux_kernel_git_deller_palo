@@ -1,5 +1,7 @@
 palo (0.94) unstable; urgency=low
 
+  * --bootloader now defaults to /usr/share/palo/iplboot so is usually
+    not required.  Adjusted documents slightly to accomodate.
   * Add support for symlinks so we can reference /boot/vmlinux in palo.conf
     and not have to rerun palo on every kernel upgrade.
   * Move iplboot into /usr/share/palo.
