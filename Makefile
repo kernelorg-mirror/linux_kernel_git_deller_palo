@@ -13,9 +13,9 @@ ifneq ($(strip ${TOPDIR}),)
 endif
 
 # here is one which should work for nearly everyone, unless they
-# have a different name for their linux-2.3 tree:
+# have a different name for their linux tree:
 ifeq ($(strip ${PA}),)
-    PA := $(shell pwd)/../linux-2.3
+    PA := $(shell pwd)/../linux
 endif
 
 export PA
