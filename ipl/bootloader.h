@@ -27,7 +27,7 @@ struct bootfs {
 /* pdc_misc.c */
 void die(const char *);
 void firmware_init(int started_wide);
-void pdc_default_width(int wide);
+int pdc_default_width(int wide);
 int pdc_cons_duplex();
 int pdc_iodc_cin(char *buf, int size);
 void pdc_iodc_cout(const char *c, int size);
@@ -89,8 +89,8 @@ int sprintf(char *buf, const char *fmt, ...);
 
 /* pdc_cons.c */
 int getchar(void);
-void puts(const char *s);
-void putchar(char c);
+int puts(const char *s);
+int putchar(int c);
 int printf(const char *fmt, ...);
 
 /* offset.c */

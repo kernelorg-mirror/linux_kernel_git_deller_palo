@@ -28,7 +28,7 @@ getchar(void)
     }
 }
 
-void
+int
 puts(const char *s)
 {
     const char *nuline = s;
@@ -41,16 +41,18 @@ puts(const char *s)
     }
     if (*s != '\0')
 	pdc_iodc_cout(s, strlen(s));
+    return 0;
 }
 
-void
-putchar(char c)
+int
+putchar(int c)
 {
     char buf[2];
 
     buf[0] = c;
     buf[1] = '\0';
     puts(buf);
+    return c;
 }
 
 int printf(const char *fmt, ...)

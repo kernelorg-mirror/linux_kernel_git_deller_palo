@@ -83,6 +83,13 @@ static char *errormessages[] = {
 	/* 17 */
 	"Too many of the same type of kernel.  %s is either the second\n"
 	"32-bit kernel or the second 64-bit one.\n",
+
+	/* 18 */
+	"For ext2/3-formatted palo partitions, you cannot specify a kernel\n"
+	"or a ramdisk.\n",
+
+	/* 19 */
+	"mke2fs failed, exit code %d."
 };
 
 #define NMESSAGES (sizeof errormessages / sizeof errormessages[0])

@@ -11,6 +11,7 @@
 #include "load.h"
 
 int Debug = 0;
+int interactive = 0;
 
 void flush_data_cache(char *start, size_t length)
 {
@@ -252,7 +253,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int blocked_bootdev;
     int bootdev;
     int wide;
-    int kern_part, rd_part, i;
+    int kern_part, rd_part, i, ext2 = 0, f0 = -1;
     char kern_name[128], rd_name[128];
     char kern_fullname[128];
 
@@ -268,9 +269,13 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     puts("alo ipl " PALOVERSION " ");
     puts(bld_info);
     puts("\n");
-    if (Debug) printf("iplmain(%d, started %s)\n", is_interactive,
+    interactive = is_interactive;
+    if (Debug) printf("iplmain(%d, started %s)\n", interactive,
 	started_wide ? "wide" : "narrow");
     if (Debug) printf("initial-sp %p\n", initialstackptr);
+
+ restart:
+
     blocked_bootdev = pdc_bootdev_open();
     bootdev = byteio_open(blocked_bootdev);
 
@@ -294,6 +299,11 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     printf("\n%s contains:\n",
 	partitioned ? "PALO(F0) partition" : "Boot image");
 
+    if(partitioned && f.version >= 4 && (f.flags & PFLAG_EXT2)) {
+	printf("PALO is formatted EXT2/3\n");
+	ext2 = 1;
+    }
+
     if (f.version < 3 && f.kern32_sz > 0)
     {
 	printf("    0/vmlinux %d bytes @ 0x%x\n", f.kern32_sz, f.kern32_offset);
@@ -312,6 +322,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {
 	die("ERROR: No command line on boot media\n");
+	goto restart;
     }
 
     /* add the right console= if there isn't one yet */
@@ -367,7 +378,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	}
     }
 
-    if (is_interactive)
+    if (interactive)
 	interact(&f);
 
     strcpy(commandline,
@@ -392,14 +403,21 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     {
 	if (partition[i].id == 0xf0)
 	{
-	    if (kern_part == i + 1)
+	    f0 = i + 1;
+	    if (kern_part == f0)
 		kern_part = 0;
 
-	    if (rd_part == i + 1)
+	    if (rd_part == f0)
 		rd_part = 0;
 
 	    break;
 	}
+    }
+
+    if (ext2 && kern_part == 0) {
+	kern_part = f0;
+	if(rd_part == 0)
+	    rd_part = f0;
     }
 
     if (kern_part > 0 && !partitioned)
@@ -413,6 +431,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     {
 	die("ERROR:: palo does not support ramdisk on different"
 		" partition than kernel\n");
+	goto restart;
     }
 
     if (kern_part == 0)
@@ -427,6 +446,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    if (f.kern32_sz == 0)
 	    {
 	        die("Error: can't find a 32-bit kernel here");
+		goto restart;
 	    }
 	    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
 	}
@@ -435,6 +455,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    if (f.kern64_sz == 0)
 	    {
 	        die("Error: can't find a 64-bit kernel here");
+		goto restart;
 	    }
 	    kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
 	}
@@ -466,6 +487,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		else
 		{
 		    die("No kernels found.");
+		    goto restart;
 		}
 	    }
 
@@ -486,6 +508,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	if (!load_kernel(kernfd, &entry, &wide))
 	{
 	    die("ERROR: failed to load kernel\n");
+	    goto restart;
 	}
 
 	if (rd_part != -1)
@@ -507,7 +530,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	struct diskpartition *pp;
 
 	if (kern_part >= MAXPARTS || 
-	    (partition[kern_part - 1].id != 0x83 && partition[kern_part - 1].id != 0xfd) )
+	    (partition[kern_part - 1].id != 0x83 && partition[kern_part - 1].id != 0xfd && partition[kern_part - 1].id != 0xf0) )
 	{
 	    printf("ERROR: Partition %d must be ext2\n", kern_part);
 	    while(1);
@@ -534,6 +557,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	if (!load_kernel(bkern_fd, &entry, &wide))
 	{
 	    die("ERROR: failed to load kernel\n");
+	    goto restart;
 	}
 
 	if (rd_part != -1)
@@ -554,7 +578,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     /* FIXME!!! need to pass command line to kernel */
     /* could theoretically use a function pointer, but they're ugly on PA */
-    pdc_default_width(wide);
+    if(pdc_default_width(wide))
+	    goto restart;
     printf("Branching to kernel entry point 0x%08x.  If this is the last\n"
 	   "message you see, you may need to switch your console.  This is\n"
 	   "a common symptom -- search the FAQ and mailing list at parisc-linux.org\n\n",

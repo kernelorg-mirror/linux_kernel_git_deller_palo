@@ -25,7 +25,6 @@ void die(const char *s)
 {
     puts(s);
     puts("\n");
-    while(1);
 }
 
 static int firmware_is_wide;
@@ -137,7 +136,7 @@ convert_from_wide(unsigned *retbuf)
 
 /* flag=true means enable default wide mode.
  */
-void
+int
 pdc_default_width(int wide)
 {
     int r;
@@ -155,15 +154,18 @@ pdc_default_width(int wide)
 	{
 	    die("Firmware does not allow selection of default wide mode.\n"
 	    	"Are you trying to boot a 64-bit kernel on a 32-bit box?");
+	    return 1;
 	}
 	/* get the current default bit settings */
 	firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_DEFAULTS, pdc_result);
 	convert_from_wide(pdc_result);
 	if (wide)
 	{
-	    if ((mask & DEFAULT_W) == 0)
+	    if ((mask & DEFAULT_W) == 0) {
 		die("Firmware does not allow selection of default wide mode.\n"
 		    "Are you trying to boot a 64-bit kernel on a 32-bit box?");
+		return 1;
+	    }
 	    pdc_result[0] |= DEFAULT_W;
 	}
 	else
@@ -177,6 +179,7 @@ pdc_default_width(int wide)
 	{
 	    printf("PDC_SET_DEFAULTS returns error %d\n", r);
 	    die("Requested default wide/narrow mode not set");
+	    return 1;
 	}
 	if (0) printf("Set default PSW W bit to %d\n", wide);
 	break;
@@ -187,6 +190,7 @@ pdc_default_width(int wide)
 	if (wide)
 	{
 	    die("Can't select default wide mode, PDC_PSW call does not work");
+	    return 1;
 	}
 	else /* narrow */
 	{
@@ -194,6 +198,7 @@ pdc_default_width(int wide)
 	}
 	break;
     }
+    return 0;
 }
 
 int
