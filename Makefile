@@ -34,6 +34,7 @@ BOOT_LDFLAGS  = -nostdlib -N -H -R$(RELOC) +vnocompatwarnings
 
 # CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES) --pedantic -Wall
 CFLAGS  =	$(BOOT_CFLAGS) $(INCLUDES)
+LDFLAGS = 
 
 INCLUDES = -I $(TOPDIR)/include
 
@@ -82,8 +83,7 @@ bld_info.h:
 
 clean:
 ifeq ($(shell uname),HP-UX)
-	rm -f *.o bld_info.h paloipl lifimage
-	rm -f ipl	# do not remove ipl, if we cross-compile !
+	rm -f *.o bld_info.h paloipl lifimage ipl isl_strip
 else
 	@echo "*** IPL-Bootloader-files have not been removed for cross-compiling ***"
 endif
