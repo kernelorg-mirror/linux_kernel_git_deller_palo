@@ -19,23 +19,22 @@ VPATH=../lib:.
 
 all:	palo mkbootable
 
-palo:	$(OFILES) build.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o palo $(OFILES) build.o
-	-rm -f build.o
-
-mkbootable:	$(OFILES2)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
-
-build.o:
+palo:	palo.a
 	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c
 	$(CC) $(CFLAGS) -c -o build.o build.c
 	-rm -f build.c
+	$(CC) $(CFLAGS) $(LDFLAGS) -o palo palo.a build.o
+
+palo.a:	$(OFILES)
+	ar rv palo.a $?
+
+mkbootable:	$(OFILES2)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o mkbootable $(OFILES2)
 
 clean:
 	rm -f palo *.o
 
 distclean: clean
-
 
 ###############}
 

@@ -21,19 +21,20 @@ LDFLAGS  = -N --Ttext 0x500000 -e '$$START$$'
 
 all:	iplelf
 
-iplelf:	load.h crt0.o $(OFILES) build.o
-	$(LD) $(LDFLAGS) -o iplelf crt0.o $(OFILES) build.o `$(CC) -print-libgcc-file-name`
-	-rm -f build.o
-
-clean:
-	rm -f iplelf *.o
-
-distclean: clean
-
-build.o:
+iplelf:	crt0.o ipl.a
 	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c
 	$(CC) $(CFLAGS) -c -o build.o build.c
 	-rm -f build.c
+	$(LD) $(LDFLAGS) -o iplelf crt0.o ipl.a build.o `$(CC) -print-libgcc-file-name`
+
+ipl.a:	$(OFILES)
+	ar rv ipl.a $?
+
+clean:
+	rm -f iplelf *.o *.a
+
+distclean: clean
+
 
 .S.o:
 	$(CC) -D__ASSEMBLY__ $(AFLAGS) -traditional -c -o $*.o $<
