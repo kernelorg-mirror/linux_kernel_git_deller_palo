@@ -26,7 +26,6 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
     struct firstblock fb;
     struct partition *ptab = &fb.part[0];
     int i;
-    int j;
     int ex = -1;
     int extnum = 4;
     unsigned offset;

@@ -1,22 +1,15 @@
 # Native PARISC/Linux Project Bootstrap Code
 #
+# Copyright (C) 2000 Hewlett Packard (Paul Bame, bame@puffin.external.hp.com)
 # Copyright (C) 1999 Jason Eckhardt <jle@cygnus.com>
 #                    Helge Deller <deller@gmx.de>
 #                    Christopher Beard <cjbeard@thepuffingroup.com>
 #                    Alex deVries <adevries@thepuffingroup.com>
 #
-# Builds IPL. Currently, the makefile only builds the IPL code, and
-# generates a LIF volume.
-#
-# Building IPL requires HP-UX 11's linker, so we're going to just
-# fudge this for building the Linux kernel by enclosing essentially
-# the ipl binary in the tree.
-#
 # There is a good reason for using "-fwritable-strings", don't delete it.
 #
 
-
-CC      = gcc  -I${L}/include
+CC      = gcc -I${TOPDIR}/include
 
 # RELOC is in HEX and defines to where the IPL-Bootloader will be
 # relocated at run-time (You also have to change the value in main.S !)
@@ -45,9 +38,9 @@ PCFILES = palo.c error.c diskpart.c unwind.c load.c som.c elf32.c elf64.c \
 		paloio.c
 POFILES = $(PCFILES:.c=.o)
 
-all: palo
+all: topcheck palo ipl
 
-lifimage:	palo ipl Makefile topcheck
+lifimage:	all Makefile topcheck
 	palo -s -b ipl -k ${TOPDIR}/vmlinux \
 		-c "0/vmlinux HOME=/ TERM=LINUX console=tty" lifimage
 

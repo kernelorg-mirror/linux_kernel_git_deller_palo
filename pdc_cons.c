@@ -13,7 +13,6 @@
 int
 getchar(void)
 {
-    char buf[128];
     DECLARE_ALIGNED_STRING(iodc_string, 128, 64);
     unsigned iodc_retbuf[32];
 
@@ -40,7 +39,6 @@ getchar(void)
 void
 puts(const char *s)
 {
-    char buf[256];
     DECLARE_ALIGNED_STRING(iodc_string, 128, 64);
     unsigned iodc_retbuf[32];
     int r;
