@@ -36,6 +36,8 @@ export PA
 #
 NFSROOT = 10.10.10.2
 
+ROOT=root=/dev/sda1
+
 ifneq ($(strip ${RAMDISK}),)
     PALOSTUFF=-r ${RAMDISK}
     ROOT=root=/dev/ram initrd=0/ramdisk
@@ -43,7 +45,7 @@ endif
 
 ifneq ($(strip ${NFSROOT}),)
     PALOSTUFF=
-    ROOT=root=/dev/nfs nfsroot=${NFSROOT}
+    ROOT=root=/dev/nfs nfsroot=${NFSROOT} ip=bootp
 endif
 
 CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(CONSOLE)
