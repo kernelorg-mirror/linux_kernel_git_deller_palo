@@ -1,6 +1,7 @@
-palo (1.5pre) unstable; urgency=low
+palo (1.4heisen) unstable; urgency=low
 
   * Some cleanups and error checking especially in ipl.c
+  * Heisenbug (overwriting a buffer) found
 
  -- Paul Bame <bame@ldl.fc.hp.com>  Wed,  5 May 2004 09:00:29 -0600
 
