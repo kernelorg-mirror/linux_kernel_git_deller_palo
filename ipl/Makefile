@@ -16,7 +16,7 @@ LD	= hppa-linux-ld
 # Source sharing with palo
 VPATH=../lib:.
 
-CFLAGS	= -I. -I../lib -O2 -fwritable-strings -mdisable-fpregs -Wall
+CFLAGS	= -I. -I../lib -I../include -I../../include -O2 -fwritable-strings -mdisable-fpregs -Wall
 LDFLAGS  = -N --Ttext 0x500000 -e '$$START$$'
 
 all:	iplelf
