@@ -19,7 +19,7 @@ addr32(uint64_t a)
     const int mask32 = 0xffffffff;
     const int mask16 = 0xffff;
     a = __be64_to_cpu(a);
-    if ((a & mask32) != 0)
+    if ((a & ~mask32) != 0)
     {
 	printf("checkaddr32(%04x:%04x:%04x:%04x) not valid 32 bit\n",
 		(uint32_t)(a >> (16 * 3)) & mask16,

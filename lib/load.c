@@ -60,12 +60,8 @@ int prepare_loadable(int fd, struct loadable *loadable)
     for (i = 0; prepfn[i] != 0 && r == PREPARE_CONTINUE; i++)
     {
 	r = (*prepfn[i])(fd, loadable);
-	if (0) printf("prepare_loadable %p %d\n", prepfn[i], r);
+	if (1) printf("prepare_loadable %p %d\r\n", prepfn[i], r);
     }
-
-    /* got to end of list without groking file format */
-    if (prepfn[i] == 0)
-	r = PREPARE_FATAL;
 
     return (r == PREPARE_OK);
 }
