@@ -14,6 +14,7 @@
 
 #define DEFAULT_W 0x2
 #define DEFAULT_E 0x1
+#define PDC_PSW 21
 #define PDC_RETURN_MASK 0
 #define PDC_RETURN_DEFAULTS 1
 #define PDC_SET_DEFAULTS 2
@@ -31,45 +32,49 @@ void
 pdc_default_width(int wide)
 {
     int r;
+    unsigned retbuf[32];
 
-    r = (*PAGE0->mem_pdc) (PDC_RETURN_MASK, wide ? DEFAULT_W : 0, 0, 0);
+    /* Ask firmware which default PSW bits we're allowed to set */
+    r = (*PAGE0->mem_pdc) (PDC_PSW, PDC_RETURN_MASK, retbuf, 0, 0);
 
-    if (wide)
+    switch(r)
     {
-	switch(r)
+    case 0:		/* PDC call worked */
+	if (wide && ((retbuf[0] & DEFAULT_W) == 0))
 	{
-	case 0:		/* it worked */
-	    break;
-	case -10:	/* can't set that default bit to that value */
-	    die("Failed to set default Width bit to wide");
-	    break;
-	case -2:	/* unsupported PDC call */
-	default:
-	    /* assume that when this fails, it's an older machine which */
-	    /* doesn't support wide mode */
-	    die("Looks like this machine doesn't support wide mode");
-	    break;
+	    die("Firmware does not allow selection of default wide mode");
 	}
-    }
-    else /* narrow */
-    {
-	switch(r)
+	if (wide)
 	{
-	case 0:		/* it worked */
-	    break;
-	case -10:	/* can't set that default bit to that value */
-	    /* this would happen on a wide-capable machine which refused
-	     * to allow narrow mode to be the default. */
-	    die("Failed to set default Width bit to narrow");
-	    break;
-	case -2:	/* unsupported PDC call */
-	default:
-	    /* assume that when this fails, it's an older machine which
-	     * doesn't support wide mode.
-	     * Since it's an older machine, which is narrow, and caller
-	     * asked for narrow, this is OK.
-	     */
-	    break;
+	    if ((retbuf[0] & DEFAULT_W) == 0)
+		die("Firmware does not allow selection of default wide mode");
+	    retbuf[0] |= DEFAULT_W;
 	}
+	else
+	{
+	    retbuf[0] &= ~DEFAULT_W;
+	}
+	/* Ask firmware to set the W bit appropriately */
+	r = (*PAGE0->mem_pdc) (PDC_PSW, PDC_SET_DEFAULTS, retbuf[0], 0, 0);
+	if (r < 0)
+	{
+	    printf("PDC_SET_DEFAULTS returns error %d\r\n", r);
+	    die("Requested default wide/narrow mode not set");
+	}
+	printf("Set default PSW W bit to %d\r\n", wide);
+	break;
+    case -2:	/* unsupported PDC call */
+    default:
+	/* assume that when this fails, it's an older machine which */
+	/* doesn't support wide mode */
+	if (wide)
+	{
+	    die("Can't select default wide mode, PDC_PSW call does not work");
+	}
+	else /* narrow */
+	{
+	    if (0) printf("Warning: narrow mode requested, PDC_PSW call fails\r\n");
+	}
+	break;
     }
 }
