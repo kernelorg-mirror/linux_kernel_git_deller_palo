@@ -1,0 +1,23 @@
+Create lifipl to show/set IPL parameters in a LIF volume, maybe:
+	
+    lifipl lifvolume
+	shows current IPL file name and entry point etc...
+    lifipl -W [-e] lifvolume:liffile
+	designates 'liffile' as the IPL in this volume, replacing
+	    lifinit -s -l
+	-e works like lifinit -e
+    (maybe) lifipl -W lifvolume:liffile ipl-executable-file
+	as above, but mangles the ipl executable and copies it
+	to the LIF volume as liffile too.  -e not required in this case.
+
+    The -W option means WRITE and is required so that it's harder
+    to unintentionally overwrite your HPUX IPL stuff...
+
+Add ramdisk
+
+Add multiple kernels
+
+Design UI
+
+Designate partition table
+
