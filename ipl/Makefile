@@ -36,7 +36,7 @@ ktest:
 
 # Must use milli.o from the kernel build env for now - probably not good
 ipl:	load.h ktest crt0.o $(OFILES) build.o
-	$(LD) $(LDFLAGS) -o ipl crt0.o $(OFILES) build.o $(PA)/arch/parisc/lib/milli.o
+	$(LD) $(LDFLAGS) -o ipl crt0.o $(OFILES) build.o `$(CC) -print-libgcc-file-name`
 	-rm -f build.o
 
 clean:
