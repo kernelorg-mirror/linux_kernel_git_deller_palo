@@ -49,11 +49,9 @@ OFILES  =	$(OCFILES) $(OSFILES)
 
 all: lifimage
 
-lifimage:	mklifimage paloipl
+lifimage:	mklifimage ipl isl_strip
 	mklifimage
 
-paloipl:	ipl isl_strip
-	
 hpux_check:
 ifneq ($(shell uname),HP-UX)
 	@echo ""
