@@ -281,8 +281,17 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	while(1);
     }
 
-    if (f.kern_sz > 0)
-	printf("0/vmlinux %d bytes @ 0x%x\n\r", f.kern_sz, f.kern_offset);
+    if (f.version < 3 && f.kern32_sz > 0)
+    {
+	printf("0/vmlinux %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
+    }
+    else
+    {
+        if (f.kern32_sz > 0)
+	    printf("0/vmlinux32 %d bytes @ 0x%x\n\r", f.kern32_sz, f.kern32_offset);
+        if (f.kern64_sz > 0)
+	    printf("0/vmlinux64 %d bytes @ 0x%x\n\r", f.kern64_sz, f.kern64_offset);
+    }
 
     if (0 && f.cmdline[0] != '\0')
 	printf("0/palo-cmdline '%s'\n\r", f.cmdline);
@@ -300,6 +309,24 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {
 	strcpy(f.cmdline, "0/vmlinux");
+    }
+
+    /* add the right console= if there isn't one yet */
+    if (strstr(f.cmdline, " console=") == 0)
+    {
+        strcat(f.cmdline, " console=");
+	if (pdc_cons_duplex())
+	{
+	    strcat(f.cmdline, "ttyS0");
+	}
+	else
+	{
+	    strcat(f.cmdline, "tty0");
+	    if (strstr(f.cmdline, " sti=") == 0)
+	        strcat(f.cmdline, " sti=0");
+	    if (strstr(f.cmdline, " sti_font=") == 0)
+	        strcat(f.cmdline, " sti_font=VGA8x16");
+	}
     }
 
     if (is_interactive)
@@ -331,12 +358,6 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	}
     }
 
-    if (kern_part == 0 && f.kern_sz == 0)
-    {
-	puts("ERROR: No sequential kernel!\n\r");
-	while(1);
-    }
-
     if (kern_part > 0 && !partitioned)
     {
 	printf("ERROR: Requesting kernel from partition %d "
@@ -352,8 +373,43 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     if (kern_part == 0)
     {
-	int kernfd = offset_open(bootdev, f.kern_offset, f.kern_sz);
+	int kernfd;
+	const char *wname;
 	int rdfd;
+
+	wname = kern_name + strlen(kern_name) - 2;
+	if (wname >= kern_name && streq(wname, "32"))
+	{
+	    if (f.kern32_sz == 0)
+	    {
+	        die("Error: can't find a 32-bit kernel here");
+	    }
+	    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
+	}
+	else if (wname >= kern_name && streq(wname, "64"))
+	{
+	    if (f.kern64_sz == 0)
+	    {
+	        die("Error: can't find a 64-bit kernel here");
+	    }
+	    kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
+	}
+	else
+	{
+	    if (f.version > 2)
+		printf("Warning: kernel name doesn't end with 32 or 64... Guessing ");
+
+	    if (pdc_os_bits() & OS_32)
+	    {
+		printf("32\n\r");
+		kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
+	    }
+	    else
+	    {
+		printf("64\n\r");
+		kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
+	    }
+	}
 
 	/* FIXME!!! This *could* overwrite us -- probably should check */
 	/* no need to seek() -- we're here because of size of prior seekread() */
@@ -415,4 +471,4 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.16 2001/05/14 03:54:21 bame Exp $ */
+/* $Id: ipl.c,v 1.17.2.2 2001/06/13 03:13:15 bame Exp $ */

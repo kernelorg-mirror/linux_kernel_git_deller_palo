@@ -20,7 +20,7 @@
 #define PDC_RETURN_DEFAULTS 1
 #define PDC_SET_DEFAULTS 2
 
-static int die(const char *s)
+int die(const char *s)
 {
     puts(s);
     puts("\n\r");
@@ -196,7 +196,7 @@ pdc_default_width(int wide)
 }
 
 int
-osbits()
+pdc_os_bits()
 {
     int r;
     int osbits = 0x2;	/* default to 32-bit OS */
@@ -210,10 +210,16 @@ osbits()
     else
     {
 	osbits = pdc_result[0];
-	printf("Firmware OS bits = %d\n\r", osbits);
+	/* printf("Firmware OS bits = %d\n\r", osbits); */
     }
 
     return osbits;
+}
+
+int
+pdc_cons_duplex()
+{
+    return (PAGE0->mem_cons.cl_class == CL_DUPLEX);
 }
 
 int
@@ -221,7 +227,7 @@ pdc_iodc_cin(char *buf, int size)
 {
     int r;
 
-    struct pz_device *in = (PAGE0->mem_cons.cl_class == CL_DUPLEX) ?
+    struct pz_device *in = pdc_cons_duplex() ?
 				&PAGE0->mem_cons : &PAGE0->mem_kbd;
 
     r = firmware_call(in->iodc_io,

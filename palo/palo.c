@@ -27,7 +27,9 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.11 2000/12/13 20:54:39 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.12.4.1 2001/06/13 03:13:17 bame Exp $";
+
+static int Install = 0;
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -48,6 +50,20 @@ checksum(void *p, size_t len)
     if (0) printf("0x%08x\n", xsum);
 
     return (xsum);
+}
+
+static void
+fb_init(struct firstblock *f)
+{
+    f->lifmagic0 = 0x80;
+    f->lifmagic1 = 0x00;
+    f->rd_sz = f->kern32_sz = f->kern64_sz = 0;
+    f->rd_offset = f->kern32_offset = f->kern64_offset = 0;
+    strcpy(f->palomagic, PALOMAGIC);
+    f->version = PALOHDRVERSION;
+    f->flags = 0;
+    if (Install)
+    	f->flags |= PFLAG_INSTALL;
 }
 
 int
@@ -104,7 +120,7 @@ check_bootloader(int media, int line)
 	exit(2);
     }
 
-    printf("ipl: addr %d size %d entry 0x%x",
+    printf("ipl: addr %d size %d entry 0x%x\n",
 			B32(f.ipl_addr),
 			B32(f.ipl_size),
 			B32(f.ipl_entry));
@@ -122,10 +138,13 @@ check_bootloader(int media, int line)
 			f.version, PALOHDRVERSION);
     }
 
-    printf(" ko %d ksz %d rdo %d rdsz %d\n<%s>\n",
-	B32(f.kern_offset), B32(f.kern_sz),
+#if 1
+    printf(" ko 0x%x ksz %d k64o 0x%x k64sz %d rdo %d rdsz %d\n<%s>\n",
+	B32(f.kern32_offset), B32(f.kern32_sz),
+	B32(f.kern64_offset), B32(f.kern64_sz),
 	B32(f.rd_offset), B32(f.rd_sz),
 	f.cmdline);
+#endif
 
     return 1;
 }
@@ -193,15 +212,29 @@ write_bootloader(int media, int bootloader,
 }
 
 unsigned
-write_kernel(int media, int kernel, unsigned where, unsigned end,
+write_kernel32(int media, int kernel, unsigned where, unsigned end,
 	struct firstblock *f)
 {
     /* always allow max size boot loader */
-    f->kern_offset = __cpu_to_be32(where);
-    f->kern_sz = __cpu_to_be32(fsize(kernel));
+    f->kern32_offset = __cpu_to_be32(where);
+    f->kern32_sz = __cpu_to_be32(fsize(kernel));
 
-    if (B32(f->kern_sz) + where >= end)
-	error(14, "kernel");
+    if (B32(f->kern32_sz) + where >= end)
+	error(14, "32-bit-kernel");
+    lseek(media, where, SEEK_SET);
+    return where + cat(media, kernel);
+}
+
+unsigned
+write_kernel64(int media, int kernel, unsigned where, unsigned end,
+	struct firstblock *f)
+{
+    /* always allow max size boot loader */
+    f->kern64_offset = __cpu_to_be32(where);
+    f->kern64_sz = __cpu_to_be32(fsize(kernel));
+
+    if (B32(f->kern64_sz) + where >= end)
+	error(14, "64-bit-kernel");
     lseek(media, where, SEEK_SET);
     return where + cat(media, kernel);
 }
@@ -227,7 +260,7 @@ write_ramdisk(int media, int rd, unsigned where, unsigned end,
 /* that kernel and bootloader are valid file pointers, and that */
 /* commandline will fit given size in fixed_pm. */
 void
-do_sequential(int media, int kernel,
+do_sequential(int media, int kernel32, int kernel64,
 	const char *commandline, int bootloader, int ramdisk)
 {
     struct firstblock f;
@@ -237,20 +270,19 @@ do_sequential(int media, int kernel,
 
     /* must have a boot loader for initialization */
     assert(bootloader != -1);
-    assert(kernel != -1);
+    assert(kernel32 != -1 || kernel64 != 1);
 
     memset(&f, 0, sizeof f);
-    f.lifmagic0 = 0x80;
-    f.lifmagic1 = 0x00;
-    strcpy(f.palomagic, PALOMAGIC);
-    f.version = PALOHDRVERSION;
-    f.kern_offset = f.kern_sz = 0;
-    f.rd_offset = f.rd_sz = 0;
+    fb_init(&f);
 
     /* Update the boot loader, ignore size in this case */
     where = write_bootloader(media, bootloader, where, end, &f);
 
-    where = write_kernel(media, kernel, where, end, &f);
+    if (kernel32 != -1)
+	where = write_kernel32(media, kernel32, where, end, &f);
+
+    if (kernel64 != -1)
+	where = write_kernel64(media, kernel64, where, end, &f);
 
     if (ramdisk != -1)
 	where = write_ramdisk(media, ramdisk, where, end, &f);
@@ -321,7 +353,7 @@ lookfor(int media, int target)
  * write a "sequential" or "F0" type boot header.
  */
 void
-do_cdrom(int media, int kernel,
+do_cdrom(int media, int kernel32, int kernel64,
 	const char *commandline, int bootloader, int ramdisk)
 {
     struct firstblock f;
@@ -330,16 +362,19 @@ do_cdrom(int media, int kernel,
     unsigned end = 800 * 1024 * 1024;
     /* int is safe since CD-ROM is < 2G */
     int bootloader_offset;
-    int kernel_offset;
+    int kernel32_offset;
+    int kernel64_offset;
     int ramdisk_offset;
 
     /* must have a boot loader and kernel */
     assert(bootloader != -1);
-    assert(kernel != -1);
+    assert(kernel32 != -1 || kernel64 != 1);
 
     /* read the first block/sector, which is FW_BLOCKSIZE, which also */
     /* conveniently is the CD block size too */
-    STRUCTREAD(media, f, 0);
+    /* STRUCTREAD(media, f, 0); Probably don't need to read it... */
+    memset(&f, 0, sizeof f);
+    fb_init(&f);
 
     /* search the ISO image for the boot loader and kernel files */
     if ((bootloader_offset = lookfor(media, bootloader)) == -1)
@@ -347,8 +382,11 @@ do_cdrom(int media, int kernel,
 	error(15, "boot loader");
     }
 
-    if ((kernel_offset = lookfor(media, kernel)) == -1)
-	error(15, "kernel image");
+    if (kernel32 != -1 && (kernel32_offset = lookfor(media, kernel32)) == -1)
+	error(15, "32-bit-kernel image");
+
+    if (kernel64 != -1 && (kernel64_offset = lookfor(media, kernel64)) == -1)
+	error(15, "64-bit-kernel image");
 
     if (ramdisk != -1)
     {
@@ -356,18 +394,15 @@ do_cdrom(int media, int kernel,
 	    error(15, "ramdisk image");
     }
 
-    f.lifmagic0 = 0x80;
-    f.lifmagic1 = 0x00;
-    strcpy(f.palomagic, PALOMAGIC);
-    f.version = PALOHDRVERSION;
-    f.kern_offset = f.kern_sz = 0;
-    f.rd_offset = f.rd_sz = 0;
-
     /* Overwrite the boot loader because write_bootloader() is easy to use */
     write_bootloader(media, bootloader, bootloader_offset, end, &f);
 
     /* Overwrite the kernel because write_kernel() is easy to use */
-    write_kernel(media, kernel, kernel_offset, end, &f);
+    if (kernel32 != -1)
+    	write_kernel32(media, kernel32, kernel32_offset, end, &f);
+
+    if (kernel64 != -1)
+	write_kernel64(media, kernel64, kernel64_offset, end, &f);
 
     if (ramdisk != -1)
     {
@@ -385,19 +420,18 @@ do_cdrom(int media, int kernel,
 #define KSIZE (2 * 1024 * 1024)
 
 void
-do_randomaccess(int init, int media, int kernel,
+do_randomaccess(int init, int media, int kernel32, int kernel64,
 	const char *commandline, int bootloader, int ramdisk,
 	unsigned f0start, unsigned f0length)
 {
     struct firstblock f;
     int bstart = 0;
 
-    if (0) printf("do_ra(%d, %d, %d, '%s', %d, %d, %u, %u)\n",
-	init, media, kernel, commandline, bootloader, ramdisk, f0start,
+    if (0) printf("do_ra(%d, %d, %d, %d, '%s', %d, %d, %u, %u)\n",
+	init, media, kernel32, kernel64, commandline, bootloader, ramdisk, f0start,
 	f0length);
 
     assert((f0start % 512) == 0);
-
 
     /* figure out where the boot loader should be */
     /* f0start is a sector (512-byte) multiple.  IPL must be aligned 2k */
@@ -413,22 +447,31 @@ do_randomaccess(int init, int media, int kernel,
 	assert(bootloader != -1);
 
 	STRUCTREAD(media, f, 0);
-	f.lifmagic0 = 0x80;
-	f.lifmagic1 = 0x00;
-	strcpy(f.palomagic, PALOMAGIC);
-	f.version = PALOHDRVERSION;
-	f.kern_offset = f.kern_sz = 0;
-	f.rd_offset = f.rd_sz = 0;
+	fb_init(&f);
 
 	/* Update the boot loader, ignore size in this case */
 	write_bootloader(media, bootloader, where, end, &f);
 
 	where += MAXBLSIZE;
 
-	if (kernel != -1)
+	if (kernel32 != -1)
 	{
 	    unsigned p, ksize;
-	    p = write_kernel(media, kernel, where, end, &f);
+	    p = write_kernel32(media, kernel32, where, end, &f);
+
+	    ksize = p - where;
+
+	    /* allow for bigger kernels */
+	    if (ksize < KSIZE)
+		ksize = KSIZE;
+
+	    where = p;
+	}
+
+	if (kernel64 != -1)
+	{
+	    unsigned p, ksize;
+	    p = write_kernel64(media, kernel64, where, end, &f);
 
 	    ksize = p - where;
 
@@ -451,6 +494,9 @@ do_randomaccess(int init, int media, int kernel,
     {
 	unsigned end = f0start + f0length;
 
+	fprintf(stderr, "palo -U doesn't work yet\n"); exit(2);
+#if 0
+
 	/* make sure we have a good bootloader on there now */
 	check_bootloader(media, __LINE__);
 
@@ -468,6 +514,12 @@ do_randomaccess(int init, int media, int kernel,
 		B32(f.rd_offset), &f);
 	}
 
+	if (kernel != -1)
+	{
+	    write_kernel(media, kernel, B32(f.kern_offset),
+		B32(f.rd_offset), &f);
+	}
+
 	if (ramdisk != -1)
 	{
 	    write_ramdisk(media, ramdisk, B32(f.rd_offset), end, &f);
@@ -477,6 +529,7 @@ do_randomaccess(int init, int media, int kernel,
 	    strcpy(f.cmdline, commandline);
 
 	STRUCTWRITE(media, f, 0);
+#endif
     }
 
     check_bootloader(media, __LINE__);
@@ -511,7 +564,11 @@ main(int argc, char *argv[])
     int c;
     enum {SEQUENTIAL, PARTITIONED, CDROM} mediatype = PARTITIONED;
     int bootloader = -1;
-    int kernel = -1;
+    int kernel32 = -1;
+    int kernel64 = -1;
+    int fd;
+    struct loadable loadable;
+    int wide;
     char *commandline = 0;
     int media = -1;
     int ramdisk = -1;
@@ -528,7 +585,8 @@ main(int argc, char *argv[])
     assert(sizeof (struct firstblock) == 2048);
     {
 	struct firstblock f;
-	assert((unsigned)&f.kern_offset - (unsigned)&f == 8);
+	assert((unsigned)&f.kern32_offset - (unsigned)&f == 8);
+	assert((unsigned)&f.ipl_addr - (unsigned)&f == 0xf0);
     }
 
     fputs("palo version " PALOVERSION " ", stdout);
@@ -632,11 +690,20 @@ main(int argc, char *argv[])
 	    }
 	    break;
 	case 'k':
-	    if ((kernel = open(optarg, O_RDONLY)) == -1)
+	    if ((fd = open(optarg, O_RDONLY)) == -1)
 	    {
 		perror(optarg);
 		return 2;
 	    }
+	    if (!prepare_loadable(fd, &loadable, &wide))
+	    	error(16, optarg);
+	    if ((wide && kernel64 != -1) || (!wide && kernel32 != -1))
+	        error(17, optarg);
+	    lseek(fd, 0, SEEK_SET); /* rewind */
+	    if (wide)
+	        kernel64 = fd;
+	    else
+	        kernel32 = fd;
 	    break;
 	case 'r':
 	    if ((ramdisk = open(optarg, O_RDONLY)) == -1)
@@ -675,7 +742,7 @@ main(int argc, char *argv[])
 	    perror(medianame);
 	    return 2;
 	}
-	do_sequential(media, kernel, commandline, bootloader, ramdisk);
+	do_sequential(media, kernel32, kernel64, commandline, bootloader, ramdisk);
 	break;
     case PARTITIONED:
     {
@@ -716,7 +783,7 @@ main(int argc, char *argv[])
 	    if (0) printf("F0 partition start sector %d length %d\n",
 		    ptab[f0].start, ptab[f0].length);
 
-	    do_randomaccess(init, media, kernel, commandline, bootloader,
+	    do_randomaccess(init, media, kernel32, kernel64, commandline, bootloader,
 		ramdisk, ptab[f0].start * 512, ptab[f0].length * 512);
 	}
 	break;
@@ -726,7 +793,7 @@ main(int argc, char *argv[])
 	    perror(medianame);
 	    return 2;
 	}
-	do_cdrom(media, kernel, commandline, bootloader, ramdisk);
+	do_cdrom(media, kernel32, kernel64, commandline, bootloader, ramdisk);
 	break;
     }
 

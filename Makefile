@@ -46,17 +46,6 @@ ifneq ($(strip ${NFSROOT}),)
     ROOT=root=/dev/nfs nfsroot=${NFSROOT}
 endif
 
-#
-# Autoselect CONSOLE="console=tty0" if STI-console is activated.
-#
-ifeq ($(strip ${CONFIG_STI_CONSOLE}),y)
-CONSOLE = console=tty0 sti=0 sti_font=VGA8x16
-else
-  ifeq ($(strip ${CONFIG_SERIAL_CONSOLE}),y)
-    CONSOLE = console=ttyS0
-  endif
-endif
-
 CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(CONSOLE)
 
 all: makepalo makeipl iplboot README palo.conf

@@ -1,5 +1,5 @@
 CFILES=\
-	diskpart.c    elf64.c	    load.c	  paloio.c      som.c \
+	diskpart.c    elf64.c	    load.c	  paloio.c      \
 	elf32.c	      error.c	    palo.c
 
 OFILES=$(CFILES:.c=.o)
@@ -17,7 +17,7 @@ else
 CFLAGS=-g -O -I../include -I../lib
 endif
 
-OFILES2=mkbootable.o elf64.o load.o paloio.o som.o elf32.o error.o
+OFILES2=mkbootable.o elf64.o load.o paloio.o elf32.o error.o
 
 # Source sharing with ipl
 VPATH=../lib:.

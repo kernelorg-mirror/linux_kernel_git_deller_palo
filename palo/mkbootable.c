@@ -19,7 +19,7 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: mkbootable.c,v 1.2 2000/07/12 21:20:53 bame Exp $";
+static const char Id[] = "$Id: mkbootable.c,v 1.3.4.1 2001/06/13 03:13:17 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -104,12 +104,6 @@ main(int argc, char *argv[])
 {
     int bootloader = -1;
     int out = -1;
-
-    assert(sizeof (struct firstblock) == 2048);
-    {
-	struct firstblock f;
-	assert((unsigned)&f.kern_offset - (unsigned)&f == 8);
-    }
 
     switch(argc)
     {

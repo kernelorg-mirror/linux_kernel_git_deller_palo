@@ -11,7 +11,7 @@
 #include <asm/byteorder.h>
 #include <linux/genhd.h>
 
-#define PALOVERSION "0.91"
+#define PALOVERSION "0.92"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
@@ -28,7 +28,9 @@
  * kern_sz = 0 or rd_sz = 0 means no kern or ramdisk respectively.
  */
 #define PALOMAGIC "PALO"
-#define PALOHDRVERSION 2	/* ditto */
+#define PALOHDRVERSION 3
+
+#define PFLAG_INSTALL 0x1
 
 struct firstblock
 {
@@ -37,13 +39,16 @@ struct firstblock
 
     char palomagic[5];		/* PALO */
     unsigned char version;
-    int      kern_offset;	/* seek() here to begin loading kernel */
-    int      kern_sz;		/* # bytes to load */
+    int      kern32_offset;	/* seek() here to begin loading kernel */
+    int      kern32_sz;		/* # bytes to load */
     int      rd_offset;		/* seek() here to begin loading ramdisk */
     int      rd_sz;		/* # bytes in ramdisk */
     char cmdline[128];		/* Up to 127 bytes of text plus a \0 */
 
-    unsigned char pad1[0xf0 - 8 - 4 * 4 - 128];
+    unsigned char pad1[0xf0 - 8 - 7 * sizeof (int) - 128];
+    unsigned int flags;
+    int	     kern64_offset;
+    int      kern64_sz;
 
     int ipl_addr;		/* offset 0xf0 */
     int ipl_size;
@@ -79,6 +84,7 @@ int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr);
 extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
+extern void print_ptab_pretty(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.9 2001/05/31 19:54:34 bame Exp $ */
+/* $Id: common.h,v 1.11 2001/06/13 05:08:55 bame Exp $ */
 #endif /* __COMMON_H */

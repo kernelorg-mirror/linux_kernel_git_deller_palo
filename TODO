@@ -1,70 +1,21 @@
-Add code to make HP-bootable ISO9660 media.
-
-Read ext2fs.c code for byte swapping.
-	done
-
-Probably need towrite separate I/O routines for random-access IODC media
-	done
-
-Pointers for byteswapping ext2 stuff:
-	include/asm/bitops.h (ext2 section)
-	ext2 code in linux kernel
-	Maybe try to bring in a more up-to-date Linux ext2 code set?
+Palo could use /boot/iplboot by default, override with -b rather than
+require -b
 
 Maybe fix ext2 code to handle multiple open FSs at once
 
-Think about UFS/HFS
+Symlinks and 'ls' on ext2 would be nice
+
+Think about UFS/HFS/ISO9660
 
 Fix 'palo' to know how to update
-	done
-
-Fix 'palo' to read partition tables itself, share code with ipl.
-	done
 
 Use BOOT_BLOCK_INPUT instead of BOOT_INPUT to allow addressing larger media.
 
-Update README for new layout
-	done
-
-Better printing of partition table by ipl
-
-Allow 2/vmlinux == 0/vmlinux when 2 is the f0 partition
-
 A test suite would be nice
-
-Fix the 1k ext2 block size limitation
-    done
 
 Test 2k block size
 
-Test 4k block size
-    done
-
 Make the interactive stuff nicer
-
-Allow updating command line in sequential mode
-
-Interactive algorithm:
-
-	find and print default commandline (0/cmdline)
-
-	options:
-		1) find another command line
-		1.5) find another ramdisk
-		2) find another kernel
-		3) edit command line
-		4) and <return>, boot with this command line
-
-	from 1,2: show ext2 partitions like 'ls', allow 'cd' and
-	'ls' through partition table into partition.  On accepting
-	cmdline/kernel, return to "options" with new name in place.
-
-	A little on-line help would be nice
-
-on c360 following cold boot all that's printed is 'pa' of 'palo' and
-one data point says bzero(BSS) got a bogus size.  Is there a cache
-flushing problem?  Second (warm) boot works fine.
-	fixed
 
 Here's a little algorithm for determining what type of firmware
 we have

@@ -1,3 +1,21 @@
+palo (0.92) unstable; urgency=low
+
+  * Removed SOM loader code
+
+  * If the user hasn't specified one, palo/ipl adds the correct console=
+    to the command line based on whether the boot console is full
+    (ttyS0, serial) or half (tty0, graphics) duplex.  Also adds sti=
+    and sti_font= if they're missing.
+
+  * Palo header version is now 3.  Can store both a 32 and a 64-bit kernel
+    in the F0/sequential/CDROM formats.
+
+  * When booting from F0/sequential/CDROM palo guesses the 32/64-ness
+    by asking firmware if the user doesn't specify 0/vmlinux64 or 0/vmlinux32.
+    On boxes which support both 32 and 64, 32 is chosen.
+
+ -- Paul Bame <bame@debian.org>  Tue, 12 Jun 2001 14:54:23 -0600
+
 palo (0.91) unstable; urgency=high
 
   * Fixed check which causes some narrow IPL loads to fail

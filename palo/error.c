@@ -36,7 +36,7 @@ static char *errormessages[] = {
 	"Problem with %s while checking boot loader on media\n",
 
 	/* 7 */
-	"Your current media does not the magic values required by\n"
+	"Your current media does contain not the magic values required by\n"
 	"PARISC booting firmware or perhaps it has some values and they\n"
 	"are inconsistent with the F0 partition on your disk.  If you\n"
 	"want this media to be a PARISC/Linux bootable device, potentially\n"
@@ -76,6 +76,13 @@ static char *errormessages[] = {
 
 	/* 15 */
 	"Unable to locate %s on ISO image\n",
+
+	/* 16 */
+	"%s is not a recognizable executable (ELF32 or ELF64)\n",
+
+	/* 17 */
+	"Too many of the same type of kernel.  %s is either the second\n"
+	"32-bit kernel or the second 64-bit one.\n",
 };
 
 #define NMESSAGES (sizeof errormessages / sizeof errormessages[0])
@@ -97,4 +104,4 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.4 2000/12/13 20:54:39 bame Exp $ */
+/* $Id: error.c,v 1.5.4.1 2001/06/13 03:13:17 bame Exp $ */
