@@ -1,3 +1,9 @@
+palo (1.5pre) unstable; urgency=low
+
+  * Some cleanups and error checking especially in ipl.c
+
+ -- Paul Bame <bame@ldl.fc.hp.com>  Wed,  5 May 2004 09:00:29 -0600
+
 palo (1.4) unstable; urgency=low
 
   * increase interactive command line size from 127 to 259 bytes

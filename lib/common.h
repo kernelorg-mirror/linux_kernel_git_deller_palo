@@ -11,10 +11,12 @@
 #include <asm/byteorder.h>
 #include <linux/genhd.h>
 
-#define PALOVERSION "1.4"
+#define PALOVERSION "1.5pre"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
+
+#define GB	(1024 * 1024 * 1024)
 
 /* assume kernel will always be loaded into the "lower" physical memory */
 #define PHYS(virtual)	((virtual) & 0x00ffffff)

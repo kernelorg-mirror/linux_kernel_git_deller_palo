@@ -1,4 +1,4 @@
-* 
+/* 
  * This file is subject to the terms and conditions of the GNU General Public
  * License.  See the file "COPYING" in the main directory of this archive
  * for more details.
@@ -53,12 +53,23 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 	while (extnum < maxparts)
 	{
 	    /* we're currently using 32-bit file seeks which is ok since
-	     * the IPL is also limited to 2G right now.  So on big disks
-	     * this next read may fail, and we need to let that happen
-	     * gracefully.
+	     * the IPL is also limited to 2G right now.  On disks > 4GB
+	     * this next read may fail. Handle that gracefully.
+	     * Yes, we know newer IODC can read/write > 2GB but
+	     * it would confuse too many people if the docs attempted
+	     * to explain for no tangible benefit. And moving boot disks
+	     * between systems will always work (assuming a useable
+	     * kernel is present).
 	     */
-	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset) == -1)
+	    if (offset >= (2 * (GB / 512))) { /* weird () to quiet compiler */
+		printf("Skipping extended partition %d - beyond reach of IPL\n\r",
+				extnum);
 		break;
+	    }
+	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset) == -1) {
+		printf("seekread(bootdev,..., 512 * 0x%x) failed!\n\r", offset);
+		break;
+	    }
 	    if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
 	    {
 		printf("Bad DOS magic in extended partition\n\r");
