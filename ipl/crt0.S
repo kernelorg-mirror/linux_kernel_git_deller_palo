@@ -50,8 +50,9 @@ bbb
 
 	copy	%sp, %r10
 
-	; align sp to 2^11 (FOR NOW)
-	; depi	0,31,11,%sp
+	; At least a double-word-aligned stack is required esp for PDC
+	; align sp to 2^6 (FOR NOW)
+	depi	0,31,6,%sp
 
 	; push a stack frame
 	ldo	64(%sp), %sp
