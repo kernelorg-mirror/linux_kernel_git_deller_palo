@@ -207,7 +207,7 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 		inode_table[i].inumber = 0;
 	}
 	
-	/* seekread in the first superblock */
+	/* read in the first superblock */
 	sb_offset = sb_block * EXT2_MIN_BLOCK_SIZE;
 	if (cons_read(dev, (char *)&sb, sizeof(sb), partition_offset + sb_offset)
 	    != sizeof(sb))
@@ -662,5 +662,5 @@ struct bootfs ext2fs = {
 	ext2_mount,
 	ext2_open,  ext2_bread,  ext2_close
 };
-/* $Id: ext2.c,v 1.1 2000-02-29 17:41:28 bame Exp $ */
-/* $Id: ext2.c,v 1.1 2000-02-29 17:41:28 bame Exp $ */
+/* $Id: ext2.c,v 1.2 2000-03-07 18:43:05 bame Exp $ */
+/* $Id: ext2.c,v 1.2 2000-03-07 18:43:05 bame Exp $ */
