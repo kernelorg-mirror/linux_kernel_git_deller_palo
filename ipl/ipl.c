@@ -494,10 +494,10 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	}
     }
 
-    printf("branching to kernel entry point 0x%08x\n\r", entry);
     /* FIXME!!! need to pass command line to kernel */
     /* could theoretically use a function pointer, but they're ugly on PA */
     pdc_default_width(wide);
+    printf("branching to kernel entry point 0x%08x\n\r", entry);
     return entry;
 }
 /* $Id: ipl.c,v 1.18 2001/06/14 19:39:56 bame Exp $ */

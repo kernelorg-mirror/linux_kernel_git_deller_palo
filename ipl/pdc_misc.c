@@ -177,7 +177,7 @@ pdc_default_width(int wide)
 	    printf("PDC_SET_DEFAULTS returns error %d\n\r", r);
 	    die("Requested default wide/narrow mode not set");
 	}
-	printf("Set default PSW W bit to %d\n\r", wide);
+	if (0) printf("Set default PSW W bit to %d\n\r", wide);
 	break;
     case -2:	/* unsupported PDC call */
     default:
@@ -205,7 +205,7 @@ pdc_os_bits()
     convert_from_wide(pdc_result);
     if (r < 0)
     {
-	printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\n\r");
+	if (0) printf("Annoyance: Firmware does not support PDC_MODEL_CAPABILITIES call\n\r");
     }
     else
     {
