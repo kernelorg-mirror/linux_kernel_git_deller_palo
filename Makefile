@@ -42,7 +42,8 @@ all: topcheck palo ipl
 
 lifimage:	all Makefile topcheck
 	palo -s -b ipl -k ${TOPDIR}/vmlinux \
-		-c "0/vmlinux HOME=/ TERM=LINUX console=tty" lifimage
+		-c "0/vmlinux HOME=/ TERM=LINUX root=/dev/nfs nfsroot=15.1.49.59" \
+		lifimage
 
 topcheck:
 	@if [ -z "$(TOPDIR)" ] ; then \

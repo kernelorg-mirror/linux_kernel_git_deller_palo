@@ -22,6 +22,7 @@ void flush_data_cache(char *start, size_t length)
     do
     {
 	asm volatile("fdc 0(%0)" : : "r" (start));
+	asm volatile("fic 0(%0)" : : "r" (start));
 	start += 16;
     } while (start < end);
     asm volatile("fdc 0(%0)" : : "r" (end));
@@ -141,15 +142,14 @@ iplmain(int is_interactive, char *initialstackptr)
     int bootdev;
 
     /* BSS clear */
-    bzero(&_edata, _end - _edata);
+    bzero(&_edata, &_end - &_edata);
 
     putchar('l');	/* if you get this l and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
     puts("o ");
     puts("Built by " IPL_BLD_GUY "@" IPL_BLD_HOST " on " IPL_BLD_DATE "\r\n");
-    printf("iplmain(%d)\n\r", is_interactive);
-    printf("initial-sp %p\r\n", initialstackptr);
-
+    if (0) printf("iplmain(%d)\n\r", is_interactive);
+    if (0) printf("initial-sp %p\r\n", initialstackptr);
     blocked_bootdev = pdc_bootdev_open();
     bootdev = byteio_open(blocked_bootdev);
 
@@ -194,6 +194,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	if (is_interactive)
 	{
 	    enter_text(f.cmdline, sizeof f.cmdline - 1);
+	    puts("\r\n");
 	}
 	parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name);
 
@@ -267,4 +268,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.8 2000-02-29 17:50:24 bame Exp $ */
+/* $Id: ipl.c,v 1.9 2000-03-03 00:36:55 bame Exp $ */
