@@ -15,42 +15,7 @@
  */
 #include <linux/stat.h>
 #include <linux/types.h>
-#include <linux/version.h>
-
-#ifndef BITS_PER_LONG
-#ifndef __LP64__	/* never build this code LP64! */
-#define BITS_PER_LONG 32
-#endif
-#endif
-
-#if LINUX_VERSION_CODE < KERNEL_VERSION(2,4,0)
-
-#  undef __KERNEL__
-#  include <linux/ext2_fs.h>
-#  define __KERNEL__
-#  include <linux/fs.h>
-#  ifndef TESTING
-#    include <linux/string.h>
-#  endif
-
-#else /* Linux 2.4.0 or later */
-
-#  undef __KERNEL__
-#  include <linux/ext2_fs.h>
-#  include <linux/fs.h>
-#  define __KERNEL__
-
-#endif
-
-/* #undef __KERNEL__ */
-#include <asm/byteorder.h>
 #include <linux/ext2_fs.h>
-#include <linux/fs.h>
-/* #define __KERNEL__ */
-
-/* #undef _LINUX_STRING_H_
-#include <linux/string.h> */
-
 #include "bootloader.h"
 
 #define MAX_OPEN_FILES		5
