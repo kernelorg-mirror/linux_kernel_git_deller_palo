@@ -1,8 +1,12 @@
 palo (0.98) unstable; urgency=low
 
   * load ramdisk from ext2 implementation from James Bottomley
+  * remove extraneous files from source pkg (Closes: #130365)
+  * smarter STI console selection from Fleedwood
+  * message tweek from Helge
+  * experimental palo_kernel= passed to kernel
 
- -- Paul Bame <bame@debian.org>  Mon, 31 Dec 2001 12:38:31 -0700
+ -- Paul Bame <bame@debian.org>  Thu, 24 Jan 2002 10:49:03 -0700
 
 palo (0.97) unstable; urgency=low
 

@@ -255,6 +255,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int wide;
     int kern_part, rd_part, i;
     char kern_name[128], rd_name[128];
+    char kern_fullname[128];
 
     /* BSS clear */
     bzero(&_edata, &_end - &_edata);
@@ -372,6 +373,10 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     strcpy(commandline,
 	    parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name));
+
+    sprintf(kern_fullname, "%d%s", kern_part, kern_name);
+    strcat(commandline, " palo_kernel=");
+    strcat(commandline, kern_fullname);
 
     printf("\nCommand line for kernel: '%s'\n", commandline);
 
