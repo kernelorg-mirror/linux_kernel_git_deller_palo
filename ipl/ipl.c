@@ -471,6 +471,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     {
 	int kern_fd;
 	int bkern_fd;
+	int rd_fd, brd_fd;
 	int part_fd;
 	int mount_fd;
 	struct diskpartition *pp;
@@ -502,6 +503,21 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	if (!load_kernel(bkern_fd, &entry, &wide))
 	{
 	    die("ERROR: failed to load kernel\n");
+	}
+
+	if (rd_part != -1)
+	{
+	    rd_fd = ext2_open(rd_name);
+	    if(rd_fd >= 0) {
+		brd_fd = byteio_open(rd_fd);
+
+		if (!load_rd(brd_fd, ext2_filesize(rd_fd)))
+		{
+		    printf("ERROR: failed to load ramdisk - proceeding anyway\n");
+		}
+	    } else {
+		printf("ERROR: failed to open ramdisk %s\n", rd_name);
+	    }
 	}
     }
 

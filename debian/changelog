@@ -1,3 +1,9 @@
+palo (0.98) unstable; urgency=low
+
+  * load ramdisk from ext2 implementation from James Bottomley
+
+ -- Paul Bame <bame@debian.org>  Mon, 31 Dec 2001 12:38:31 -0700
+
 palo (0.97) unstable; urgency=low
 
   * Fixed lintian complaints

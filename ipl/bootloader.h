@@ -57,6 +57,7 @@ void describe(int fd, int *bufalign, int *blocksize);
 /* ext2.c */
 int ext2_mount(long cons_dev, long p_offset, long quiet);
 int ext2_open(const char *filename);
+int ext2_filesize(int fd);
 
 /* lib.c */
 void blockprint(int zero_offset, char *buf, int nbytes);

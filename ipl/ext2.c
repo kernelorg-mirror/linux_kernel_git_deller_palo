@@ -733,6 +733,13 @@ static const char * ext2_readdir(int fd, int rewind)
 }
 #endif
 
+int ext2_filesize(int fd)
+{
+	struct ext2_inode * ip = fd2inode[fd];
+
+	return ip->i_size;
+}
+
 #if 0
 static int ext2_fstat(int fd, struct stat* buf)
 {
