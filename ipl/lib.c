@@ -27,22 +27,12 @@ static char *__free = 0;
 
 char *malloc_aligned(int nbytes, int align)
 {
-    char *new;
-
-    if (__free == 0)
-    {
-	extern char _end;
-	__free = &_end;
-    }
-
+    /* allocate */
+    __free -= nbytes;
     /* align */
-    __free = (char *)(((unsigned)__free + (align - 1)) & ~(align - 1));
+    __free = (char *)(((unsigned)__free) & ~(align - 1));
 
-    new = __free;
-
-    __free += nbytes;
-
-    return new;
+    return __free;
 }
 
 char *malloc(int nbytes)
@@ -261,4 +251,4 @@ char *enter_text(char *txt, int maxchars)
     while (c != 13);
     return txt;
 }
-/* $Id: lib.c,v 1.2.2.1 2000/07/12 18:04:56 bame Exp $ */
+/* $Id: lib.c,v 1.3 2000/07/12 21:20:50 bame Exp $ */

@@ -168,23 +168,6 @@ load_rd(int fd, int size)
     return (rd_start != 0);
 }
 
-/* precopy gets called to copy the code from where was loaded to where
- * it was relocated, before iplmain() is called.  It is being executed
- * from a place other than where it is relocated, so beware mystery bugs.
- */
-
-void
-precopy(int is_interactive_notused, char *loaded_start, char *desired_start)
-{
-    extern char _end;
-
-    /* This seems to work even with a bogus %dp */
-    putchar('p');
-    memcpy(desired_start, loaded_start, &_end - desired_start);
-    flush_data_cache(desired_start, &_end - desired_start);
-    putchar('a');
-}
-
 static void
 join(char *out, int argc, char *argv[])
 {
@@ -272,12 +255,12 @@ iplmain(int is_interactive, char *initialstackptr)
     /* BSS clear */
     bzero(&_edata, &_end - &_edata);
 
-    /* allow 64k stack -- I use a fair amount of stack variables */
-    malloc_init(initialstackptr + 64 * 1024);
+    /* heap grows down from initial stack pointer */
+    malloc_init(initialstackptr);
 
-    putchar('l');	/* if you get this l and no more, string storage */
+    putchar('p');	/* if you get this p and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
-    puts("o ipl ");
+    puts("alo ipl ");
     puts(bld_info);
     puts("\r\n");
     if (0) printf("iplmain(%d)\n\r", is_interactive);
@@ -409,4 +392,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.11 2000/09/05 16:04:15 bame Exp $ */
+/* $Id: ipl.c,v 1.12 2000/12/13 20:54:37 bame Exp $ */

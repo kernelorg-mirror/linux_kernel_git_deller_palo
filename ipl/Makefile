@@ -22,7 +22,7 @@ endif
 VPATH=../lib:.
 
 CFLAGS	= -I. -I../lib -I../include -O2 -fwritable-strings -mdisable-fpregs -Wall
-LDFLAGS  = -N --Ttext 0x500000 -e '$$START$$'
+LDFLAGS  = -N --Ttext 0x60000 -e '$$START$$'
 
 all:	iplelf
 

@@ -20,7 +20,7 @@
 #define PHYS(virtual)	((virtual) & 0x00ffffff)
 
 #define DECLARE_ALIGNED_STRING(name, length, align) \
-	char _##name[length * align]; \
+	char _##name[length + align]; \
 	char *name = (char *)(((unsigned)_##name + align - 1) & ~(align - 1))
 
 /* This struct is placed at the start of the boot loader executable.  The
@@ -84,5 +84,5 @@ extern int is_extended(int id);
 extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxparts);
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.3 2000/07/12 21:20:51 bame Exp $ */
+/* $Id: common.h,v 1.4 2000/12/13 20:54:38 bame Exp $ */
 #endif /* __COMMON_H */

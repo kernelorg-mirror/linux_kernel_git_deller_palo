@@ -23,9 +23,9 @@ $START$:
 				; image where we have to preserve the
 				; integrity of this ELF executable file.
 continue:
-	;! nuke the W bit
 	ssm	0,%r0
 
+	;! nuke the W bit
 	.level 2.0
 #define PSW_W_SM 0x200
 	rsm	PSW_W_SM, %r1
@@ -39,37 +39,47 @@ bbb:
 	ldil	L%($global$), %dp
 	ldo	R%($global$)(%dp), %dp
 
-	;! Initial %sp = align(_end)
-	.import _end, code
-	ldil	L%_end, %sp
-	ldo	R%(_end)(%sp), %sp
+	/* find size of first memory module -- assume it is well aligned */
+#define IMM_MAX_MEM 0x39c
+	ldil	L%(IMM_MAX_MEM), %r3
+	ldo	R%(IMM_MAX_MEM)(%r3), %r3
+	ldw	0(%r3), %r3
 
-	;! At least a double-word-aligned stack is required esp for PDC
-	;! align sp to 2^6 for no particularly good reason
-	addi	63, %sp, %sp
-	depi	0,31,6,%sp
+	/* stack is at top of initial mem module */
+#define STACK_SIZE (64 * 1024)
+	ldil	L%(STACK_SIZE), %r4
+	ldo	R%(STACK_SIZE)(%r4), %r4
 
-	;! save %sp in case I test unwind() code at some point
+	sub	%r3, %r4, %sp
+	copy	%sp, %arg2
+
+	/* heap lives just below stack and grows down -- see iplmain() */
+
+	;! save %sp for calling iplmain()
 	copy	%sp, %r10
 
 	;! push a stack frame
 	ldo	64(%sp), %sp
 
-	;! store arg0 from the firmware
+	;! save arg0 from the firmware
 	stw	%arg0, -64(%sp)
-	;! stw	%arg1, -60(%sp)
 
-	ldil	L%$START$, %arg2
-	ldo	R%$START$(%arg2), %arg2
+	ldil	L%$START$, %arg0
+	ldo	R%$START$(%arg0), %arg0
 
-	;! call the C code to copy us to our correct destination
-	.import precopy, code
-	;! precopy(interactive, where-start-is-loaded, where-we-want-it)
-	bl	precopy, %r2
+	/* arg2 = _end - $$START$$ */
+	.import	_end
+	ldil	L%_end, %r5
+	ldo	R%_end(%r5), %r5
+	sub	%r5, %arg0, %arg2
+
+	;! copy us to our correct destination
+	/* memmove($START$, where-loaded, #bytes) */
+	bl	memmove, %r2
 	nop
 
+	/* restore saved arg0 from firmware */
 	ldw	-64(%sp), %arg0
-	;! ldw	-60(%sp), %arg1
 
 	.import iplmain,code
 	;! call iplmain via a register so we can jump from PIC space
@@ -104,15 +114,64 @@ ret_iplmain:
 
 	bv	0(%ret0)
 	nop
+	/* shouldn't ever return */
 ret_kernel:
-
+	nop
+	/* if it does, it won't go past here */
 infinite_loop:
 	b .
 	nop
 
+	.text
+	.export	memmove
+	/* void *memmove(void * dest,const void *src,size_t count)
+	 *
+	 * combines overkill cache flushing with copying because
+	 * this loop is used to copy the bootloader to its final
+	 * location where it will then be executed.  You probably
+	 * shouldn't use this for generic C memory copying.
+	 *
+	 * note that memmove() can handle overlapping copies, but
+	 * that's not currently used because copying a running program
+	 * on top of itself is unwise.
+	 */
+memmove:
+	copy		%arg0, %ret0		/* arg0 must be returned */
+	cmpb,<<,n	%arg1, %arg0, mmreverse
+	ldo		-1(%arg2), %arg2
+	cmpib,=,n	-1, %arg2, mmret	/* if count==0 exit */
+mmloop1:    
+	ldb,ma		1(%arg1), %r19
+	ldo		-1(%arg2), %arg2
+	stb		%r19, 0(%arg0)
+	fdc		0(%arg0)
+	fic		0(%arg0)
+	ldo		1(%arg0), %arg0
+	cmpib,<>	-1, %arg2, mmloop1
+	nop
+	bv,n		%r0(%rp)
+mmreverse:    
+	add,l		%arg0, %arg2, %arg0
+	add,l		%arg1, %arg2, %arg1
+	ldo		-1(%arg2), %arg2
+	ldo		-1(%arg0), %arg0
+	cmpib,=,n	-1, %arg2, mmret
+mmloop2:    
+	ldb,mb		-1( %arg1), %r19
+	ldo		-1(%arg2), %arg2
+	stb		%r19, 0(%arg0)
+	fdc		0(%arg0)
+	fic		0(%arg0)
+	ldo		-1(%arg0), %arg0
+	cmpib,<>	-1, %arg2, mmloop2
+	nop
+mmret:	
+	bv,n		%r0(%rp)
+	nop
+
 	.data
 	.align 4
-	.export $global$,data
+	.export $global$, data
 $global$:
 	.word	4
 	.export commandline,data
