@@ -83,30 +83,40 @@ iplboot:	makeipl makepalo
 	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
-	rm -f lifimage
+	rm -f lifimage palo.8.gz changelog.gz
 	cd ipl && make clean
 	cd palo && make clean
 
 realclean:
-	rm -f iplboot lifimage
+	rm -f iplboot lifimage palo.8.gz changelog.gz
 	cd ipl && make clean
 	cd palo && make clean
 
 distclean:
-	rm -f lifimage
+	rm -f lifimage palo.8.gz changelog.gz
 	cd ipl && make distclean
 	cd palo && make distclean
+
+palo.8.gz:	palo.8
+	gzip -9 < palo.8 > palo.8.gz
+
+changelog.gz:	debian/changelog
+	gzip -9 < debian/changelog > changelog.gz
 
 INSTALL	=	install
 IFLAGS	=	-o root -g root
 INSTALL	+=	${IFLAGS}
 DESTDIR = ./root
 
-install: all README.html palo.conf palo/palo
+install: all README.html palo.conf palo/palo palo.8.gz changelog.gz
 	${INSTALL} -d ${DESTDIR}/usr/share/doc/palo \
-			${DESTDIR}/etc ${DESTDIR}/sbin ${DESTDIR}/usr/share/palo
+			${DESTDIR}/etc ${DESTDIR}/sbin \
+			${DESTDIR}/usr/share/palo \
+			${DESTDIR}/usr/share/man/man8
 	${INSTALL} -m644 palo.conf ${DESTDIR}/usr/share/doc/palo
 	${INSTALL} palo/palo ${DESTDIR}/sbin
 	@# iplboot isn't natively executable -- don't set mode=x
 	${INSTALL} -m444 iplboot ${DESTDIR}/usr/share/palo
-	${INSTALL} -m444 README.html README ${DESTDIR}/usr/share/doc/palo
+	${INSTALL} -m444 README.html README changelog.gz \
+			${DESTDIR}/usr/share/doc/palo
+	${INSTALL} -m444 palo.8.gz ${DESTDIR}/usr/share/man/man8

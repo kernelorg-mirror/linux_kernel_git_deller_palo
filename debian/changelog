@@ -1,3 +1,9 @@
+palo (0.97) unstable; urgency=low
+
+  * Fixed lintian complaints
+
+ -- Paul Bame <bame@fc.hp.com>  Thu, 15 Nov 2001 16:06:33 -0700
+
 palo (0.96) unstable; urgency=low
 
   * Many boot message usability improvements.
@@ -107,8 +113,3 @@ palo (0.85-1) unstable; urgency=low
   * Initial Release.
 
  -- Paul Bame <paul_bame@hp.com>  Thu, 18 Jan 2001 18:49:42 -0700
-
-Local variables:
-mode: debian-changelog
-add-log-mailing-address "bame@debian.org"
-End:

@@ -17,7 +17,8 @@ else
 CFLAGS=-g -O -I../include -I../lib
 endif
 
-LDFLAGS=-Wl,-Bstatic
+# LDFLAGS=-Wl,-Bstatic 
+LDFLAGS=
 
 OFILES2=mkbootable.o elf64.o load.o paloio.o elf32.o error.o
 
