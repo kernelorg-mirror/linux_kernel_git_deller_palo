@@ -50,6 +50,11 @@ char *malloc(int nbytes)
     return malloc_aligned(nbytes, 8);
 }
 
+void malloc_init(char *free)
+{
+    __free = free;
+}
+
 /* some of these are lifted from linux/lib */
 char * strpbrk(const char * cs,const char * ct)
 {
@@ -159,6 +164,34 @@ char *strcat(char *dest, const char *src)
 	return savedest;
 }
 
+int memcmp(const void * cs,const void * ct,size_t count)
+{
+	const unsigned char *su1, *su2;
+	signed char res = 0;
+
+	for( su1 = cs, su2 = ct; 0 < count; ++su1, ++su2, count--)
+		if ((res = *su1 - *su2) != 0)
+			break;
+	return res;
+}
+
+char * strstr(const char * s1,const char * s2)
+{
+	int l1, l2;
+
+	l2 = strlen(s2);
+	if (!l2)
+		return (char *) s1;
+	l1 = strlen(s1);
+	while (l1 >= l2) {
+		l1--;
+		if (!memcmp(s1,s2,l2))
+			return (char *) s1;
+		s1++;
+	}
+	return NULL;
+}
+
 void bzero(char *p, size_t len)
 {
 	/* slow but safe */
@@ -237,4 +270,4 @@ char *enter_text(char *txt, int maxchars)
     while (c != 13);
     return txt;
 }
-/* $Id: lib.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: lib.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */

@@ -5,7 +5,7 @@ CFILES=\
 
 OFILES=$(CFILES:.c=.o)
 
-INCLUDES=bld_info.h bootloader.h common.h load.h
+INCLUDES=bootloader.h common.h load.h
 
 ###############{
 
@@ -21,34 +21,35 @@ LD	= hppa1.1-linux-ld
 # Source sharing with palo
 VPATH=../lib:.
 
-CFLAGS	= -I${KERNEL}/include -I../lib \
+CFLAGS	= -I${PA}/include -I../lib \
 		-O2 -fwritable-strings -mdisable-fpregs -Wall
 LDFLAGS  = -N -Ttext 0x500000 -e '$$START$$'
 
-KERNEL=/usr/src/linux
+PA=/usr/src/linux
 
 all:	ipl
 
 ktest:
-	@if [ ! -r ${KERNEL}/include/asm/pdc.h ]; \
-	then echo "ERROR: You must set KERNEL to your linux kernel tree \
+	@if [ ! -r ${PA}/include/asm/pdc.h ]; \
+	then echo "ERROR: You must set PA to your linux kernel tree \
 			for the parisc platform" >&2 ; \
 	false ; \
 	fi
 
 # Must use milli.o from the kernel build env for now - probably not good
-ipl:	load.h ktest crt0.o $(OFILES)
-	$(LD) $(LDFLAGS) -o ipl crt0.o $(OFILES) $(KERNEL)/arch/parisc/lib/milli.o
+ipl:	load.h ktest crt0.o $(OFILES) build.o
+	$(LD) $(LDFLAGS) -o ipl crt0.o $(OFILES) build.o $(PA)/arch/parisc/lib/milli.o
+	-rm -f build.o
 
 clean:
 	rm -f ipl *.o
 
 distclean: clean
 
-bld_info.h:
-	@echo \#define IPL_BLD_DATE \"`date`\" >> bld_info.h
-	@echo \#define IPL_BLD_HOST \"`hostname`\" >> bld_info.h
-	@echo \#define IPL_BLD_GUY \"`whoami`\" >> bld_info.h
+build.o:
+	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c
+	$(CC) $(CFLAGS) -c -o build.o build.c
+	-rm -f build.c
 
 .S.o:
 	$(CC) -D__ASSEMBLY__ $(AFLAGS) -traditional -c -o $*.o $<
@@ -64,7 +65,7 @@ pdc_bootio.o \
 pdc_cons.o \
 vsprintf.o :		bootloader.h
 
-ipl.o :		bootloader.h load.h bld_info.h
+ipl.o :		bootloader.h load.h
 
 diskpart.o :		common.h
 

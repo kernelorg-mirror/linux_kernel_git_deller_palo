@@ -9,8 +9,8 @@ INCLUDES=common.h load.h palo.h
 ###############{
 
 CC=gcc
-KERNEL=/usr/src/linux
-CFLAGS=-O -I${KERNEL}/include -I../include -I../lib
+NATIVE=/usr/src/linux
+CFLAGS=-O -I${NATIVE}/include -I../include -I../lib
 
 # Source sharing with ipl
 VPATH=../lib:.
@@ -18,24 +18,26 @@ VPATH=../lib:.
 all:	palo
 
 ktest:
-	@if [ ! -r ${KERNEL}/include/asm/byteorder.h ]; \
-	then echo "ERROR: You must set KERNEL to your linux kernel tree \
+	@if [ ! -r ${NATIVE}/include/asm/byteorder.h ]; \
+	then echo "ERROR: You must set NATIVE to your linux kernel tree \
 			for this platform, not the target platform" >&2 ; \
 	false ; \
 	fi
 
-palo:	load.h ktest $(OFILES)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o palo $(OFILES)
+palo:	load.h ktest $(OFILES) build.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o palo $(OFILES) build.o
+	-rm -f build.o
+
+build.o:
+	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c
+	$(CC) $(CFLAGS) -c -o build.o build.c
+	-rm -f build.c
 
 clean:
 	rm -f palo *.o
 
 distclean: clean
 
-bld_info.h:
-	@echo \#define IPL_BLD_DATE \"`date`\" >> bld_info.h
-	@echo \#define IPL_BLD_HOST \"`hostname`\" >> bld_info.h
-	@echo \#define IPL_BLD_GUY \"`whoami`\" >> bld_info.h
 
 ###############}
 
@@ -47,7 +49,7 @@ load.o :		common.h load.h
 
 som.o :		common.h load.h
 
-palo.o :		load.h palo.h bld_info.h
+palo.o :		load.h palo.h
 
 paloio.o :		palo.h
 

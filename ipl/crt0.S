@@ -31,28 +31,23 @@ bbb
 	ldil	L%($global$), %dp
 	ldo	R%($global$)(%dp), %dp
 
-	; set up a stack pointer allowing some "malloc" space after _end
-	; compute the free mem ptr.  could do this in C except we
-	; need it to set the SP before we can call C.
+	; This hack is for the ELF kludge though it won't work yet
+	; or isn't needed or something bizzare
+	ldil	L%$START$, %r8
+	ldo	R%($START$)(%r8), %r8
+
+	; Initial %sp = align(_end)
 	.import _end, code
 	ldil	L%_end, %sp
 	ldo	R%(_end)(%sp), %sp
 
-	; This hack is for the ELF kludge though it won't work yet :-(
-	ldil	L%$START$, %r8
-	ldo	R%($START$)(%r8), %r8
-
-	; free-mem + FREE gives the initial stack pointer
-#define FREE ((64+8) * 1024)
-	ldil	L%FREE, %r1
-	ldo	R%FREE(%r1), %r1
-	add	%r1, %sp, %sp
-
-	copy	%sp, %r10
-
 	; At least a double-word-aligned stack is required esp for PDC
-	; align sp to 2^6 (FOR NOW)
+	; align sp to 2^6 for no particularly good reason
+	addi	63, %sp, %sp
 	depi	0,31,6,%sp
+
+	; save %sp in case I test unwind() code at some point
+	copy	%sp, %r10
 
 	; push a stack frame
 	ldo	64(%sp), %sp
@@ -87,7 +82,7 @@ bbb
 	copy	%r10, %arg1
 
 call_iplmain
-	; iplmain(interactive, end_address (ignore this), free-ptr)
+	; kernel-entry = iplmain(interactive, end_address (ignore this), free-ptr)
 	bv	0(%r3)
 	nop
 ret_iplmain
@@ -95,26 +90,33 @@ ret_iplmain
 	ldil	L%ret_kernel, %r2
 	ldo	R%ret_kernel(%r2), %r2
 
+	; kernel(any-big-number, command-line, rd-start, rd-end)
 	ldil	L%commandline, %arg0
 	ldo	R%commandline(%arg0), %arg0
 	copy	%arg0, %arg1
-	ldo	0(0), %arg2
-	ldo	0(0), %arg3
-
-	; C prog returns entry point of kernel -- go there */
+	ldil	L%(rd_start), %arg2
+	ldw	R%(rd_start)(%arg2), %arg2
+	ldil	L%(rd_end), %arg3
+	ldw	R%(rd_end)(%arg3), %arg3
 	bv	0(%ret0)
 	nop
-ret_kernel
+ret_kernel:
 
-infinite_loop
+infinite_loop:
 	b .
 	nop
 
 	.data
 	.align 4
 	.export $global$,data
-$global$
+$global$:
 	.word	4
 	.export commandline,data
-commandline
+	.export rd_start,data
+	.export rd_end,data
+commandline:
 	.blockz	256+4
+rd_start:
+	.blockz 4
+rd_end:
+	.blockz 4

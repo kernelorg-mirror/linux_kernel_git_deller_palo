@@ -29,6 +29,8 @@ typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
 
 extern int Debug;
 
+extern char *bld_info;
+
 /* pdc_bootio.c */
 int pdc_bootdev_open(void);
 
@@ -48,6 +50,7 @@ int ext2_open(const char *filename);
 void blockprint(int zero_offset, char *buf, int nbytes);
 char *malloc_aligned(int nbytes, int align);
 char *malloc(int nbytes);
+void malloc_init(char *first);
 char *strpbrk(const char *cs, const char *ct);
 size_t strspn(const char *s, const char *accept);
 char *strtok(char *s, const char *ct);
@@ -61,6 +64,7 @@ void *memcpy(void *d, const void *s, size_t len);
 size_t strlen(const char *s);
 size_t strnlen(const char *s, size_t count);
 extern char *enter_text(char *txt, int maxchars);
+extern char * strstr(const char * s1,const char * s2);
 
 /* vsprintf.c */
 int vsprintf(char *buf, const char *fmt, va_list args);
@@ -75,4 +79,4 @@ int printf(const char *fmt, ...);
 /* offset.c */
 int offset_open(int otherfd, int offset, int length);
 
-/* $Id: bootloader.h,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: bootloader.h,v 1.1 2000/03/08 01:28:06 bame Exp $ */

@@ -6,31 +6,76 @@
 #                    Christopher Beard <cjbeard@thepuffingroup.com>
 #                    Alex deVries <adevries@thepuffingroup.com>
 #
-# There is a good reason for using "-fwritable-strings", don't delete it.
+
+# This is here temporarily for folks who still have the old linux makefile
+ifeq ($(strip ${TOPDIR}),)
+    PA=${TOPDIR}
+endif
+
+# here is one which should work for nearly everyone, unless they
+# have a different name for their linux-2.3 tree:
+ifeq ($(strip ${PA}),)
+    PA=`pwd`/../linux-2.3
+endif
+
 #
+# CROSS COMPILATION - see also README.CROSSCOMPILE
+# May need to change cross-compiler name in ipl/Makefile too
+#
+# Try this for x86 and other non-PA x-compile
+NATIVE=/usr/src/linux
+# This works for x-compiling on hpux
+# NATIVE=${PA}
 
-ROOT = root=/dev/nfs
-NFSROOT = nfsroot=15.1.49.59
-CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT) $(NFSROOT)
+# Choose at most one of RAMDISK or NFSROOT below
+#
+# Set RAMDISK to a ramdisk image to in order to load the ramdisk on the
+# boot medium and make the default kernel command line to use it
+#
+# RAMDISK = ${PA}/ramdisk.bin
 
-all: topcheck makepalo makeipl
+#
+# Set NFSROOT to the IP address of your NFS root server to make
+# a kernel command line to use NFS root.  This is incompatible with
+# RAMDISK above.  Though you can have both a ramdisk and an NFS root,
+# as far as palo is concerned anyway, this Makefile doesn't help you
+# do that and I'm not sure the kernel's very good at it right now either.
+#
+NFSROOT = 15.1.49.59
+
+ifneq ($(strip ${RAMDISK}),)
+    PALOSTUFF=-r ${RAMDISK}
+    ROOT=root=/dev/ram initrd=0/ramdisk
+endif
+
+ifneq ($(strip ${NFSROOT}),)
+    PALOSTUFF=
+    ROOT=root=/dev/nfs nfsroot=${NFSROOT}
+endif
+
+CMDLINE = 0/vmlinux HOME=/ TERM=LINUX $(ROOT)
+
+
+all: ktest makepalo makeipl
+
+ktest:
+	@if [ ! -r ${PA}/include/asm/pdc.h ]; \
+	then echo "ERROR: You must set PA to your linux kernel tree \
+			for the parisc platform" >&2 ; \
+	false ; \
+	fi
 
 makepalo:
-	cd palo && make KERNEL=${TOPDIR}
+	cd palo && make NATIVE=${NATIVE} PA=${PA}
 
 makeipl:
-	cd ipl && make KERNEL=${TOPDIR}
+	cd ipl && make NATIVE=${NATIVE} PA=${PA}
 
-lifimage:	all Makefile topcheck lifimage-only
+lifimage:	all Makefile lifimage-only
 
 lifimage-only:
-	./palo/palo -s -b ipl/ipl -k ${TOPDIR}/vmlinux -c "$(CMDLINE)" lifimage
-
-topcheck:
-	@if [ -z "$(TOPDIR)" ] ; then \
-	    echo 'You must set $$TOPDIR to the top of your parisc/linux kernel tree first'; \
-	    false; \
-	fi
+	./palo/palo -s -b ipl/ipl -k ${PA}/vmlinux ${PALOSTUFF} \
+		-c "${CMDLINE}" lifimage
 
 clean:
 	rm -f lifimage

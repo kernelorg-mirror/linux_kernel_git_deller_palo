@@ -1,14 +1,52 @@
 <title> PALO PA-Risc/Linux Boot Loader </title>
 <h1 align=center> PALO PA-Risc/Linux Boot Loader </h1>
 
+<h2 align=center>Building PALO</h2>
+In the top-level PALO Makefile,
+<ul>
+<li> Uncomment the appropriate line to
+	set NATIVE= appropriately for your situation.  NATIVE should point
+	to the top of a linux source tree for the native platform,
+	the one where the cross-compilers will run.  When on hp-ux,
+	NATIVE should be set to the top of your PA/Linux source tree.
+
+	<p><b>If you choose NATIVE= incorrectly</b> the symptom will
+	usually show as "<b>Bad IPL size</b>" when you try to boot.  In
+	this case fix NATIVE= then 'make clean' before proceeding.
+<p>
+<li> Uncomment and edit either the RAMDISK= or NFSROOT= line to choose
+	a root "disk" for linux.  Note that RAMDISK doesn't work
+	right now (17-March-2000) because of some changes
+	(__setup stuff I think) we had to make 2.3.42 work with SOM.
+<p>
+<li> Test your work by trying to build palo and a bootabgle image
+	by hand (normally it is
+	built as part of a normal PA/Linux build) using
+	"<tt>make PA=your/palinux/source/tree lifimage</tt>".
+	<b>Assuming you already have built vmlinux</b>, this
+	should produce a bootable file called 'lifimage'.
+	<p><b>You MUST build vmlinux prior to trying to build palo
+	the first time when cross compiling.</b>  Palo requires
+	arch/parisc/lib/milli.o because milli.o seems to be
+	missing from the cross-compiling environment.
+
+<p>
+<li> Normally palo is built as part of the PA/Linux build, simply
+	use '<tt>make palo</tt>' instead of, for example,
+	'<tt>make vmlinux</tt>'.
+</ul>
+
 <h2 align=center>Creating Bootp or Tape Boot</h2>
 Sequential media such as tape and bootp are usually un-partitioned,
 though they <i>can</i> be partitioned if you don't mind your extra work
 and decreased boot performance (sequential media can't seek
-backwards, so rewind every time a backwards seek is required).
+backwards, so they rewind every time a backwards seek is required).
 
-<p>Build PALO, consult README.CROSSCOMPILE if appropriate.
-While in the PALO directory use <i>palo</i> to
+<p>
+If you choose not to follow the steps above, which allow
+'make palo' to do the right thing, or for some other reason want
+to learn to use palo directly...
+While in the PALO directory here's how to use <i>palo</i> to
 create a file for sequential booting:
 <pre>
     $ ./palo/palo -s \

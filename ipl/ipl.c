@@ -10,7 +10,6 @@
 #include <linux/time.h>
 #include <asm/byteorder.h>
 #include "load.h"
-#include "bld_info.h"
 
 int Debug = 0;
 
@@ -45,28 +44,53 @@ parse_number(char *s, char **next)
     return n;
 }
 
+static char *
+parse_pfname(char *s, int *partition, char *name)
+{
+    char *p1, *p2 = NULL;
+
+    if (s != NULL || *s != '\0')
+    {
+	/* parse the kernel partition number */
+	*partition = parse_number(s, &p1);
+
+	/* now the kernel name */
+	p2 = strpbrk(p1, " \t");
+	if (p2 != NULL)
+	{
+	    *p2 = '\0';
+	    strcpy(name, p1);
+	    *p2 = ' ';
+	}
+	else
+	{
+	    strcpy(name, p1);
+	    p2 += strlen(p1);
+	}
+    }
+
+    return p2;
+}
+
 static void
 parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
 {
     char buf[256];
-    char *p1, *p2;
+    char *next;
 
     /* need a copy to work on */
     strcpy(buf, cmdline);
 
-    /* parse the kernel partition number */
-    *kpart = parse_number(buf, &p1);
-
-    /* now the kernel name */
-    p2 = strpbrk(p1, " \t");
-    if (p2 != NULL)
-    {
-	*p2 = '\0';
-    }
-    strcpy(kname, p1);
-
-    /* later on we'll parse the ramdisk name */
+    *kpart = -1;
     *rdpart = -1;
+
+    next = parse_pfname(buf, kpart, kname);
+
+    /* see if we have a ramdisk */
+    if ((next = strstr(next, " initrd=")) != NULL)
+    {
+	parse_pfname(next + 8, rdpart, rdname);
+    }
 }
 
 int
@@ -110,6 +134,29 @@ load_kernel(int fd, unsigned *entryp)
     return 1;
 }
 
+static int
+load_rd(int fd, int size)
+{
+    extern char *rd_start, *rd_end;
+    char *rd;
+
+    if (size <= 0)
+	return 0;
+
+    /* no idea if initrd space must be aligned */
+    rd = malloc(size);
+    printf("Loading ramdisk %d bytes @ %p...", size, rd);
+    if (seekread(fd, rd, size, 0) == size)
+    {
+	rd_start = rd;
+	rd_end = rd + size;
+    }
+    flush_data_cache((char *)rd, size);
+    puts("\r\n");
+
+    return (rd_start != 0);
+}
+
 /* precopy gets called to copy the code from where was loaded to where
  * it was relocated, before iplmain() is called.  It is being executed
  * from a place other than where it is relocated, so beware mystery bugs.
@@ -136,17 +183,20 @@ iplmain(int is_interactive, char *initialstackptr)
     struct diskpartition partition[MAXPARTS];
     struct firstblock f;
     extern char commandline[];
-
     int blocked_bootdev;
     int bootdev;
 
     /* BSS clear */
     bzero(&_edata, &_end - &_edata);
 
+    /* allow 64k stack -- I use a fair amount of stack variables */
+    malloc_init(initialstackptr + 64 * 1024);
+
     putchar('l');	/* if you get this l and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
-    puts("o ");
-    puts("Built by " IPL_BLD_GUY "@" IPL_BLD_HOST " on " IPL_BLD_DATE "\r\n");
+    puts("o ipl ");
+    puts(bld_info);
+    puts("\r\n");
     if (0) printf("iplmain(%d)\n\r", is_interactive);
     if (0) printf("initial-sp %p\r\n", initialstackptr);
     blocked_bootdev = pdc_bootdev_open();
@@ -197,7 +247,10 @@ iplmain(int is_interactive, char *initialstackptr)
 	}
 	parse(f.cmdline, &kern_part, kern_name, &rd_part, rd_name);
 
-	printf("Attempting to load %d:%s\r\n", kern_part, kern_name);
+	printf("Kernel: partition %d file %s\r\n", kern_part, kern_name);
+
+	if (rd_part != -1)
+	    printf("Ramdisk: partition %d file %s\r\n", rd_part, rd_name);
 
 	if (kern_part == 0 && f.kern_sz == 0)
 	{
@@ -215,6 +268,7 @@ iplmain(int is_interactive, char *initialstackptr)
 	if (kern_part == 0)
 	{
 	    int kernfd = offset_open(bootdev, f.kern_offset, f.kern_sz);
+	    int rdfd;
 
 	    /* FIXME!!! This *could* overwrite us -- probably should check */
 	    /* no need to seek() -- we're here because of size of prior seekread() */
@@ -222,6 +276,15 @@ iplmain(int is_interactive, char *initialstackptr)
 	    {
 		printf("failed to load kernel\r\n");
 		while(1);
+	    }
+
+	    if (rd_part != -1)
+	    {
+		rdfd = offset_open(bootdev, f.rd_offset, f.rd_sz);
+		if (!load_rd(rdfd, f.rd_sz))
+		{
+		    printf("failed to load ramdisk - proceeding anyway\r\n");
+		}
 	    }
 	}
 	else /* kern_part > 0 && we're partitioned */
@@ -267,4 +330,4 @@ iplmain(int is_interactive, char *initialstackptr)
     /* could theoretically use a function pointer, but they're ugly on PA */
     return entry;
 }
-/* $Id: ipl.c,v 1.2 2000/03/09 00:29:52 bame Exp $ */
+/* $Id: ipl.c,v 1.3 2000/03/10 18:22:41 bame Exp $ */

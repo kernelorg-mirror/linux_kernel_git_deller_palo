@@ -24,7 +24,7 @@ static int offset_read(int fd, char *buf, unsigned count, unsigned devaddr)
 		    fd, buf, count, devaddr);
 
     /* LATER -- truncate 'count' according to max device size */
-    if (o->length > 0 && devaddr + count >= o->length)
+    if (o->length > 0 && devaddr + count > o->length)
     {
 	printf("offset_read(%d, 0x%x, %d, %d) can't seek past %d\r\n",
 			fd, buf, count, devaddr, o->length);
@@ -60,4 +60,4 @@ int offset_open(int otherfd, int offset, int length)
     return fd;
 }
 
-/* $Id: offset.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
+/* $Id: offset.c,v 1.1 2000/03/08 01:28:06 bame Exp $ */

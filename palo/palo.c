@@ -15,9 +15,8 @@
 #include <string.h>
 #include "load.h"
 #include "palo.h"
-#include "bld_info.h"
 
-static const char Id[] = "$Id: palo.c,v 1.2 2000/03/09 00:29:53 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.3 2000/03/10 18:52:41 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -211,7 +210,9 @@ write_ramdisk(int media, int rd, unsigned where, unsigned end,
 	error(14, "ramdisk");
 
     lseek(media, __be32_to_cpu(f->rd_offset), SEEK_SET);
-    return where + cat(media, rd);
+    where += cat(media, rd);
+
+    return where;
 }
 
 /* assumes the previous contents of the file are to be overwritten, */
@@ -245,6 +246,9 @@ do_sequential(int media, int kernel,
 
     if (ramdisk != -1)
 	where = write_ramdisk(media, ramdisk, where, end, &f);
+
+    /* write some padding to the 2k boundary */
+    write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
 
     if (commandline != 0)
 	strcpy(f.cmdline, commandline);
@@ -366,6 +370,7 @@ main(int argc, char *argv[])
     int ramdisk = -1;
     char *medianame = NULL;
     int init = 0;
+    extern char *bld_info;
 
     assert(sizeof (struct firstblock) == 2048);
     {
@@ -373,8 +378,8 @@ main(int argc, char *argv[])
 	assert((unsigned)&f.kern_offset - (unsigned)&f == 8);
     }
 
-    puts("palo version " PALOVERSION " built by " IPL_BLD_GUY "@"
-		IPL_BLD_HOST " at " IPL_BLD_DATE);
+    fputs("palo version " PALOVERSION " ", stdout);
+    puts(bld_info);
 
     while ((c = getopt(argc, argv, "sb:k:c:r:I")) != EOF)
     {
