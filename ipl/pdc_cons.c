@@ -44,10 +44,14 @@ puts(const char *s)
     unsigned iodc_retbuf[32];
     int r;
 
+    if (s[0] == 0)
+	/* this test is usually the one to catch overwriting palo with kernel */
+	asm("\nputs_test1fail: b,n .");
+
     strcpy(iodc_string, s);
 
     if (s[0] != iodc_string[0] || s[0] == 0)
-	while (1);
+	asm("\nputs_test2fail: b,n .");
 
     r = (*(firmware_call)PAGE0->mem_cons.iodc_io)(
 		PAGE0->mem_cons.hpa,
@@ -79,6 +83,9 @@ int printf(const char *fmt, ...)
 	char buf[1024];
 	va_list args;
 	int i;
+
+	if (fmt == 0 || fmt[0] == 0)
+		asm("\nprintf_test1: b,n .");
 
 	va_start(args, fmt);
 	i = vsprintf(buf, fmt, args);
