@@ -68,6 +68,7 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 }
 #endif
 
+extern int prepare_SOM_loadable(int fd, struct loadable *loadable, int *wide);
 extern int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide);
 extern int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide);
 
@@ -75,6 +76,7 @@ typedef int (*prepfn_t)(int fd, struct loadable *loadable, int *wide);
 
 static prepfn_t prepfn[] = {
     prepare_ELF32_loadable,
+    prepare_SOM_loadable,
     prepare_ELF64_loadable,
     0
 };
