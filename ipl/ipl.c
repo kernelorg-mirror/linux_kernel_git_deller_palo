@@ -93,12 +93,15 @@ parse(const char *cmdline, int *kpart, char *kname, int *rdpart, char *rdname)
     strcpy(lcmd, suffix1);
 
     /* see if we have a ramdisk */
-    if ((strncmp(suffix1, "initrd=", 7) == 0, suffix2 = suffix1) ||
-	(suffix2 = strstr(suffix1, " initrd=")) != NULL)
+    suffix2 = suffix1;
+    if ((strncmp(suffix1, "initrd=", 7) == 0) ||
+             (suffix2 = strstr(suffix1, " initrd=")) != NULL)
     {
 	char *suffix3;
 	lcmd[suffix2 - suffix1] = '\0';
-	suffix3 = parse_pfname(suffix2 + 8, rdpart, rdname);
+	if (*suffix2 == ' ')
+	    suffix2++;
+	suffix3 = parse_pfname(suffix2 + 7, rdpart, rdname);
 	strcat(lcmd, suffix3);
     }
 
@@ -289,7 +292,6 @@ iplmain(int is_interactive, char *initialstackptr)
     partitioned = load_partitions(bootdev,
 		partition, sizeof partition / sizeof partition[0]);
 
-
     if (partitioned)
 	print_ptab(partition, sizeof partition / sizeof partition[0]);
 
@@ -393,4 +395,4 @@ iplmain(int is_interactive, char *initialstackptr)
     pdc_default_width(wide);
     return entry;
 }
-/* $Id: ipl.c,v 1.13 2001/02/09 04:06:22 bame Exp $ */
+/* $Id: ipl.c,v 1.14 2001/03/13 18:53:15 bame Exp $ */
