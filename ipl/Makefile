@@ -9,10 +9,14 @@ INCLUDES=bootloader.h common.h load.h
 
 ###############{
 
+MACHINE	:= $(subst 64,,$(shell uname -m))
+
+ifneq (${MACHINE},parisc)
 # cross compilation
 CC	= hppa-linux-gcc
 LD	= hppa-linux-ld
 AR	= hppa-linux-ar
+endif
 
 # Source sharing with palo
 VPATH=../lib:.
