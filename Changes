@@ -1,3 +1,11 @@
+
+January 13, 2003	Martin K. Petersen
+	- Change ipl so that partition type 0xfd (software RAID) is
+	allowed.  This makes it possible to boot from mirrored system
+	disks.
+
+---
+
 August 5, 2002	-	Carlos O'Donell
 
 Changed argument checking in palo.c

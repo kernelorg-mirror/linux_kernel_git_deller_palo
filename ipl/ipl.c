@@ -506,7 +506,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	int mount_fd;
 	struct diskpartition *pp;
 
-	if (kern_part >= MAXPARTS || partition[kern_part - 1].id != 0x83)
+	if (kern_part >= MAXPARTS || 
+	    (partition[kern_part - 1].id != 0x83 && partition[kern_part - 1].id != 0xfd) )
 	{
 	    printf("ERROR: Partition %d must be ext2\n", kern_part);
 	    while(1);
