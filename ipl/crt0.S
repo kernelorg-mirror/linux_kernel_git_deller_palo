@@ -1,20 +1,20 @@
 	.level 1.1      
 
-;
-; Execution begins here.
-;
-; We are called by the PDC as:
-;
-;	$START$(interactive, endaddr)
-;
-; Where:
-;
-;	interactive - 0 if not interactive, 1 if interactive.
-;
+!
+! Execution begins here.
+!
+! We are called by the PDC as:
+!
+!	$START$(interactive, endaddr)
+!
+! Where:
+!
+!	interactive - 0 if not interactive, 1 if interactive.
+!
 	.text
 	.EXPORT $START$,entry
-$START$
-	; save the old psw in cr28 and nuke the W bit
+$START$:
+	! save the old psw in cr28 and nuke the W bit
 	ssm	0,%r1
 	mtctl	%r1, %cr28
 
@@ -24,73 +24,73 @@ $START$
 
 	.level 1.1
 
-	; find out where we were loaded
+	! find out where we were loaded
 	blr	0,%arg1
 	ldo	($START$-bbb)(%arg1), %arg1
-bbb
+bbb:
 	ldil	L%($global$), %dp
 	ldo	R%($global$)(%dp), %dp
 
-	; This hack is for the ELF kludge though it won't work yet
-	; or isn't needed or something bizzare
+	! This hack is for the ELF kludge though it won't work yet
+	! or isn't needed or something bizzare
 	ldil	L%$START$, %r8
 	ldo	R%($START$)(%r8), %r8
 
-	; Initial %sp = align(_end)
+	! Initial %sp = align(_end)
 	.import _end, code
 	ldil	L%_end, %sp
 	ldo	R%(_end)(%sp), %sp
 
-	; At least a double-word-aligned stack is required esp for PDC
-	; align sp to 2^6 for no particularly good reason
+	! At least a double-word-aligned stack is required esp for PDC
+	! align sp to 2^6 for no particularly good reason
 	addi	63, %sp, %sp
 	depi	0,31,6,%sp
 
-	; save %sp in case I test unwind() code at some point
+	! save %sp in case I test unwind() code at some point
 	copy	%sp, %r10
 
-	; push a stack frame
+	! push a stack frame
 	ldo	64(%sp), %sp
 
-	; store arg0 from the firmware
+	! store arg0 from the firmware
 	stw	%arg0, -64(%sp)
-	; stw	%arg1, -60(%sp)
+	! stw	%arg1, -60(%sp)
 
 	ldil	L%$START$, %arg2
 	ldo	R%$START$(%arg2), %arg2
 
-	; call the C code to copy us to our correct destination
+	! call the C code to copy us to our correct destination
 	.import precopy, code
-	; precopy(interactive, where-start-is-loaded, where-we-want-it)
+	! precopy(interactive, where-start-is-loaded, where-we-want-it)
 	bl	precopy, %r2
 	nop
 
 	ldw	-64(%sp), %arg0
-	; ldw	-60(%sp), %arg1
+	! ldw	-60(%sp), %arg1
 
 	.import iplmain,code
-	; call iplmain via a register so we can jump from PIC space
-	; to non-PIC space
+	! call iplmain via a register so we can jump from PIC space
+	! to non-PIC space
 	ldil	L%iplmain, %r3
 	ldo	R%iplmain(%r3), %r3
 
-	; we will "return" to non-PIC space
+	! we will "return" to non-PIC space
 	ldil	L%ret_iplmain, %r2
 	ldo	R%ret_iplmain(%r2), %r2
 
-	; second arg is initial SP
+	! second arg is initial SP
 	copy	%r10, %arg1
 
-call_iplmain
-	; kernel-entry = iplmain(interactive, end_address (ignore this), free-ptr)
+call_iplmain:
+	! kernel-entry = iplmain(interactive, end_address (ignore this), free-ptr)
 	bv	0(%r3)
 	nop
-ret_iplmain
+ret_iplmain:
 
 	ldil	L%ret_kernel, %r2
 	ldo	R%ret_kernel(%r2), %r2
 
-	; kernel(any-big-number, command-line, rd-start, rd-end)
+	! kernel(any-big-number, command-line, rd-start, rd-end)
 	ldil	L%commandline, %arg0
 	ldo	R%commandline(%arg0), %arg0
 	copy	%arg0, %arg1
