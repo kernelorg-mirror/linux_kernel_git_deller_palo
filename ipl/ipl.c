@@ -333,7 +333,33 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	    printf("(graphics).\n");
 	    strcat(f.cmdline, "tty0");
 	    if (strstr(f.cmdline, " sti=") == 0)
-	        strcat(f.cmdline, " sti=0");
+	    {
+		struct {
+		    unsigned char flags;
+		    unsigned char bc[6];
+		    unsigned char mod;
+		} cons;
+		int i;
+		
+		strcat (f.cmdline, " sti=");
+		if (pdc_read_conspath ((unsigned char *)&cons) > 0)
+		{
+		    char pathcomp[4];
+		    
+		    for (i = 0; i < 6; i++)
+		    {
+			if (cons.bc[i] < 64)
+			{
+			    sprintf (pathcomp, "%d/", cons.bc[i]);
+			    strcat (f.cmdline, pathcomp);
+			}
+		    }
+		    sprintf (pathcomp, "%d", cons.mod);
+		    strcat (f.cmdline, pathcomp);
+		}
+		else
+		    strcat (f.cmdline, "0");
+	    }
 	    if (strstr(f.cmdline, " sti_font=") == 0)
 	        strcat(f.cmdline, " sti_font=VGA8x16");
 	    if (strstr(f.cmdline, " TERM=") == 0)

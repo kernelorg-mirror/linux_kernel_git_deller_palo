@@ -19,6 +19,7 @@
 #define PDC_RETURN_MASK 0
 #define PDC_RETURN_DEFAULTS 1
 #define PDC_SET_DEFAULTS 2
+#define PDC_STABLE 10
 
 void die(const char *s)
 {
@@ -283,6 +284,21 @@ pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size)
 	return 0;			/* count = 0 at EOF */
     }
     else if (r >= 0)
+    {
+	convert_from_wide(pdc_result);
+	return pdc_result[0];		/* count */
+    }
+    return r;				/* r < 0; error */
+}
+
+int
+pdc_read_conspath(unsigned char *memaddr)
+{
+    int r;
+    
+    r = firmware_call(mem_pdc, PDC_STABLE, 0, 96, memaddr, 8);
+
+    if (r >= 0)
     {
 	convert_from_wide(pdc_result);
 	return pdc_result[0];		/* count */

@@ -35,6 +35,7 @@ int pdc_os_bits();
 #define OS_32 0x2
 #define OS_64 0x1
 int pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size);
+int pdc_read_conspath(unsigned char *memaddr);
 
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
 typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
