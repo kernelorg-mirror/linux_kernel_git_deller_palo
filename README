@@ -1,0 +1,215 @@
+                       PALO PA-Risc/Linux Boot Loader
+
+                                   Goals
+
+   * #1 support target is PA/Linux on a disk by itself
+   * #2 support target is PA/Linux with kernel on sequential media such as
+     tape or tftp/bootp (or CD-ROM??????)
+   * #3 support target is PA/Linux kernel on HP-UX disk with second disk for
+     PA/Linux file system. (NOTE this is currently impossible with the ELF32
+     compiler)
+   * Not a support target: dual-boot HP-UX/Linux systems with both Linux and
+     HP-UX file systems on a single disk
+   * Possibility: write mnttab into palo so you can boot with "normal" path
+     names on that machine. If palo knew where to find /etc/mnttab...
+
+                                  Features
+
+PA/Linux partitioned hard disks:
+
+   * can be read/written by current Linux boxes, expecially x86
+   * can be read/written by IA-64 Linux boxes
+   * are tolerated by IA-32 and IA-64 non-Linux boxes
+   * are not understood by the HP-UX secondary boot loader
+   * require no new disk partitioning tools
+
+                                Terminology
+
+PALO is two programs, a boot loader, which is loaded by the HP firmware into
+memory and then executed, and boot media management tool, which initializes
+and updates bootable media such as disks. The PALO boot loader is stored in
+a file called ipl, which is HP jargon for Initial Program Loader. It's
+mostly called "the palo boot loader" in this document.
+
+The boot media management tool is called palo, just as on x86 the LILO boot
+media management tool is called lilo, though it's worth noting that palo
+doesn't usually need to be used every time you build a new kernel, as lilo
+does.
+
+                             Basic Media Format
+
+Bootable PA/Linux disks combine a standard MS-DOS partition table with the
+data required for HP firmware to locate its boot loader, all within the
+first 512-byte "sector" of the disk. Here is the detailed layout of the
+first 512 bytes of the disk. Only these bytes can be depended upon! The term
+"IPL" means Initial Program Loader e.g., boot loader in HP-ese.
+
+        Offset (hex)            Contents        Why
+
+        0                       0x80            These two bytes denote
+        1                       0x00            a LIF volume to HP firmware
+
+        f0-f3                   IPL_ADDR        disk offset to beginning
+                                                of boot "IPL" loader.  Must
+                                                not be zero.  Must be a
+                                                multiple of 2kbytes.
+                                                Big endian.
+
+        f4-f7                   IPL_SIZE        Size of boot loader in bytes.
+                                                Must be a multiple of 2kbytes.
+                                                Big endian.
+
+        f8-f11                  IPL_ENTRY       Offset from the beginning
+                                                of the boot loader to its
+                                                entry point.  This really
+                                                better be a multiple of 4bytes.
+                                                Big endian.
+
+        1b0-1ff                 P-TABLE         DOS partition table, managed
+                                                by fdisk.
+
+Information about the kernel, command line, and ramdisk, is sandwiched
+between the LIF magic number and the IPL_ADDR. Check out struct firstblock
+in common.h for the details. The boot program must be located within the
+first 2 Gb of the boot medium (a limitation of older machines, which might
+not be permanent).
+
+PALO works with both un-partitioned (usually sequential) media such as
+tapes, and partitioned (usually random-access) media such as disks. The
+media format for un-partitioned media is described first since it is a
+subset of the format for partitioned media. In the remaining discussion, the
+term sequential is synonymous with un-partitioned, and random-access is
+synonymous with partitioned media. This restriction is not present in the
+PALO software however.
+
+On unpartitioned media, the partition table shown in the previous figure is
+unused and set to values which will not be mistaken for a partition table.
+The boot loader program is stored starting at 2kbytes from the beginning of
+the medium and is followed by the kernel file and optional ramdisk file.
+
+On partitioned media, which is usually random-access, for example disks, the
+boot loader program must be stored in an area protected from disk management
+software, and often cannot be located at the first 2kbyte boundary as on
+sequential media. PALO therefore places the boot loader, and optionally a
+kernel and ramdisk, in a special partition, created by fdisk, of type F0.
+HP-UX firmware requires the boot program to be stored on the boot medium
+starting on a multiple of 2kbytes, whereas the F0 partition might start on a
+512-byte sector boundary. The boot program starts within the F0 partition on
+the first 2k boundary, which may be up to 3 sectors from the start of the
+partition.
+
+The format of the boot loader, kernel, and ramdisk are identical to the
+sequential case except that some padding is added in order that somewhat
+larger kernels and boot loaders can be added later without re-writing the
+rest of the F0 partition.
+
+On partitioned media, PALO can load a kernel from any ext2-formatted
+partition which falls within the first 2G of the medium, in addition to
+having a "sequential" kernel, perhaps best seen as a recovery kernel, within
+the F0 partition.
+
+                   Creating Bootable Media -- Sequential
+
+Sequential media such as tape and bootp are usually un-partitioned, though
+they can be partitioned if you don't mind your extra work and decreased boot
+performance (sequential media can't seek backwards, so rewind every time a
+backwards seek is required).
+
+Build PALO. While in the PALO directory use palo to create a file for
+sequential booting:
+
+    ./palo -s \
+         -b ./ipl \
+         -c "0/vmlinux HOME=/ TERM=LINUX console=tty" \
+         -k path/to/vmlinux \
+         file-to-create
+
+This creates file-to-create as something which is bootable by HP firmware.
+This file can be copied to a tape or used by bootp or copied to a disk. palo
+must have a real file, not a device, as "file-to-create".
+
+-s means to create a "sequential" non-partitioned medium. -b ipl designates
+which boot loader to place on the medium, which is the file "ipl" in the
+PALO directory. -c commandline designates the default kernel command line
+and it should start with "0/vmlinux" for reasons explained later.
+-k path/to/vmlinux tells palo which kernel file to place on the boot medium.
+
+           Creating and Maintaining Bootable Media -- Partitioned
+
+Partitioned media usually refers to disks, in this case disks partitioned by
+fdisk or a compatable program. Several steps are required to produce a
+bootable partitioned disk and unfortunately until palinux is self-hosted,
+this requires access to both an x86 Linux box (could be some other type) and
+your HP development box.
+
+  1. Plug your SCSI disk into your x86 Linux box. If you plug in to an
+     already-running box rather than plugging then booting, use a command
+     like this to tell the Linux box about the drive you plugged in:
+
+         echo "scsi add-single-device 0 0 3 0" > /proc/scsi/scsi
+
+     The "3" is the SCSI ID of the disk and the other numbers will work for
+     you if you only have a single SCSI controller. For details read the
+     SCSI-Programming HOWTO.
+
+  2. Use fdisk to (re)partition the disk. When you are finished, the disk
+     must have a partition of type "F0" somewhere in the first 2Gb. This is
+     where the boot loader and an optional kernel and ramdisk will be
+     stored, so make it big enough for that -- at least 4Mb (I like 6-10Mb).
+     There must also be an ext2 partition within the first 2Gb where you'll
+     store your Linux kernel.
+
+  3. Use mke2fs to initialize the file system on the ext2 partition you
+     chose to hold your kernel.
+
+  4. Mount the partition, copy your kernel and any other interesting files
+     to it, unmount.
+
+  5. Plug your SCSI disk into an HP-UX box and make sure you can access it
+     through a raw disk device (/dev/rdsk/your-disk).
+
+     NOTE!!! if you have a pa/linux cross-development environment on x86
+     Linux, you can perform these steps on that box instead of on HP-UX.
+     Details left to the reader however...
+
+  6. Change to the PALO directory, and build it if necessary. Then
+
+             ./palo -I \
+                  -b ./ipl \
+                  -c "5/vmlinux HOME=/ TERM=LINUX console=tty" \
+                  -k path/to/vmlinux \
+                  /dev/rdsk/your-disk
+
+     -k path/to/vmlinux designates a kernel to be stored along with the boot
+     loader in the "F0" partition. You can omit the kernel if you want,
+     since you'll be booting one from your ext2 partition instead. I like to
+     have a kernel there just in case the ext2 one is lost for some reason.
+     I call it my recovery kernel.
+
+     -c 5/vmlinux must be changed for your situation. The number, 5, is the
+     partition number of your ext2 partition as reported by fdisk, the same
+     number you use when you mounted the partition (e.g., "mount /dev/sdb5
+     /mnt"). "/vmlinux" is the path to your kernel executable within your
+     ext2 partition. The special partition number "0" is used to load the
+     "recovery" kernel from the "F0" partition.
+
+     -I tells palo to initialize the PALO boot parameters on the drive
+     rather than preserving any existing parameters.
+
+You now have a partitioned bootable disk, try it!
+
+There is no need to run palo when you change the kernel in your ext2
+partition because it is located dynamically by the PALO boot loader when you
+boot. However there are probably some tasks which will again require palo.
+
+Once you have a partitioned bootable disk, palo can be used to change the
+default command line or kernel or boot loader. The most common task is
+probably changing the "recovery" kernel:
+
+        ./palo -k path/to/vmlinux /dev/rdsk/your-disk
+
+or command line:
+
+        ./palo -c "new command line" /dev/rdsk/your-disk
+
+But hopefully you won't need to use palo very often.

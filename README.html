@@ -6,7 +6,8 @@
     <li> #2 support target is PA/Linux with kernel on sequential media such
 	 as tape or tftp/bootp (or CD-ROM??????)
     <li> #3 support target is PA/Linux kernel on HP-UX disk with
-	 second disk for PA/Linux file system
+	 second disk for PA/Linux file system.
+	 (NOTE this is currently impossible with the ELF32 compiler)
     <li> Not a support target: dual-boot HP-UX/Linux systems with
 	both Linux and HP-UX file systems on a single disk
     <li> Possibility: write mnttab into palo so you can boot with
@@ -116,12 +117,6 @@ partition which falls within the first 2G of the medium, in addition
 to having a "sequential" kernel, perhaps best seen as a recovery kernel,
 within the <b>F0</b> partition.
 
-<p><center><table width=80% border=2>
-<tr><th>Warning!  PALO can currently boot only from ext2 file systems
-using the default 1k block size, which you specify with <i>mke2fs</i>
-when you format the partition.
-</table>
-</center>
 
 <h2 align=center>Creating Bootable Media -- Sequential </h2>
 Sequential media such as tape and bootp are usually un-partitioned,
@@ -160,7 +155,7 @@ unfortunately until palinux is self-hosted, this requires access to
 both an x86 Linux box (could be some other type) and your HP development box.
 
 <ol>
-    <li>Plug your SCSI disk into your Linux box.  If you plug in to
+    <li>Plug your SCSI disk into your x86 Linux box.  If you plug in to
 	an already-running box rather than plugging then booting, use
 	a command like this to tell the Linux box about the drive you
 	plugged in:
@@ -179,14 +174,16 @@ both an x86 Linux box (could be some other type) and your HP development box.
 
     <p><li>Use <i>mke2fs</i> to initialize the file system on the
     ext2 partition you chose to hold your kernel.
-    <b><i>The PALO boot loader currently malfunctions if you use
-    a block size other than the default 1kbyte block.</i></b>
 
     <p><li>Mount the partition, copy your kernel and any other
     interesting files to it, unmount.
 
-    <p><li>Plug your SCSI disk into an HP box and make sure you
+    <p><li>Plug your SCSI disk into an HP-UX box and make sure you
     can access it through a raw disk device (/dev/rdsk/your-disk).
+    <p>
+    NOTE!!! if you have a pa/linux cross-development environment on
+    x86 Linux, you can perform these steps on that box instead of on HP-UX.
+    Details left to the reader however...
 
     <p><li>Change to the PALO directory, and build it if necessary.  Then
     <pre>

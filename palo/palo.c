@@ -17,7 +17,7 @@
 #include "palo.h"
 #include "bld_info.h"
 
-static const char Id[] = "$Id: palo.c,v 1.1 2000/03/08 01:28:08 bame Exp $";
+static const char Id[] = "$Id: palo.c,v 1.2 2000/03/09 00:29:53 bame Exp $";
 
 /* compute the sum of words in an 4-byte aligned region */
 int
@@ -368,6 +368,10 @@ main(int argc, char *argv[])
     int init = 0;
 
     assert(sizeof (struct firstblock) == 2048);
+    {
+	struct firstblock f;
+	assert((unsigned)&f.kern_offset - (unsigned)&f == 8);
+    }
 
     puts("palo version " PALOVERSION " built by " IPL_BLD_GUY "@"
 		IPL_BLD_HOST " at " IPL_BLD_DATE);
