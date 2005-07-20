@@ -1,7 +1,9 @@
-This package may be found in CVS on puffin.external.hp.com or perhaps
+This package may be found in CVS on cvs.parisc-linux.org or
 from pointers at www.parisc-linux.org
 
 Copyright:
 
 Copyright (c) Hewlett-Packard.  This software is licenced under
 the terms of the GNU General Public License.
+On Debian GNU/Linux systems, the complete text of the GNU General
+Public License can be found in `/usr/share/common-licenses/GPL'.

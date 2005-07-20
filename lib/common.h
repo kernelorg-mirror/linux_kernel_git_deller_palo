@@ -9,9 +9,9 @@
  */
 #include <stdarg.h>
 #include <asm/byteorder.h>
-#include <linux/genhd.h>
+#include "part.h"
 
-#define PALOVERSION "1.8"
+#define PALOVERSION "1.9"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
@@ -76,6 +76,7 @@ struct diskpartition
     unsigned length;
     unsigned char id;
 };
+
 
 #define MAXPARTS 16
 

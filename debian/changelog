@@ -1,3 +1,12 @@
+palo (1.9) unstable; urgency=low
+
+  * linux-kernel-headers is about to change which broke the palo
+    build, so removed lots of dependencies on copies and references
+    to linux header files, but added a dep on linux-kernel-headers.
+  * handled a couple of lintian complaints
+
+ -- Paul Bame <bame@fc.hp.com>  Wed, 20 Jul 2005 12:31:06 -0600
+
 palo (1.8) unstable; urgency=low
 
   * remove -fwritable-strings from palo/ipl Makefile since gcc will
