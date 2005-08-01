@@ -6,6 +6,16 @@
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
 #include <sys/types.h>
+
+/* Hack around debian's linux-kernel-headers. */
+#include <asm/types.h>
+typedef __u64 __le64;
+typedef __u64 __be64;
+typedef __u32 __le32;
+typedef __u32 __be32;
+typedef __u16 __le16;
+typedef __u16 __be16;
+
 #define _LINUX_TYPES_H
 #include "common.h"
 

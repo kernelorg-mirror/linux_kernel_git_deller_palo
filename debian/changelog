@@ -1,3 +1,9 @@
+palo (1.10) unstable; urgency=low
+
+  * Fix FTBFS with Debian's linux-kernel-headers.  Closes: #320284
+
+ -- LaMont Jones <lamont@debian.org>  Mon,  1 Aug 2005 15:14:40 -0600
+
 palo (1.9) unstable; urgency=low
 
   * linux-kernel-headers is about to change which broke the palo

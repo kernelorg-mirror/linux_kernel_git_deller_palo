@@ -11,7 +11,7 @@
 #include <asm/byteorder.h>
 #include "part.h"
 
-#define PALOVERSION "1.9"
+#define PALOVERSION "1.10"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
