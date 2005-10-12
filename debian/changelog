@@ -1,8 +1,9 @@
-palo (1.10) unstable; urgency=low
+palo (1.10) UNRELEASED; urgency=low
 
   * Fix FTBFS with Debian's linux-kernel-headers.  Closes: #320284
+  * commandline overflow error was lacking arguments.
 
- -- LaMont Jones <lamont@debian.org>  Mon,  1 Aug 2005 15:14:40 -0600
+ -- LaMont Jones <lamont@debian.org>  Wed, 12 Oct 2005 10:41:00 -0600
 
 palo (1.9) unstable; urgency=low
 
