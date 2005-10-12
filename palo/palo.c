@@ -838,7 +838,7 @@ main(int argc, char *argv[])
 	case 'c':
 	    commandline = optarg;
 	    if (strlen(commandline) > 127)
-		error(3);
+		error(3,127,strlen(commandline));
 	    break;
 	case 'e':
 	    if(strcmp(optarg, "2") == 0)
