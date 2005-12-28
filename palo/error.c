@@ -7,6 +7,7 @@
  */
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdlib.h>
 
 static char *errormessages[] = {
 	/* 0 */
