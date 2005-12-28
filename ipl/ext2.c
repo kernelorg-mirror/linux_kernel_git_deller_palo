@@ -13,6 +13,14 @@
  * This file has been ported from the DEC 32-bit Linux version
  * by David Mosberger (davidm@cs.arizona.edu).
  */
+
+/* The following defines are necessary to satisfy ext2_fs.h and
+ * things it pulls in.
+ */
+typedef unsigned int u32;
+typedef unsigned char u8;
+#define GFP_KERNEL     0
+
 #include <linux/stat.h>
 #include <linux/types.h>
 #include <linux/ext2_fs.h>
