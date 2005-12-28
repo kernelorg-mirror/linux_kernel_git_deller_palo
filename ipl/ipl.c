@@ -27,7 +27,7 @@ void flush_data_cache(char *start, size_t length)
     do
     {
 	asm volatile("fdc 0(%0)" : : "r" (start));
-	asm volatile("fic 0(%0)" : : "r" (start));
+	asm volatile("fic 0(%%sr0,%0)" : : "r" (start));
 	start += 16;
     } while (start < end);
     asm volatile("fdc 0(%0)" : : "r" (end));

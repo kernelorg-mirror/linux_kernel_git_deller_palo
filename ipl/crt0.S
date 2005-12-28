@@ -159,7 +159,7 @@ mmloop1:
 	ldo		-1(%arg2), %arg2
 	stb		%r19, 0(%arg0)
 	fdc		0(%arg0)
-	fic		0(%arg0)
+	fic		0(%sr0,%arg0)
 	ldo		1(%arg0), %arg0
 	cmpib,<>	-1, %arg2, mmloop1
 	nop
@@ -175,7 +175,7 @@ mmloop2:
 	ldo		-1(%arg2), %arg2
 	stb		%r19, 0(%arg0)
 	fdc		0(%arg0)
-	fic		0(%arg0)
+	fic		0(%sr0,%arg0)
 	ldo		-1(%arg0), %arg0
 	cmpib,<>	-1, %arg2, mmloop2
 	nop
