@@ -1,3 +1,15 @@
+palo (1.11) unstable; urgency=low
+
+  * Flush Instruction Cache insn now requires space register to be
+    specified. Previously it would assume %sr0.
+  * Fix include of ext2_fs.h by stubbing out some definitions it
+    requires. Patch from Richard Hirst. (closes: #336346)
+  * Fix FTBFS from previous version a different way. Checked that it
+    properly works on i386 and hppa. Patch from Andreas Jochens.
+    (closes: #320284)
+
+ -- Kyle McMartin <kyle@debian.org>  Wed, 28 Dec 2005 14:46:44 -0500
+
 palo (1.10) UNRELEASED; urgency=low
 
   * Fix FTBFS with Debian's linux-kernel-headers.  Closes: #320284
