@@ -8,10 +8,24 @@
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
 #include <stdarg.h>
+#include <byteswap.h>
 #include <asm/byteorder.h>
 #include "part.h"
 
-#define PALOVERSION "1.11"
+/* Newer versions of linux-kernel-headers provide a sanitized swab.h
+ * which uses GLIBC provided functionality, and dump the kernel provided
+ * ones. Include <byteswap.h> above, and provide compatibility #define's
+ * to work around this. 
+ */
+#ifndef __swab32
+#define __swab32(x)	bswap_32(x)
+#endif /* __swab32 */
+
+#ifndef __swab16
+#define __swab16(x)	bswap_16(x)
+#endif /* __swab16 */
+
+#define PALOVERSION "1.12"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048

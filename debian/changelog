@@ -1,3 +1,14 @@
+palo (1.12) unstable; urgency=low
+
+  * Work around differences in linux-kernel-headers between
+    Debian and Ubuntu. Test built on sid and dapper on hppa, and
+    sid/i386.
+  * Use userspace sanitized ext2_fs.h file from e2fsprogs, note, we still
+    need to include some kernel headers for per-arch types and endian
+    conversions.
+
+ -- Kyle McMartin <kyle@debian.org>  Mon,  2 Jan 2006 12:16:36 -0500
+
 palo (1.11) unstable; urgency=low
 
   * Flush Instruction Cache insn now requires space register to be

@@ -17,13 +17,14 @@
 /* The following defines are necessary to satisfy ext2_fs.h and
  * things it pulls in.
  */
-typedef unsigned int u32;
-typedef unsigned char u8;
-#define GFP_KERNEL     0
 
-#include <linux/stat.h>
+#include <asm/byteorder.h>	/* for le32_to_cpu et al */
+
 #include <linux/types.h>
-#include <linux/ext2_fs.h>
+
+#include <sys/stat.h>
+
+#include "ext2_fs.h"
 #include "bootloader.h"
 
 #define MAX_OPEN_FILES		5
