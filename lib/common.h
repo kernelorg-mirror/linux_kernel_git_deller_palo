@@ -17,6 +17,10 @@
  * ones. Include <byteswap.h> above, and provide compatibility #define's
  * to work around this. 
  */
+#ifndef __swab64
+#define __swab64(x)	bswap_64(x)
+#endif /* __swab64 */
+
 #ifndef __swab32
 #define __swab32(x)	bswap_32(x)
 #endif /* __swab32 */
@@ -25,7 +29,7 @@
 #define __swab16(x)	bswap_16(x)
 #endif /* __swab16 */
 
-#define PALOVERSION "1.12"
+#define PALOVERSION "1.13"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
