@@ -323,7 +323,7 @@ lookfor(int media, int target)
     float mediasize = fsize(media);
 
     targetptr = mmap(0, targetsize, PROT_READ, MAP_SHARED, target, 0);
-    if ((int) targetptr == -1)
+    if ((long) targetptr == -1)
     {
 	perror("mmap(targetptr)");
 	return -1;
@@ -712,8 +712,8 @@ main(int argc, char *argv[])
     assert(sizeof (struct firstblock) == 2048);
     {
 	struct firstblock f;
-	assert((unsigned)&f.kern32_offset - (unsigned)&f == 8);
-	assert((unsigned)&f.ipl_addr - (unsigned)&f == 0xf0);
+	assert((unsigned long)&f.kern32_offset - (unsigned long)&f == 8);
+	assert((unsigned long)&f.ipl_addr - (unsigned long)&f == 0xf0);
     }
 
     fputs("palo version " PALOVERSION " ", stdout);

@@ -2,8 +2,9 @@ palo (1.13) unstable; urgency=low
 
   * One more workaround for linux-kernel-headers differences: __swab64
     shows up on 64-bit machines on ubuntu.
+  * 64-bit pointer casting fixes.
 
- -- LaMont Jones <lamont@debian.org>  Thu,  5 Jan 2006 09:56:36 -0700
+ -- LaMont Jones <lamont@debian.org>  Thu,  5 Jan 2006 10:08:58 -0700
 
 palo (1.12) unstable; urgency=low
 
