@@ -7,6 +7,9 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
+
+#define  __KERNEL_STRICT_NAMES /* fixes build on SUSE 10 (kernel 2.6.1[2|3]) */
+
 #include <stdarg.h>
 #include <byteswap.h>
 #include <asm/byteorder.h>
