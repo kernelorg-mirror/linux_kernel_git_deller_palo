@@ -47,7 +47,7 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
     for (i = 0; i < eh.e_phnum; i++)
     {
 	struct elf32_phdr ep;
-	struct loadsegment *seg = &loadable->segment[loadable->n++];
+	struct loadsegment *seg;
 	unsigned start, end;
 
 	STRUCTREAD(fd, ep, __be32_to_cpu(eh.e_phoff) + i * sizeof ep);
@@ -56,7 +56,7 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
 
 	/* vaddr or paddr? */
 	start = __be32_to_cpu(ep.p_vaddr);
-	if (loadable->n == 1 || start < loadable->first)
+	if (loadable->first == 0 || start < loadable->first)
 	{
 	    loadable->first = start;
 	}
@@ -64,9 +64,10 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
 	if (end > last)
 	    last = end;
 
+	seg = &loadable->segment[loadable->n++];
 	seg->offset = __be32_to_cpu(ep.p_offset);
 
-	if (loadable->n == 1 || seg->offset < loadable->offset0)
+	if (loadable->offset0 == 0 || seg->offset < loadable->offset0)
 	{
 	    loadable->offset0 = seg->offset;
 	}

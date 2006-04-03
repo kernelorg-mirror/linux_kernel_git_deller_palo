@@ -29,7 +29,10 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 
 	t = target + (seg->mem - loadable->first);
 	memset(t, 0, seg->length + seg->zeros);
-	n = seekread(fd, t, seg->length, seg->offset);
+	if (seg->length)
+		n = seekread(fd, t, seg->length, seg->offset);
+	else
+		n = 0;
 
 	if (0) printf("loaded segment read %d/%d bytes at %p first word is %x\r\n",
 		n, seg->length, t, ((unsigned *)t)[0]);

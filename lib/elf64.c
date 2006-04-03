@@ -86,11 +86,9 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 	if (__be32_to_cpu(ep.p_type) != PT_LOAD)
 	    continue;
 
-	seg = &loadable->segment[loadable->n++];
-
 	/* vaddr or paddr? HP-UX kernel elf seems to use vaddr */
 	start = addr32(ep.p_vaddr);
-	if (loadable->n == 1 || start < loadable->first)
+	if (loadable->first == 0 || start < loadable->first)
 	{
 	    loadable->first = start;
 	}
@@ -98,9 +96,10 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 	if (end > last)
 	    last = end;
 
+	seg = &loadable->segment[loadable->n++];
 	seg->offset = addr32(ep.p_offset);
 
-	if (loadable->n == 1 || seg->offset < loadable->offset0)
+	if (loadable->offset0 == 0 || seg->offset < loadable->offset0)
 	{
 	    loadable->offset0 = seg->offset;
 	}

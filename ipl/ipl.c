@@ -161,7 +161,6 @@ load_kernel(int fd, unsigned *entryp, int *wide)
 		i, loadable.segment[i].mem, loadable.segment[i].length,
 		loadable.segment[i].offset);
     }
-    loadable.first =  PHYS(loadable.first);
 
     if (!load_loadable((char *)loadable.first, fd, &loadable))
     {
