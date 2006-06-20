@@ -618,7 +618,7 @@ do_randomaccess(int init, int media, int kernel32, int kernel64,
     {
 	unsigned end = f0start + f0length;
 
-	fprintf(stderr, "palo -U doesn't work yet\n"); exit(2);
+	fprintf(stderr, "palo -U on unformatted (non-ext2) palo partitions doesn't work yet\n"); exit(2);
 #if 0
 
 	/* make sure we have a good bootloader on there now */
