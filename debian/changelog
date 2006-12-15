@@ -3,6 +3,10 @@ palo (1.15) UNRELEASED; urgency=low
   [Kyle McMartin]
   * Make the -U on an unformatted volume message slightly more helpful.
 
+  [Matthew Wilcox]
+  * Increase allowed size from 20MB to 800MB when creating lifimage files
+    to be netbooted.
+
  -- Kyle McMartin <kyle@debian.org>  Tue, 20 Jun 2006 15:12:19 -0400
 
 palo (1.14) unstable; urgency=low

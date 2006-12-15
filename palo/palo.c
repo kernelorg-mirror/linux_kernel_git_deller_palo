@@ -271,7 +271,7 @@ do_sequential(int media, int kernel32, int kernel64,
     struct firstblock f;
     /* always load IPL at second 2k block on sequential media */
     int where = 1 * FW_BLOCKSIZE;
-    unsigned end = 20 * 1024 * 1024;
+    unsigned end = 800 * 1024 * 1024;
 
     /* must have a boot loader for initialization */
     assert(bootloader != -1);
