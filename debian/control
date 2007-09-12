@@ -5,6 +5,8 @@ Maintainer: Paul Bame <bame@debian.org>
 Uploaders: LaMont Jones <lamont@debian.org>, Kyle McMartin <kyle@debian.org>
 Build-Depends: debhelper (>= 5)
 Standards-Version: 3.6.1.0
+XS-Vcs-Browser: http://git.parisc-linux.org/git/palo.git
+XS-Vcs-Git: git://git.parisc-linux.org/git/palo.git
 
 Package: palo
 Architecture: any
