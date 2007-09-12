@@ -83,6 +83,8 @@ iplboot:	makeipl makepalo ipl/iplelf
 	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
+	# We intentionally don't remove iplboot here so that the file
+	# is available for cross-installation.
 	rm -f lifimage palo.8.gz changelog.gz
 	cd ipl && make clean
 	cd palo && make clean

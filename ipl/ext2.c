@@ -18,11 +18,8 @@
  * things it pulls in.
  */
 
-#include <asm/byteorder.h>	/* for le32_to_cpu et al */
-
-#include <linux/types.h>
-
 #include <sys/stat.h>
+#include <linux/types.h>
 
 #include "ext2_fs.h"
 #include "bootloader.h"
