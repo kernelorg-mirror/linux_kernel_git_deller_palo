@@ -4,7 +4,10 @@ palo (1.16) UNRELEASED; urgency=low
   * Increase allowed size from 20MB to 800MB when creating lifimage files
     to be netbooted.
 
- -- Kyle McMartin <kyle@debian.org>  Tue, 20 Jun 2006 15:12:19 -0400
+  [ Kyle McMartin ]
+  * Fix FTBFS on ia64... useful macros were undefined in userspace.
+
+ -- Kyle McMartin <kyle@debian.org>  Mon, 26 Nov 2007 17:09:38 -0500
 
 palo (1.15) unstable; urgency=low
 
