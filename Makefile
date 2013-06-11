@@ -35,6 +35,8 @@ export PA
 # do that and I'm not sure the kernel's very good at it right now either.
 #
 NFSROOT = 10.10.10.2
+# NFSROOT = 10.10.10.2:/tftpboot/nfsroot
+
 
 ROOT=root=/dev/sda1
 
