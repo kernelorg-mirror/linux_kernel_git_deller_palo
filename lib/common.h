@@ -33,7 +33,7 @@
 #define __swab16(x)	bswap_16(x)
 #endif /* __swab16 */
 
-#define PALOVERSION "1.14"
+#define PALOVERSION "1.90"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
