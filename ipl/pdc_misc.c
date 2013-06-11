@@ -23,6 +23,10 @@
 #define HPHW_A_DIRECT 5
 #define MUX_SVERSION 0x0d
 
+#define F_EXTEND(x) ((unsigned long)((x) | (0xffffffff00000000ULL)))
+#define COMMAND_GLOBAL  F_EXTEND(0xfffe0030)
+#define CMD_RESET       5	/* reset any module */
+
 void die(const char *s)
 {
     puts(s);
@@ -348,4 +352,28 @@ pdc_read_conspath(unsigned char *memaddr)
 	return pdc_result[0];		/* count */
     }
     return r;				/* r < 0; error */
+}
+
+static inline void gsc_writel(unsigned int val, unsigned long addr)
+{
+        __asm__ __volatile__(
+        "       stwas   %0,0(%1)\n"
+        : :  "r" (val), "r" (addr) );
+}
+
+int
+pdc_do_reset(void)
+{
+    printf("Resetting machine.\n");
+
+    /* reset the machine - this call will most likely not return. */
+    firmware_call(mem_pdc, PDC_BROADCAST_RESET, PDC_DO_RESET);
+
+    /* Nope...box should reset with just CMD_RESET now */
+    gsc_writel(CMD_RESET, COMMAND_GLOBAL);
+
+    /* Wait for RESET to lay us to rest. */
+    while (1) /* wait */;
+
+    return -1;
 }

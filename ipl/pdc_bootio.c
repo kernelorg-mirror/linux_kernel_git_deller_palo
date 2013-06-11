@@ -62,7 +62,7 @@ static int pdc_bootdev_read(int fd,
 	    if ((count = pdc_iodc_bootin(devaddr, dest, nseek)) < 0)
 	    {
 	        die("pdc_iodc_bootin() died during seekread\r\n");
-		while(1);
+		pdc_do_reset();
 	    }
 	    devaddr += count;
 	}

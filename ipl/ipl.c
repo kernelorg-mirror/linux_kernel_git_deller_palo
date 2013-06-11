@@ -331,6 +331,7 @@ interact(char *commandline, int *ok)
 	    "'b'    boot with this command line\n"
 	    "'r'    restore command line\n"
 	    "'l'    list dir\n"
+	    "'x'    reset and reboot machine\n"
 	    "? ");
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
@@ -355,6 +356,9 @@ interact(char *commandline, int *ok)
 	    ls(argv[0]);
 	    continue;
 	}
+
+	if (numbuf[0] == 'x')
+	    pdc_do_reset();
 
 	editfield = parse_number(numbuf, &p);
 
