@@ -9,14 +9,27 @@ INCLUDES=bootloader.h common.h load.h
 
 ###############{
 
-MACHINE	:= $(subst 64,,$(shell uname -m))
+# cc-cross-prefix
+# Usage: CROSS_COMPILE := $(call cc-cross-prefix, m68k-linux-gnu- m68k-linux-)
+# Return first prefix where a prefix$(CC) is found in PATH.
+# If no $(CC) found in PATH with listed prefixes return nothing
+cc-cross-prefix =  \
+	$(word 1, $(foreach c,$(1),                                   \
+		$(shell set -e;                                       \
+		if (which $(strip $(c))gcc) > /dev/null 2>&1 ; then   \
+			echo $(c);                                    \
+		fi)))
 
-ifneq (${MACHINE},parisc)
 # cross compilation
-CC	= hppa-linux-gcc
-LD	= hppa-linux-ld
-AR	= hppa-linux-ar
-endif
+CC_ARCHES = hppa hppa1.1
+CC_SUFFIXES = linux linux-gnu unknown-linux-gnu
+CROSS_COMPILE := $(call cc-cross-prefix, \
+	$(foreach a,$(CC_ARCHES), \
+	$(foreach s,$(CC_SUFFIXES),$(a)-$(s)-)))
+
+CC	= ${CROSS_COMPILE}gcc
+AR	= ${CROSS_COMPILE}ar
+LD	= ld
 
 # Source sharing with palo
 VPATH=../lib:.
