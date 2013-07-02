@@ -35,8 +35,9 @@ puts(const char *s)
 
     while ((nuline = strchr(s, '\n')) != NULL)
     {
-	pdc_iodc_cout(s, nuline - s + 1);
-	pdc_iodc_cout("\r", 1);
+	if (nuline != s)
+		pdc_iodc_cout(s, nuline - s);
+	pdc_iodc_cout("\r\n", 2);
 	s = nuline + 1;
     }
     if (*s != '\0')
