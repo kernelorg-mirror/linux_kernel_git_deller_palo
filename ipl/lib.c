@@ -304,9 +304,11 @@ char * strncpy(char * dest,const char *src,size_t count)
  */
 char * strchr(const char * s, int c)
 {
-	for(; *s != (char) c; ++s)
+	while (*s != (char)c) {
 		if (*s == '\0')
 			return NULL;
+		++s;
+	}
 	return (char *) s;
 }
 /* $Id: lib.c,v 1.3 2000/07/12 21:20:50 bame Exp $ */
