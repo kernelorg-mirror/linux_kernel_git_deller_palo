@@ -1,3 +1,14 @@
+palo (1.90) unstable; urgency=low
+
+  [Helge Deller]
+  * Add possibility to load gzip compressed vmlinuz file
+  * Add boot menu option "x" to reset/reboot the machine.
+  * new palo source repository at:
+    http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+  * Lots of other small bug fixes.
+
+ -- Helge Deller <deller@gmx.de> Tue, 02 Jul 2013 21:22:36 +0200
+
 palo (1.16) UNRELEASED; urgency=low
 
   [Matthew Wilcox]
