@@ -81,7 +81,9 @@ fix_bootloader(int out, int bootloader)
 	error(5, loadable.size);
 
     /* load the boot loader into RAM */
-    blimage = (void *)calloc(1, MAXBLSIZE);
+    /* WORKAROUND: since the ELF32 value of p_memsz of the iplelf binary
+     * is wrong, just use 5 times more memory here to avoid a segfault. */
+    blimage = (void *)malloc(5*MAXBLSIZE);
     assert(blimage != NULL);
     if (!load_loadable(blimage, bootloader, &loadable))
 	error(13);
