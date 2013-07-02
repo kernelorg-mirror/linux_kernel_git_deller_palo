@@ -32,12 +32,24 @@ char *malloc_aligned(int nbytes, int align)
     /* align */
     __free = (char *)(((unsigned)__free) & ~(align - 1));
 
+    if (0) printf("malloc_aligned(%d) = %x\n", nbytes, (unsigned) __free);
+
     return __free;
 }
 
-char *malloc(int nbytes)
+void *malloc(size_t nbytes)
 {
     return malloc_aligned(nbytes, 8);
+}
+
+void mark (void **ptr)
+{
+    *ptr = (void *) __free;
+}
+
+void release (void *ptr)
+{
+    __free = (char *) ptr;
 }
 
 void malloc_init(char *free)

@@ -68,7 +68,9 @@ void ext2_close(int fd);
 /* lib.c */
 void blockprint(int zero_offset, char *buf, int nbytes);
 char *malloc_aligned(int nbytes, int align);
-char *malloc(int nbytes);
+void *malloc(size_t nbytes);
+void mark(void **ptr);
+void release(void *ptr);
 void malloc_init(char *first);
 char *strpbrk(const char *cs, const char *ct);
 size_t strspn(const char *s, const char *accept);
@@ -100,5 +102,10 @@ int printf(const char *fmt, ...);
 
 /* offset.c */
 int offset_open(int otherfd, int offset, int length);
+
+/* crt0.S */
+typedef struct { unsigned save[32]; } jmp_buf;
+int setjmp(jmp_buf env);
+void longjmp(jmp_buf env, int val);
 
 /* $Id: bootloader.h,v 1.6.2.2 2001/06/13 03:13:15 bame Exp $ */

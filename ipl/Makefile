@@ -1,5 +1,5 @@
 CFILES=\
-	byteio.c      elf64.c	    ipl.c	  offset.c      \
+	byteio.c      elf64.c	    ipl.c	  offset.c      gzip.c \
 	diskpart.c    ext2.c	    lib.c	  pdc_bootio.c  vsprintf.c \
 	elf32.c	      fileio.c	    load.c	  pdc_cons.c	pdc_misc.c
 
@@ -28,13 +28,13 @@ CROSS_COMPILE := $(call cc-cross-prefix, \
 	$(foreach s,$(CC_SUFFIXES),$(a)-$(s)-)))
 
 CC	= ${CROSS_COMPILE}gcc
-AR	= ${CROSS_COMPILE}ar
+AR	= ar
 LD	= ld
 
 # Source sharing with palo
 VPATH=../lib:.
 
-CFLAGS	= -I. -I../lib -I../include -O2 -mdisable-fpregs -Wall
+CFLAGS	= -DIPL_LOADER -I. -I../lib -I../include -O2 -mdisable-fpregs -Wall
 LDFLAGS  = -N --section-start .init=0x60000 -e '$$START$$'
 
 all:	iplelf

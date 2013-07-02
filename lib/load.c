@@ -10,10 +10,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#undef USE_FAST_LOAD
-
-#ifndef USE_FAST_LOAD
-
 int load_loadable(char *target, int fd, struct loadable *loadable)
 {
     int i;
@@ -29,8 +25,13 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
 
 	t = target + (seg->mem - loadable->first);
 	memset(t, 0, seg->length + seg->zeros);
-	if (seg->length)
-		n = seekread(fd, t, seg->length, seg->offset);
+	if (seg->length) {
+		if (loadable->uncompressed_size) {
+			n = seg->length;
+			memcpy(t, &loadable->uncompressed_data[seg->offset], n);
+		} else
+			n = seekread(fd, t, seg->length, seg->offset);
+	}
 	else
 		n = 0;
 
@@ -48,38 +49,12 @@ int load_loadable(char *target, int fd, struct loadable *loadable)
     return 1;
 }
 
-#else
-
-int load_loadable(char *target, int fd, struct loadable *loadable)
-{
-    int i, n;
-
-#error this code is broken
-    if (1) printf("(fast)load_loadable(%p, %d, %p), nsegs = %d\r\n",
-	target, fd, loadable, loadable->n);
-
-    memset(target, 0, loadable->size);
-    n = seekread(fd, target, loadable->size, loadable->offset0);
-    if (1) printf("Loaded %d bytes at 0x%p\r\n", n, target);
-
-    if (n != loadable->size)
-    {
-	printf("ERROR: executable read() failed\r\n");
-	return 0;
-    }
-
-    return 1;
-}
-#endif
-
-extern int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide);
-extern int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide);
-
 typedef int (*prepfn_t)(int fd, struct loadable *loadable, int *wide);
 
 static prepfn_t prepfn[] = {
     prepare_ELF32_loadable,
     prepare_ELF64_loadable,
+    prepare_GZIP_loadable,
     0
 };
 

@@ -16,6 +16,13 @@
 #include <asm/byteorder.h>
 #include "part.h"
 
+#if defined(IPL_LOADER)
+void *pa_memcpy(void *dest, const void *src, unsigned n);
+#else
+# include <string.h>
+# define pa_memcpy memcpy
+#endif
+
 /* Newer versions of linux-kernel-headers provide a sanitized swab.h
  * which uses GLIBC provided functionality, and dump the kernel provided
  * ones. Include <byteswap.h> above, and provide compatibility #define's
@@ -70,7 +77,9 @@ struct firstblock
     int      rd_sz;		/* # bytes in ramdisk */
     char cmdline[128];		/* Up to 127 bytes of text plus a \0 */
 
-    unsigned char pad1[0xf0 - 8 - 7 * sizeof (int) - 128];
+    unsigned char pad1[0xf0 - 8 - 9 * sizeof (int) - 128];
+    int      kern32_native_sz;	/* 32bit kernel: uncompressed file size */
+    int      kern64_native_sz;	/* 64bit kernel: uncompressed file size */
     unsigned int flags;
     int	     kern64_offset;
     int      kern64_sz;
@@ -105,6 +114,11 @@ struct diskpartition
 int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr);
 #define STRUCTWRITE(f, data, where) seekwrite((f), (char *)&data, sizeof data, (where))
 #define STRUCTREAD(f, data, where) seekread((f), (char *)&data, sizeof data, (where))
+#define GZIP_STRUCTREAD(loadable, f, data, where)			\
+	(loadable->uncompressed_data) ?					\
+		( pa_memcpy(&data, &loadable->uncompressed_data[where], sizeof data), (sizeof data) )  \
+	: 								\
+		seekread((f), (char *)&data, sizeof data, (where))
 
 /* diskpart.c */
 extern int is_extended(int id);

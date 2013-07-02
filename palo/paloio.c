@@ -82,7 +82,7 @@ seekread(int fd, char *buf, unsigned size, unsigned where)
 {
     off_t off;
     int r = 0;
-    if (0) printf("seekread(%d, %p, %x, %x)\n", fd, buf, size, where);
+    if (0) printf("seekread(%d, %p, %x, %d)\n", fd, buf, size, where);
 
     if (where & 0x80000000)
     {

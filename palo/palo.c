@@ -61,6 +61,7 @@ fb_init(struct firstblock *f)
     f->lifmagic0 = 0x80;
     f->lifmagic1 = 0x00;
     f->rd_sz = f->kern32_sz = f->kern64_sz = 0;
+    f->kern32_native_sz = f->kern64_native_sz = 0;
     f->rd_offset = f->kern32_offset = f->kern64_offset = 0;
     strcpy(f->palomagic, PALOMAGIC);
     f->version = PALOHDRVERSION;
@@ -142,9 +143,9 @@ check_bootloader(int media, int line)
     }
 
 #if 1
-    printf(" ko 0x%x ksz %d k64o 0x%x k64sz %d rdo %d rdsz %d\n<%s>\n",
-	B32(f.kern32_offset), B32(f.kern32_sz),
-	B32(f.kern64_offset), B32(f.kern64_sz),
+    printf(" ko 0x%x ksz %d knsz %d k64o 0x%x k64sz %d k64nsz %d rdo %d rdsz %d\n<%s>\n",
+	B32(f.kern32_offset), B32(f.kern32_sz), B32(f.kern32_native_sz),
+	B32(f.kern64_offset), B32(f.kern64_sz), B32(f.kern64_native_sz),
 	B32(f.rd_offset), B32(f.rd_sz),
 	f.cmdline);
 #endif
@@ -218,11 +219,12 @@ write_bootloader(int media, int bootloader,
 
 unsigned
 write_kernel32(int media, int kernel, unsigned where, unsigned end,
-	struct firstblock *f)
+	struct firstblock *f, int native_size)
 {
     /* always allow max size boot loader */
     f->kern32_offset = __cpu_to_be32(where);
     f->kern32_sz = __cpu_to_be32(fsize(kernel));
+    f->kern32_native_sz = __cpu_to_be32(native_size);
 
     if (B32(f->kern32_sz) + where >= end)
 	error(14, "32-bit-kernel");
@@ -232,11 +234,12 @@ write_kernel32(int media, int kernel, unsigned where, unsigned end,
 
 unsigned
 write_kernel64(int media, int kernel, unsigned where, unsigned end,
-	struct firstblock *f)
+	struct firstblock *f, int native_size)
 {
     /* always allow max size boot loader */
     f->kern64_offset = __cpu_to_be32(where);
     f->kern64_sz = __cpu_to_be32(fsize(kernel));
+    f->kern64_native_sz = __cpu_to_be32(native_size);
 
     if (B32(f->kern64_sz) + where >= end)
 	error(14, "64-bit-kernel");
@@ -266,7 +269,8 @@ write_ramdisk(int media, int rd, unsigned where, unsigned end,
 /* commandline will fit given size in fixed_pm. */
 void
 do_sequential(int media, int kernel32, int kernel64,
-	const char *commandline, int bootloader, int ramdisk)
+	const char *commandline, int bootloader, int ramdisk,
+	int kern32_nsz, int kern64_nsz)
 {
     struct firstblock f;
     /* always load IPL at second 2k block on sequential media */
@@ -284,13 +288,13 @@ do_sequential(int media, int kernel32, int kernel64,
     where = write_bootloader(media, bootloader, where, end, &f);
 
     if (kernel32 != -1)
-	where = write_kernel32(media, kernel32, where, end, &f);
+	where = write_kernel32(media, kernel32, where, end, &f, kern32_nsz);
 
     /* write some padding to the 2k boundary */
     where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
 
     if (kernel64 != -1)
-	where = write_kernel64(media, kernel64, where, end, &f);
+	where = write_kernel64(media, kernel64, where, end, &f, kern64_nsz);
 
     /* write some padding to the 2k boundary */
     where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
@@ -365,7 +369,8 @@ lookfor(int media, int target)
  */
 void
 do_cdrom(int media, int kernel32, int kernel64,
-	const char *commandline, int bootloader, int ramdisk)
+	const char *commandline, int bootloader, int ramdisk,
+	int kern32_nsz, int kern64_nsz)
 {
     struct firstblock f;
     /* always load IPL at second 2k block on sequential media */
@@ -410,10 +415,10 @@ do_cdrom(int media, int kernel32, int kernel64,
 
     /* Overwrite the kernel because write_kernel() is easy to use */
     if (kernel32 != -1)
-    	write_kernel32(media, kernel32, kernel32_offset, end, &f);
+    	write_kernel32(media, kernel32, kernel32_offset, end, &f, kern32_nsz);
 
     if (kernel64 != -1)
-	write_kernel64(media, kernel64, kernel64_offset, end, &f);
+	write_kernel64(media, kernel64, kernel64_offset, end, &f, kern64_nsz);
 
     if (ramdisk != -1)
     {
@@ -546,7 +551,7 @@ do_formatted(int init, int media, const char *medianame, int partition,
 void
 do_randomaccess(int init, int media, int kernel32, int kernel64,
 	const char *commandline, int bootloader, int ramdisk,
-	unsigned f0start, unsigned f0length)
+	unsigned f0start, unsigned f0length, int kern32_nsz, int kern64_nsz)
 {
     struct firstblock f;
     int bstart = 0;
@@ -581,7 +586,7 @@ do_randomaccess(int init, int media, int kernel32, int kernel64,
 	if (kernel32 != -1)
 	{
 	    unsigned p, ksize;
-	    p = write_kernel32(media, kernel32, where, end, &f);
+	    p = write_kernel32(media, kernel32, where, end, &f, kern32_nsz);
 
 	    ksize = p - where;
 
@@ -595,7 +600,7 @@ do_randomaccess(int init, int media, int kernel32, int kernel64,
 	if (kernel64 != -1)
 	{
 	    unsigned p, ksize;
-	    p = write_kernel64(media, kernel64, where, end, &f);
+	    p = write_kernel64(media, kernel64, where, end, &f, kern64_nsz);
 
 	    ksize = p - where;
 
@@ -692,6 +697,7 @@ main(int argc, char *argv[])
     int bootloader = -1;
     int kernel32 = -1;
     int kernel64 = -1;
+    int kern32_nsz = 0, kern64_nsz = 0;
     int fd;
     struct loadable loadable;
     int wide;
@@ -823,10 +829,13 @@ main(int argc, char *argv[])
 	    if ((wide && kernel64 != -1) || (!wide && kernel32 != -1))
 	        error(17, optarg);
 	    lseek(fd, 0, SEEK_SET); /* rewind */
-	    if (wide)
+	    if (wide) {
 	        kernel64 = fd;
-	    else
+		kern64_nsz = loadable.uncompressed_size;
+	    } else {
 	        kernel32 = fd;
+		kern32_nsz = loadable.uncompressed_size;
+	    }
 	    break;
 	case 'r':
 	    if ((ramdisk = open(optarg, O_RDONLY)) == -1)
@@ -877,12 +886,13 @@ main(int argc, char *argv[])
     switch (mediatype)
     {
     case SEQUENTIAL:
-	if ((media = open(medianame, O_RDWR|O_CREAT, 0666)) == -1)
+	if ((media = open(medianame, O_RDWR|O_CREAT|O_TRUNC, 0666)) == -1)
 	{
 	    perror(medianame);
 	    return 2;
 	}
-	do_sequential(media, kernel32, kernel64, commandline, bootloader, ramdisk);
+	do_sequential(media, kernel32, kernel64, commandline, bootloader,
+			ramdisk, kern32_nsz, kern64_nsz);
 	break;
     case PARTITIONED:
     {
@@ -940,7 +950,8 @@ main(int argc, char *argv[])
 	    } else
 		do_randomaccess(init, media, kernel32, kernel64, commandline,
 				bootloader, ramdisk, ptab[f0].start * 512,
-				ptab[f0].length * 512);
+				ptab[f0].length * 512,
+				kern32_nsz, kern64_nsz);
 	}
 	break;
     case CDROM:
@@ -949,7 +960,8 @@ main(int argc, char *argv[])
 	    perror(medianame);
 	    return 2;
 	}
-	do_cdrom(media, kernel32, kernel64, commandline, bootloader, ramdisk);
+	do_cdrom(media, kernel32, kernel64, commandline, bootloader, ramdisk,
+		kern32_nsz, kern64_nsz);
 	break;
     }
 

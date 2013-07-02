@@ -20,6 +20,8 @@ struct loadable
     unsigned entry;			/* entry point address */
     unsigned first;			/* lowest address */
     unsigned size;			/* size, not including BSS */
+    unsigned uncompressed_size;		/* if compressed: real file size */
+    char *uncompressed_data;		/* real (uncompressed) file data */
     int n;				/* # valid segs below */
     struct loadsegment segment[10];	/* up to 10 segments */
 };
@@ -31,3 +33,8 @@ struct loadable
 /* load.c */
 int load_loadable(char *target, int fd, struct loadable *loadable);
 int prepare_loadable(int fd, struct loadable *loadable, int *wide);
+
+int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide);
+int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide);
+int prepare_GZIP_loadable(int fd, struct loadable *loadable, int *wide);
+

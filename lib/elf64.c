@@ -54,7 +54,7 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 
     *wide = 1;
 
-    STRUCTREAD(fd, eh, 0);
+    GZIP_STRUCTREAD(loadable, fd, eh, 0);
 
     if (eh.e_ident[EI_MAG0] != ELFMAG0 ||
 	eh.e_ident[EI_MAG1] != ELFMAG1 ||
@@ -82,7 +82,7 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 	struct loadsegment *seg;
 	uint32_t start, end;
 
-	STRUCTREAD(fd, ep, addr32(eh.e_phoff) + i * sizeof ep);
+	GZIP_STRUCTREAD(loadable, fd, ep, addr32(eh.e_phoff) + i * sizeof ep);
 	if (__be32_to_cpu(ep.p_type) != PT_LOAD)
 	    continue;
 

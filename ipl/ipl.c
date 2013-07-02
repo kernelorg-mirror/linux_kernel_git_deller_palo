@@ -443,9 +443,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     else
     {
         if (f.kern32_sz > 0)
-	    printf("    0/vmlinux32 %d bytes @ 0x%x\n", f.kern32_sz, f.kern32_offset);
+	    printf("    0/vmlinux32 %d(%d) bytes @ 0x%x\n", f.kern32_sz, f.kern32_native_sz, f.kern32_offset);
         if (f.kern64_sz > 0)
-	    printf("    0/vmlinux64 %d bytes @ 0x%x\n", f.kern64_sz, f.kern64_offset);
+	    printf("    0/vmlinux64 %d(%d) bytes @ 0x%x\n", f.kern64_sz, f.kern64_native_sz, f.kern64_offset);
     }
 
     if (f.rd_sz > 0)

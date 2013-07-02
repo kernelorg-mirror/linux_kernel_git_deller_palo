@@ -1,6 +1,6 @@
 CFILES=\
 	diskpart.c    elf64.c	    load.c	  paloio.c      \
-	elf32.c	      error.c	    palo.c
+	elf32.c	      error.c	    gzip.c	  palo.c
 
 OFILES=$(CFILES:.c=.o)
 
@@ -20,7 +20,7 @@ endif
 # LDFLAGS=-Wl,-Bstatic 
 LDFLAGS=
 
-OFILES2=mkbootable.o elf64.o load.o paloio.o elf32.o error.o
+OFILES2=mkbootable.o elf64.o load.o paloio.o elf32.o error.o gzip.o
 
 # Source sharing with ipl
 VPATH=../lib:.
