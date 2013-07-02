@@ -1,7 +1,7 @@
 Source: palo
 Section: admin
 Priority: optional
-Maintainer: Paul Bame <bame@debian.org>
+Maintainer: Helge Deller <deller@gmx.de>
 Uploaders: LaMont Jones <lamont@debian.org>, Kyle McMartin <kyle@debian.org>
 Build-Depends: debhelper (>= 5)
 Standards-Version: 3.6.1.0
