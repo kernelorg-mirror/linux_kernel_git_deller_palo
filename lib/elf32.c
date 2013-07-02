@@ -73,6 +73,7 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
 	}
 	seg->length = __be32_to_cpu(ep.p_filesz);
 	seg->mem = start;
+	/* XXX: it seems the zeros count calculation is wrong, e.g. when building iplboot */
 	seg->zeros = __be32_to_cpu(ep.p_memsz) - __be32_to_cpu(ep.p_filesz);
     }
 
