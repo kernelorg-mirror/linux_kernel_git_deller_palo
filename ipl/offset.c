@@ -20,11 +20,13 @@ static int offset_read(int fd, char *buf, unsigned count, unsigned devaddr)
 {
     struct offsets *o = &ofd[fd];
 
-     if (Debug) printf("offset_read(%d, 0x%p, %d, %d)\r\n",
+    if (Debug) printf("offset_read(%d, 0x%p, %d, %d)\r\n",
 		    fd, buf, count, devaddr);
 
-    /* LATER -- truncate 'count' according to max device size */
-    if (o->length > 0 && devaddr + count > o->length)
+    /* truncate 'count' according to max device/file size */
+    if (o->length > 0 && devaddr < o->length && devaddr + count > o->length)
+	count = o->length - devaddr;
+    else if (o->length > 0 && devaddr + count > o->length)
     {
 	printf("offset_read(%d, 0x%p, %d, %d) can't seek past %d\r\n",
 			fd, buf, count, devaddr, o->length);
