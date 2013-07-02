@@ -204,7 +204,10 @@ int prepare_GZIP_loadable(int fd, struct loadable *loadable, int *wide)
     loadable->uncompressed_size = bytes_len;
     loadable->uncompressed_data = outptr;
 
-    printf("\nGZIP compressed file size = %lu\n", bytes_len);
+    if (0)
+	printf("\nGZIP compressed file size = %lu\n", bytes_len);
+    else
+	printf("\n");
 
     /* try to detect real 32 or 64bit kernel now */
     i = prepare_ELF32_loadable(fd, loadable, wide);
