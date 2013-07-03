@@ -87,17 +87,17 @@ iplboot:	makeipl makepalo ipl/iplelf
 clean:
 	# We intentionally don't remove iplboot here so that the file
 	# is available for cross-installation.
-	rm -f lifimage palo.8.gz changelog.gz
+	rm -f lifimage palo.8.gz changelog.gz palo.tgz
 	cd ipl && make clean
 	cd palo && make clean
 
 realclean:
-	rm -f iplboot lifimage palo.8.gz changelog.gz
+	rm -f iplboot lifimage palo.8.gz changelog.gz README palo.tgz
 	cd ipl && make clean
 	cd palo && make clean
 
 distclean:
-	rm -f lifimage palo.8.gz changelog.gz
+	rm -f lifimage palo.8.gz changelog.gz README palo.tgz
 	cd ipl && make distclean
 	cd palo && make distclean
 
@@ -130,4 +130,11 @@ uninstall:
 	${RM} -rf ${DESTDIR}/sbin/palo
 	${RM} -rf ${DESTDIR}/usr/share/palo
 	${RM} -rf ${DESTDIR}/usr/share/man/man8/palo.8.gz
+
+palo.tgz:
+	tar cvfz palo.tgz *
+
+# Build RPM source and binary package
+palo.rpm:
+	rm -f palo.tgz && make palo.tgz && rpmbuild -ta palo.tgz
 
