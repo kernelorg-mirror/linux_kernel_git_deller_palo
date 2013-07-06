@@ -40,7 +40,7 @@ void *pa_memcpy(void *dest, const void *src, unsigned n);
 #define __swab16(x)	bswap_16(x)
 #endif /* __swab16 */
 
-#define PALOVERSION "1.90"
+#define PALOVERSION "1.91"
 
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048

@@ -1,3 +1,13 @@
+palo (1.91) unstable; urgency=low
+
+  [Helge Deller]
+  * added spec-file for RPM
+  * removed debugging infos
+  * added overflow checks
+  * made myself maintainer of this package
+
+ -- Helge Deller <deller@gmx.de>  Sat, 06 Jul 2013 22:08:05 +0200
+
 palo (1.90) unstable; urgency=low
 
   [Helge Deller]

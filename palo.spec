@@ -1,5 +1,5 @@
 Name:		palo
-Version:	1.90
+Version:	1.91
 Release:	1%{?dist}
 Summary:	PALO - PA-RISC Boot Loader
 Packager:       Helge Deller <deller@gmx.de>
