@@ -294,27 +294,31 @@ pdc_iodc_cin(char *buf, int size)
 void
 pdc_iodc_cout(const char *s, int size)
 {
-    int r;
+    int r, len;
 
     if (s[0] == 0)
 	/* this test is usually the one to catch overwriting palo with kernel */
 	asm("\npdc_iodc_cout_test1fail: b,n .");
 
-    if (size >= sizeof iodc_string)
-	asm("\npdc_iodc_cout_test2fail: b,n .");
+    while (size) {
+	    if (size >= sizeof iodc_string)
+		len = sizeof iodc_string;
+	    else
+		len = size;
 
-    memcpy(iodc_string, s, size);
+	    memcpy(iodc_string, s, len);
 
-    if (s[0] != iodc_string[0] || s[0] == 0)
-	asm("\npdc_iodc_cout_test3fail: b,n .");
+	    size -= len;
+	    s += len;
 
-    r = firmware_call(PAGE0->mem_cons.iodc_io,
-		PAGE0->mem_cons.hpa, ENTRY_IO_COUT,
-		PAGE0->mem_cons.spa, PAGE0->mem_cons.dp.layers,
-		pdc_result, 0, iodc_string, size, 0);
+	    r = firmware_call(PAGE0->mem_cons.iodc_io,
+			PAGE0->mem_cons.hpa, ENTRY_IO_COUT,
+			PAGE0->mem_cons.spa, PAGE0->mem_cons.dp.layers,
+			pdc_result, 0, iodc_string, len, 0);
 
-    if (r != 0)
-	asm("\npdc_iodc_cout_test4fail: b,n .");
+	    if (r != 0)
+		asm("\npdc_iodc_cout_test4fail: b,n .");
+    }
 }
 
 int
