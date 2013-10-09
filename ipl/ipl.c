@@ -86,7 +86,7 @@ chk_strcat(char *out, char *in, int len, int *ok)
 	int need = strlen(out) + strlen(in) + 1;
 	if (need > len)
 	{
-	    printf("Adding '%s' to\n'%s' exceeds length (%d)\n", in, out, len);
+	    printf("Adding '%s' exceeds length (%d)\n", in, len);
 	    *ok = 0;
 	}
 	else
@@ -295,25 +295,34 @@ ls(char *path)
 }
 
 static void
-interact(char *commandline, int *ok)
+interact(int *ok)
 {
-    char *argv[40], *p;
+    #define MAX_ARGV 40
+    char *argv[MAX_ARGV], *p;
     char orig[CMDLINELEN];
     const char sep[] = " \t";
     char numbuf[4];
-    char fieldbuf[79];
+    char fieldbuf[200];
     int i, argc, editfield;
 
     strcpy(orig, commandline);
 
     while (1)
     {
-	printf("Current command line:\n%s\n", commandline);
+	puts("Current command line:\n");
+	puts(commandline);
+	puts("\n");
+
 	p = commandline;
 	argc = 0;
 	*ok = 1;
 	do
 	{
+	    if (argc >= MAX_ARGV)
+	    {
+		argc = MAX_ARGV;
+		break;
+	    }
 	    if ((argv[argc++] = strtok(p, sep)) == NULL)
 	    {
 		argc--;
@@ -361,9 +370,14 @@ interact(char *commandline, int *ok)
 
 	editfield = parse_number(numbuf, &p);
 
-	if (editfield < argc)
+	if (editfield >= MAX_ARGV)
 	{
-	    strcpy(fieldbuf, argv[editfield]);
+	    puts("Too many input fields.\n");
+	}
+	else if (editfield < argc)
+	{
+	    strncpy(fieldbuf, argv[editfield], sizeof(fieldbuf));
+	    fieldbuf[sizeof(fieldbuf)-1] = '\0';
 	    enter_text(fieldbuf, sizeof fieldbuf - 1);
 	    puts("\n");
 	    argv[editfield] = fieldbuf;
@@ -531,7 +545,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     }
 
     if (interactive)
-	interact(commandline, &ok);
+	interact(&ok);
 
     /* If we have any failures after this, be sure we're interactive
      * for the re-start */
