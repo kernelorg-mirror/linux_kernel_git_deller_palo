@@ -64,6 +64,8 @@ void *pa_memcpy(void *dest, const void *src, unsigned n);
 #define PFLAG_INSTALL 0x1
 #define PFLAG_EXT2    0x2
 
+#define CMDLINELEN 1024		/* max length of command line */
+
 struct firstblock
 {
     unsigned char lifmagic0;	/* 0x80 */
@@ -75,7 +77,7 @@ struct firstblock
     int      kern32_sz;		/* # bytes to load */
     int      rd_offset;		/* seek() here to begin loading ramdisk */
     int      rd_sz;		/* # bytes in ramdisk */
-    char cmdline[128];		/* Up to 127 bytes of text plus a \0 */
+    char     cmdline_old[128];	/* OLD: Up to 127 bytes of text plus a \0 */
 
     unsigned char pad1[0xf0 - 8 - 9 * sizeof (int) - 128];
     int      kern32_native_sz;	/* 32bit kernel: uncompressed file size */
@@ -93,7 +95,8 @@ struct firstblock
     struct partition part[4];
     /* offset 0x1fe */
     unsigned char dosmagic[2];	/* 0x55, 0xaa */
-    unsigned char pad4[2048 - 0x200];
+    unsigned char pad4[1024 - 0x200];
+    char     cmdline[CMDLINELEN];/* max 1023 bytes of text plus a \0 */
 };
 
 /* we use this so that we can do without the ctype library */

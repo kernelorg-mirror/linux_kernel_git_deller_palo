@@ -14,8 +14,7 @@
 #undef PAGE0
 #define PAGE0   ((struct zeropage *)0x00000000)
 
-/* length of command line buffer (see crt0.S) */
-#define CMDLINELEN (256+4)
+char commandline[CMDLINELEN];
 
 int Debug = 0;
 int interactive = 0;
@@ -381,7 +380,6 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int partitioned;
     unsigned entry;
     struct firstblock f;
-    extern char commandline[];
     int blocked_bootdev;
     int wide;
     int kern_part, rd_part;
@@ -450,6 +448,12 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
     if (f.rd_sz > 0)
 	printf("    0/ramdisk %d bytes @ 0x%x\n", f.rd_sz, f.rd_offset);
+
+    if (f.cmdline[0] == '\0' && f.cmdline_old[0]) /* old style command line ? */
+    {
+	strcpy(f.cmdline, f.cmdline_old);
+	f.cmdline_old[0] = 0;
+    }
 
     if (f.cmdline[0] == '\0')	/* no command line specified */
     {

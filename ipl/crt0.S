@@ -304,11 +304,9 @@ longjmp:
 	.export $global$, data
 $global$:
 	.word	4
-	.export commandline,data
+	.import commandline,data
 	.export rd_start,data
 	.export rd_end,data
-commandline:
-	.blockz	256+4
 rd_start:
 	.blockz 4
 rd_end:
