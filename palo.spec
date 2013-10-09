@@ -1,8 +1,8 @@
 Name:		palo
-Version:	1.91
+Version:	1.92
 Release:	1%{?dist}
 Summary:	PALO - PA-RISC Boot Loader
-Packager:       Helge Deller <deller@gmx.de>
+Packager:	Helge Deller <deller@gmx.de>
 Group:		System Environment/Base
 License:	GPL
 URL:		http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git/
