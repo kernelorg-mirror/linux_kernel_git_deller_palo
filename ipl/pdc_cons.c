@@ -58,7 +58,7 @@ putchar(int c)
 
 int printf(const char *fmt, ...)
 {
-	char buf[1024];
+	char buf[4096];
 	va_list args;
 	int i;
 
