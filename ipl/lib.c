@@ -234,14 +234,22 @@ char *enter_text(char *txt, int maxchars)
 {
     char c;
     int pos;
-    printf(txt);		/* print initial text */
     for (pos = 0; txt[pos]; pos++);	/* calculate no. of chars */
+    if (pos > maxchars)	/* if input too long, shorten it */
+    {
+	pos = maxchars;
+	txt[pos] = '\0';
+    }
+    printf(txt);		/* print initial text */
     do
     {
 	c = getchar();
 	if (c == 13)
 	{			/* CR -> finish! */
-	    txt[pos] = 0;
+	    if (pos <= maxchars)
+		txt[pos] = 0;
+	    else
+		txt[maxchars] = '\0';
 	    return txt;
 	};
 	if (c == '\b' || c == 127 )
