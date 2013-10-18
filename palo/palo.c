@@ -29,8 +29,6 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: palo.c,v 1.12.4.1 2001/06/13 03:13:17 bame Exp $";
-
 static int Install = 0;
 int verbose = 0;
 

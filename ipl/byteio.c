@@ -198,5 +198,3 @@ int byteio_open(int otherfd)
 
     return fd;
 }
-
-/* $Id: byteio.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */

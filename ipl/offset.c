@@ -61,5 +61,3 @@ int offset_open(int otherfd, int offset, int length)
 
     return fd;
 }
-
-/* $Id: offset.c,v 1.2.2.1 2000/06/05 03:58:48 bame Exp $ */

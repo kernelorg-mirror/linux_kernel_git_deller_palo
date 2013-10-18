@@ -116,4 +116,3 @@ error(int number, ...)
     }
     exit(2);
 }
-/* $Id: error.c,v 1.5.4.1 2001/06/13 03:13:17 bame Exp $ */

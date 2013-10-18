@@ -60,4 +60,3 @@ void describe(int fd, int *bufalign, int *blocksize)
 {
     (*fileio[fd].describef)(fd, bufalign, blocksize);
 }
-/* $Id: fileio.c,v 1.1.2.1 2000/06/05 03:58:48 bame Exp $ */

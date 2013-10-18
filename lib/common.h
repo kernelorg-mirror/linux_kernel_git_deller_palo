@@ -129,5 +129,4 @@ extern int load_partitions(int bootdev, struct diskpartition *mptab, int maxpart
 extern void print_ptab(struct diskpartition *mptab, int maxparts);
 extern void print_ptab_pretty(struct diskpartition *mptab, int maxparts);
 
-/* $Id: common.h,v 1.11 2001/06/13 05:08:55 bame Exp $ */
 #endif /* __COMMON_H */

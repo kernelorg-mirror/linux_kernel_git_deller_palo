@@ -734,4 +734,3 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	   entry);
     return entry;
 }
-/* $Id: ipl.c,v 1.18 2001/06/14 19:39:56 bame Exp $ */

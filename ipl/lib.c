@@ -319,4 +319,3 @@ char * strchr(const char * s, int c)
 	}
 	return (char *) s;
 }
-/* $Id: lib.c,v 1.3 2000/07/12 21:20:50 bame Exp $ */

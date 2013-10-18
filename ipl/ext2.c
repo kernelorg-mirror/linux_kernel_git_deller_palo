@@ -842,4 +842,3 @@ struct bootfs ext2fs = {
 	.readdir =	ext2_readdir,
 	/* .fstat =	ext2_fstat */
 };
-/* $Id: ext2.c,v 1.5 2000/09/21 16:47:48 bame Exp $ */

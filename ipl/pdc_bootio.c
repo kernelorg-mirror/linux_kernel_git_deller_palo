@@ -129,5 +129,3 @@ int pdc_bootdev_open()
 {
     return fileio_open(pdc_bootdev_describe, pdc_bootdev_read);
 }
-
-/* $Id: pdc_bootio.c,v 1.5 2001/05/15 19:23:11 helgaas Exp $ */

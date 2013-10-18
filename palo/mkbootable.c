@@ -19,8 +19,6 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
-static const char Id[] = "$Id: mkbootable.c,v 1.3.4.1 2001/06/13 03:13:17 bame Exp $";
-
 /* compute the sum of words in an 4-byte aligned region */
 int
 checksum(void *p, size_t len)

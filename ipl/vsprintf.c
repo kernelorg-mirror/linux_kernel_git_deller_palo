@@ -286,4 +286,3 @@ int sprintf(char * buf, const char *fmt, ...)
 	va_end(args);
 	return i;
 }
-/* $Id: vsprintf.c,v 1.1 2000/02/29 17:41:28 bame Exp $ */
