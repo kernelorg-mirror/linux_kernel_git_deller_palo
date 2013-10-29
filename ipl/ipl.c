@@ -78,6 +78,29 @@ parse_pfname(char *s, int *partition, char *name)
     return p2;
 }
 
+/*
+ * ext2_open_dirstrip()
+ * Get filehandle for given filename.
+ * If user gave 2/boot/vmlinux, don't fail and try if he maybe actually meant 2/vmlinux.
+ */
+static int
+ext2_open_dirstrip(char *filename)
+{
+    while (filename && *filename) {
+	char *last;
+	int fh = ext2_open(filename);
+	if (fh >= 0)
+		return fh;
+
+	last = filename;
+	filename = strpbrk(&filename[1], "/");
+	if (filename)
+		printf("Warning: %s not found. Try %s instead...\n", last, filename);
+    }
+
+    return -1;
+}
+
 static int
 chk_strcat(char *out, char *in, int len, int *ok)
 {
@@ -692,8 +715,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	if (0) printf("ext2_mount(partition %d) returns %d\n",
 	    kern_part, mount_fd);
 
-	kern_fd = ext2_open(kern_name);
-	if (0) printf("ext2_open(%s) = %d\n", kern_name, kern_fd);
+	kern_fd = ext2_open_dirstrip(kern_name);
+	if (0) printf("ext2_open_dirstrip(%s) = %d\n", kern_name, kern_fd);
 	if (kern_fd < 0)
 	{
 	    printf("ERROR: open %s from partition %d failed\n",
@@ -710,7 +733,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
 	if (rd_part != -1)
 	{
-	    rd_fd = ext2_open(rd_name);
+	    rd_fd = ext2_open_dirstrip(rd_name);
 	    if(rd_fd >= 0) {
 		brd_fd = byteio_open(rd_fd);
 
