@@ -1,9 +1,11 @@
-This package may be found in CVS on cvs.parisc-linux.org or
-from pointers at www.parisc-linux.org
+This package may be found in GIT on
+http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git/
+or from pointers at www.parisc-linux.org
 
 Copyright:
 
-Copyright (c) Hewlett-Packard.  This software is licenced under
+Copyright (c) 2000 Hewlett-Packard.  This software is licenced under
 the terms of the GNU General Public License.
+Copyright 2013 Helge Deller <deller@gmx.de>
 On Debian GNU/Linux systems, the complete text of the GNU General
 Public License can be found in `/usr/share/common-licenses/GPL'.

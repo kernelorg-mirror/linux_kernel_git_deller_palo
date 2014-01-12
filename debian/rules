@@ -5,26 +5,24 @@
 # Uncomment this to turn on verbose mode.
 # export DH_VERBOSE=1
 
-# This is the debhelper compatability version to use.
-export DH_COMPAT=5
-
 configure: configure-stamp
 configure-stamp:
 	dh_testdir
 	# Add here commands to configure the package.
-	
 
 	touch configure-stamp
 
-build: configure-stamp build-stamp
+build: build-arch build-indep
+build-indep: build-stamp
 build-stamp:
+	touch build-stamp
+
+build-arch: build-stamp
 	dh_testdir
 
 	# Add here commands to compile the package.
 	$(MAKE)
 	#/usr/bin/docbook-to-man debian/palo.sgml > palo.1
-
-	touch build-stamp
 
 clean:
 	# If we are on an hppa platform we need to regenerate iplboot

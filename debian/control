@@ -2,15 +2,16 @@ Source: palo
 Section: admin
 Priority: optional
 Maintainer: Helge Deller <deller@gmx.de>
-Uploaders: Helge Deller <deller@gmx.de>
-Build-Depends: debhelper (>= 5)
-Standards-Version: 3.6.1.0
-XS-Vcs-Browser: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
-XS-Vcs-Git: git://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
+Uploaders:
+Build-Depends: debhelper (>= 5), lynx
+Standards-Version: 3.9.5
+Homepage: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+Vcs-Browser: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+Vcs-Git: git://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 
 Package: palo
 Architecture: any
-Depends: ${shlibs:Depends}
+Depends: ${shlibs:Depends}, ${misc:Depends}
 Suggests: e2fsprogs (>= 1.2)
 Description: Linux boot loader for parisc/hppa
  This package contains the parisc boot loader itself, plus palo which
