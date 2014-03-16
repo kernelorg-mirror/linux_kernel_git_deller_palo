@@ -3,7 +3,7 @@ Section: admin
 Priority: optional
 Maintainer: Helge Deller <deller@gmx.de>
 Uploaders:
-Build-Depends: debhelper (>= 5), lynx
+Build-Depends: debhelper (>= 9), lynx
 Standards-Version: 3.9.5
 Homepage: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
 Vcs-Browser: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
@@ -14,5 +14,9 @@ Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Suggests: e2fsprogs (>= 1.2)
 Description: Linux boot loader for parisc/hppa
- This package contains the parisc boot loader itself, plus palo which
- is the boot media management tool as lilo is for i386.
+ PALO is the boot loader for HP PA-RISC machines. This package contains
+ both the actual boot loader called iplboot as well as a boot media
+ management tool after which bears the name palo. While iplboot
+ can be used on PA-RISC machines only, the palo media management tool
+ runs on any architecture and is used to create boot media for
+ HP PA-RISC machines.
