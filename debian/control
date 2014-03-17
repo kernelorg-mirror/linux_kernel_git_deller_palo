@@ -13,10 +13,10 @@ Package: palo
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Suggests: e2fsprogs (>= 1.2)
-Description: Linux boot loader for parisc/hppa
+Description: Linux boot loader for HP PA-RISC
  PALO is the boot loader for HP PA-RISC machines. This package contains
  both the actual boot loader called iplboot as well as a boot media
- management tool after which bears the name palo. While iplboot
- can be used on PA-RISC machines only, the palo media management tool
+ management tool after which bears the name PALO. While iplboot
+ can be used on PA-RISC machines only, the PALO media management tool
  runs on any architecture and is used to create boot media for
  HP PA-RISC machines.
