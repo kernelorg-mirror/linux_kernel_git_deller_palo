@@ -17,7 +17,6 @@ palo (1.93) unstable; urgency=medium
 
 palo (1.92) unstable; urgency=low
 
-  [Helge Deller]
   * Increase possible command line length from 127 to 1024 bytes.
   * Each kernel parameter can hold up to 200 chars (79 before).
   * Various smaller bugfixes.
