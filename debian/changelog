@@ -1,9 +1,7 @@
-palo (1.92) unstable; urgency=low
+palo (1.93) unstable; urgency=medium
 
   [Helge Deller]
-  * Increase possible command line length from 127 to 1024 bytes.
-  * Each kernel parameter can hold up to 200 chars (79 before).
-  * Various smaller bugfixes.
+  * Reintroduce package to Debian. (Closes: #742068)
 
   [John Paul Adrian Glaubitz]
   * Clean up debian/changelog.
@@ -14,6 +12,15 @@ palo (1.92) unstable; urgency=low
   * Use dh to streamline debian/rules.
   * Remove usr/bin and usr/sbin from debian/dirs, they are empty.
   * Update debian/copyright to copyright format 1.0.
+
+ -- Helge Deller <deller@gmx.de>  Tue, 18 Mar 2014 13:47:42 -0600
+
+palo (1.92) unstable; urgency=low
+
+  [Helge Deller]
+  * Increase possible command line length from 127 to 1024 bytes.
+  * Each kernel parameter can hold up to 200 chars (79 before).
+  * Various smaller bugfixes.
 
  -- Helge Deller <deller@gmx.de>  Wed, 09 Oct 2013 17:47:54 +0200
 
