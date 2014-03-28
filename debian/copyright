@@ -29,6 +29,7 @@ Files: ipl/vsprintf.c
 Copyright: 1991-1992 Linus Torvalds <torvalds@linux-foundation.org>
            2000 Paul Bame <paul_bame@hp.com>
            2013 Helge Deller <deller@gmx.de>
+License: GPL-2
 
 Files: lib/gzip.c
 Copyright: 2013 Helge Deller <deller@gmx.de>
@@ -38,6 +39,7 @@ Files: lib/inflate.c
 Copyright: 1992 Mark Adler <madler@alumni.caltech.edu>
            1993 Hannu Savolainen <hannu@opensound.com>
            2013 Helge Deller <deller@gmx.de>
+License: GPL-2
 
 Files: debian/*
 Copyright: 2013-2014 Helge Deller <deller@gmx.de>
