@@ -1,4 +1,4 @@
-<Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: palo
 Source: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
 
