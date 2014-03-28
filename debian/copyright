@@ -7,7 +7,7 @@ Copyright: 1999-2005 Paul Bame <paul_bame@hp.com>
            2000-2006 Matthew Wilcox <willy@parisc-linux.org>
            2005-2007 Kyle McMartin <kyle@treachery.i.cabal.ca>
            2000-2014 Helge Deller <deller@gmx.de>
-License: GPLv2
+License: GPL-2
 
 Files: ipl/ext2.c
 Copyright: 1995-1996 David Mosberger <davidm@cs.arizona.edu>
