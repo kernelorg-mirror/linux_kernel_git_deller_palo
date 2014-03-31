@@ -121,7 +121,8 @@ cat(int out, int in)
 
     while ((n = read(in, buf, sizeof buf)) > 0)
     {
-	write(out, buf, n);
+	if (n != write(out, buf, n))
+		perror("write in cat()");
 	total += n;
     }
 

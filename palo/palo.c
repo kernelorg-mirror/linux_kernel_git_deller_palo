@@ -490,8 +490,13 @@ do_formatted(int init, int media, const char *medianame, int partition,
 	for (i = (holestart - f0start)/EXT2_BLOCKSIZE;
 	     i < (holestart - f0start)/EXT2_BLOCKSIZE + EXT2_HOLE; i++) {
 	    char buf[128];
+	    int len;
 	    sprintf(buf, "%d\n", i);
-	    write(fd, buf, strlen(buf));
+	    len = strlen(buf);
+	    if (len != write(fd, buf, len)) {
+		perror("Error writing badblock file");
+		exit(1);
+	    }
 	}
 
 	sprintf(cmd, "mke2fs %s -b %d -l %s %s", do_format == 3 ? "-j" : "",
