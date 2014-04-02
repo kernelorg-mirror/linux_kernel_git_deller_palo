@@ -11,12 +11,17 @@
 #include "common.h"
 #include "load.h"
 
-#include <linux/elf.h>
+#if defined(__linux__)
+# include <linux/elf.h>
+#else
+# include <elf.h>
+#endif
+
 #include <stdio.h>
 
 int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
 {
-    struct elf32_hdr eh;
+    Elf32_Ehdr eh;
     unsigned last = 0;
     int i;
 
@@ -46,7 +51,7 @@ int prepare_ELF32_loadable(int fd, struct loadable *loadable, int *wide)
     eh.e_phnum = __be16_to_cpu(eh.e_phnum);
     for (i = 0; i < eh.e_phnum; i++)
     {
-	struct elf32_phdr ep;
+	Elf32_Phdr ep;
 	struct loadsegment *seg;
 	unsigned start, end;
 

@@ -13,7 +13,18 @@
 #include <sys/cdefs.h>	/* useful macros */
 #include <stdarg.h>
 #include <byteswap.h>
-#include <asm/byteorder.h>
+#if defined(__linux__)
+# include <asm/byteorder.h>
+#else
+# include <endian.h>
+# define __be64_to_cpu(x)	be64toh(x)
+# define __be32_to_cpu(x)	be32toh(x)
+# define __be16_to_cpu(x)	be16toh(x)
+# define __le64_to_cpu(x)	le64toh(x)
+# define __le32_to_cpu(x)	le32toh(x)
+# define __le16_to_cpu(x)	le16toh(x)
+# define __cpu_to_be32(x)	htobe32(x)
+#endif
 #include "part.h"
 
 #if defined(IPL_LOADER)

@@ -16,8 +16,14 @@
 #ifndef __hpux
 #   include <stdint.h>
 #endif
+
 #include <stdio.h>
-#include <linux/elf.h>
+
+#if defined(__linux__)
+# include <linux/elf.h>
+#else
+# include <elf.h>
+#endif
 
 /* check that the address is zeros in the top 32 bits, then return
  * the bottom 32 bits
@@ -48,7 +54,7 @@ addr32(uint64_t a)
 
 int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
 {
-    struct elf64_hdr eh;
+    Elf64_Ehdr eh;
     uint32_t last = 0;
     int i;
 
@@ -78,7 +84,7 @@ int prepare_ELF64_loadable(int fd, struct loadable *loadable, int *wide)
     eh.e_phnum = __be16_to_cpu(eh.e_phnum);
     for (i = 0; i < eh.e_phnum; i++)
     {
-	struct elf64_phdr ep;
+	Elf64_Phdr ep;
 	struct loadsegment *seg;
 	uint32_t start, end;
 
