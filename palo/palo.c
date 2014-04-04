@@ -5,7 +5,10 @@
  *
  * Copyright (C) Hewlett-Packard (Paul Bame) paul_bame@hp.com
  */
-#define LONG_OPTIONS 1
+
+#if !(defined hpux || defined __hpux)
+# define LONG_OPTIONS 1
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
