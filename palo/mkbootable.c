@@ -63,14 +63,14 @@ fix_bootloader(int out, int bootloader)
     }
 
     rblsize = loadable.size;
-    printf("entry %p size %d\n", loadable.entry, rblsize);
+    printf("entry 0x%08x size %d\n", loadable.entry, rblsize);
     rblsize += (FW_BLOCKSIZE - 1);
     rblsize &= ~(FW_BLOCKSIZE - 1);
 
     if (loadable.entry != loadable.first)
     {
-	fprintf(stderr, "Entry point addres %p must be the same as the lowest"
-		"address %p\n", loadable.entry, loadable.first);
+	fprintf(stderr, "Entry point addres 0x%08x must be the same as the lowest"
+		"address 0x%08x\n", loadable.entry, loadable.first);
 	exit(2);
     }
 
