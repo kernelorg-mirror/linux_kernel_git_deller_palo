@@ -10,17 +10,33 @@
 
 #define  __KERNEL_STRICT_NAMES /* fixes build on SUSE 10 (kernel 2.6.1[2|3]) */
 
-#include <sys/cdefs.h>	/* useful macros */
+#if !(defined(__hpux__) || defined(__hpux))
+# include <sys/cdefs.h>	/* useful macros */
+# include <byteswap.h>
+#endif
+
 #include <stdarg.h>
-#include <byteswap.h>
+
+/* Swap bytes in 32 bit value.  */
+#define __palo_bswap_constant_32(x) \
+	((((x) & 0xff000000) >> 24) | (((x) & 0x00ff0000) >>  8) | \
+	 (((x) & 0x0000ff00) <<  8) | (((x) & 0x000000ff) << 24))
+
 #if defined(__linux__)
 # include <asm/byteorder.h>
-#else
+#elif defined(__hpux__) || defined(__hpux)
+/* HP-UX is always big endian */
+# define __be64_to_cpu(x)	(x)
+# define __be32_to_cpu(x)	(x)
+# define __be16_to_cpu(x)	(x)
+# define __le32_to_cpu(x)	__palo_bswap_constant_32(x)
+# define __le16_to_cpu(x)	le16toh(x)
+# define __cpu_to_be32(x)	(x)
+#else /* BSD and similiar */
 # include <endian.h>
 # define __be64_to_cpu(x)	be64toh(x)
 # define __be32_to_cpu(x)	be32toh(x)
 # define __be16_to_cpu(x)	be16toh(x)
-# define __le64_to_cpu(x)	le64toh(x)
 # define __le32_to_cpu(x)	le32toh(x)
 # define __le16_to_cpu(x)	le16toh(x)
 # define __cpu_to_be32(x)	htobe32(x)
