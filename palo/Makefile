@@ -10,7 +10,7 @@ INCLUDES=common.h load.h palo.h
 ###############{
 
 OS := $(shell uname -s)
-CC=gcc
+CC?=cc
 ifeq ($(strip ${OS}),HP-UX)
 CFLAGS=-g -O -I../include -I../lib -I$(PA)/include
 else
