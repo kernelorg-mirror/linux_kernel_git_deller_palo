@@ -1,3 +1,23 @@
+palo (1.94) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * Fix build on non-Linux kernels.
+  * Provide possibility to configure used MAKE tool via environment
+    variable. Since palo requires GNU make, this gives an option to
+    set MAKE=gnumake on HP-UX.
+  * Disable getopt library on HP-UX.
+  * Do not hardcode gcc compiler in Makefile, e.g. on HP-UX
+    aCC can be used.
+  * Use printf("0x%08x") instead of printf("%p"), which is not
+    supported on HP-UX.
+  * Provide endianess byteswapping functions for HP-UX.
+  * Provide pre-built README file to avoid dependency on lynx.
+
+  [ John Paul Adrian Glaubitz ]
+  * Remove boiler plate comment and fix wording in debian/rules.
+
+ -- Helge Deller <deller@gmx.de>  Sat, 05 Apr 2014 11:31:51 +0200
+
 palo (1.93) unstable; urgency=medium
 
   [Helge Deller]
