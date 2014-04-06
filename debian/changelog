@@ -1,3 +1,11 @@
+palo (1.95) unstable; urgency=medium
+
+  * Revert "Provide pre-built README file to avoid dependency on lynx."
+  * Update pre-built iplboot bootloader code
+  * palo version 1.95
+
+ -- Helge Deller <deller@gmx.de>  Sun, 06 Apr 2014 13:12:44 -0600
+
 palo (1.94) unstable; urgency=medium
 
   [ Helge Deller ]
