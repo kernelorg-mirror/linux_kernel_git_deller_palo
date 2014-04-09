@@ -32,6 +32,9 @@
 
 #define B32(x)	__be32_to_cpu((x))
 
+/* maximum allowed HP boot loader (IPL) size */
+#define MAXBLSIZE (256 * 1024)
+
 static int Install = 0;
 int verbose = 0;
 
@@ -94,7 +97,7 @@ check_bootloader(int media, int line)
 	error(6, "ipl_addr");
 
     if (B32(f.ipl_size) <= 0 ||
-	B32(f.ipl_size) >= 256 * 1024 ||
+	B32(f.ipl_size) >= MAXBLSIZE ||
 	(B32(f.ipl_size) % 2048) != 0)
 	error(6, "ipl_size");
 
@@ -154,9 +157,6 @@ check_bootloader(int media, int line)
     return 1;
 }
 
-
-/* maximum allowed HP boot loader (IPL) size */
-#define MAXBLSIZE (256 * 1024)
 
 unsigned
 write_bootloader(int media, int bootloader,
