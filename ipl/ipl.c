@@ -651,8 +651,8 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		}
 		else if (f.kern32_offset != 0 && f.kern64_offset != 0)
 		{
-		    printf("Both kernels available, choosing 32-bit kernel\n");
-		    kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
+		    printf("Both kernels available, choosing 64-bit kernel\n");
+		    kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
 		}
 		else
 		{
@@ -661,15 +661,15 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		}
 	    }
 
-	    if (kernfd == -1 && (pdc_os_bits() & OS_32))
-	    {
-		printf("Choosing 32-bit kernel\n");
-		kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
-	    }
-	    else if (kernfd == -1 && (pdc_os_bits() & OS_64))
+	    if (kernfd == -1 && (pdc_os_bits() & OS_64))
 	    {
 		printf("Choosing 64-bit kernel\n");
 		kernfd = offset_open(bootdev, f.kern64_offset, f.kern64_sz);
+	    }
+	    else if (kernfd == -1 && (pdc_os_bits() & OS_32))
+	    {
+		printf("Choosing 32-bit kernel\n");
+		kernfd = offset_open(bootdev, f.kern32_offset, f.kern32_sz);
 	    }
 	}
 
