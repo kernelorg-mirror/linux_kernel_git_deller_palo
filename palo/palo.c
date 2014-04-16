@@ -151,7 +151,7 @@ check_bootloader(int media, int line)
 	B32(f.kern32_offset), B32(f.kern32_sz), B32(f.kern32_native_sz),
 	B32(f.kern64_offset), B32(f.kern64_sz), B32(f.kern64_native_sz),
 	B32(f.rd_offset), B32(f.rd_sz),
-	f.cmdline);
+	f.cmdline[0] ? f.cmdline : f.cmdline_old);
 #endif
 
     return 1;
@@ -307,7 +307,7 @@ do_sequential(int media, int kernel32, int kernel64,
     where += write(media, &f, FW_BLOCKSIZE - (where % FW_BLOCKSIZE));
 
     if (commandline != 0)
-	strcpy(f.cmdline, commandline);
+	strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
     STRUCTWRITE(media, f, 0);
 
@@ -427,7 +427,7 @@ do_cdrom(int media, int kernel32, int kernel64,
     }
 
     if (commandline != 0)
-	strcpy(f.cmdline, commandline);
+	strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
     STRUCTWRITE(media, f, 0);
 
@@ -523,7 +523,7 @@ do_formatted(int init, int media, const char *medianame, int partition,
 	f.flags |= PFLAG_EXT2;
 
 	if(commandline)
-	    strncpy(f.cmdline, commandline, sizeof(f.cmdline));
+	    strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
 	write_bootloader(media, bootloaderfd, holestart,
 			 holestart + EXT2_HOLE*EXT2_BLOCKSIZE, &f);
@@ -544,7 +544,7 @@ do_formatted(int init, int media, const char *medianame, int partition,
 	}
 
 	if(commandline)
-	    strncpy(f.cmdline, commandline, sizeof(f.cmdline));
+	    strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
 	write_bootloader(media, bootloaderfd, f.ipl_addr,
 			 f.ipl_addr + EXT2_HOLE*EXT2_BLOCKSIZE, &f);
@@ -621,7 +621,7 @@ do_randomaccess(int init, int media, int kernel32, int kernel64,
 	    where = write_ramdisk(media, ramdisk, where, end, &f);
 
 	if (commandline != 0)
-	    strcpy(f.cmdline, commandline);
+	    strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
 	STRUCTWRITE(media, f, 0);
     }
@@ -661,7 +661,7 @@ do_randomaccess(int init, int media, int kernel32, int kernel64,
 	}
 
 	if (commandline != 0)
-	    strcpy(f.cmdline, commandline);
+	    strncpy(f.cmdline, commandline, sizeof(f.cmdline)-1);
 
 	STRUCTWRITE(media, f, 0);
 #endif
@@ -852,8 +852,8 @@ main(int argc, char *argv[])
 	    break;
 	case 'c':
 	    commandline = optarg;
-	    if (strlen(commandline) > 127)
-		error(3,127,strlen(commandline));
+	    if (strlen(commandline) >= CMDLINELEN)
+		error(3,CMDLINELEN-1,strlen(commandline));
 	    break;
 	case 'e':
 	    if(strcmp(optarg, "2") == 0)

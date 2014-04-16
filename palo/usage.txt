@@ -2,7 +2,7 @@ Usage: palo [options]
     (if an option is repeated, the last instance of it takes precedence)
     -?,	--help	Print this information
     -c,	--commandline=default kernel command line
-		Maximum 127 characters.
+		Maximum 1023 characters.
     -k, --recoverykernel=path to recovery kernel (perhaps /boot/vmlinux)
     -b, --bootloader=path to boot loader (usually /usr/share/palo/iplboot)
     -r, --ramdisk=path to initial ramdisk image
