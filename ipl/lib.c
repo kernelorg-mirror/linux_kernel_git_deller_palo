@@ -262,6 +262,17 @@ char *enter_text(char *txt, int maxchars)
 		putchar(' ');
 		putchar(c);
 	    }
+	} else if (c == 21)
+	{			/* CTRL-U */
+	    while (pos)
+	    {
+		pos--;
+		c='\b';
+		putchar(c);
+		putchar(' ');
+		putchar(c);
+	    }
+	    txt[0] = 0;
 	} else if ((pos < maxchars) && c >= ' ')
 	{
 	    txt[pos] = c;
