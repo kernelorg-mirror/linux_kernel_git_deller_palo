@@ -1,3 +1,9 @@
+palo (1.96) UNRELEASED; urgency=medium
+
+  * Make the build reproducible (closes #778437)
+
+ -- Helge Deller <deller@gmx.de>  Mon, 16 Feb 2015 16:33:31 +0100
+
 palo (1.95) unstable; urgency=medium
 
   * Re-add build dependency on lynx, generate README from

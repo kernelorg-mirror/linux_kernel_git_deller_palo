@@ -45,7 +45,7 @@ typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
 
 extern int Debug;
 
-extern char *bld_info;
+extern const char bld_info[];
 
 /* pdc_bootio.c */
 int pdc_bootdev_open(void);

@@ -714,7 +714,7 @@ main(int argc, char *argv[])
     char *medianame = NULL;
     char *bootloaderfile = "/usr/share/palo/iplboot";
     int init = 0;
-    extern char *bld_info;
+    extern const char bld_info[];
     const char gargs[] = "f:C:s:b:k:c:r:I:e:U:v?";
     char *config_file = "/etc/palo.conf";
     char *newargv[MAXARGS];

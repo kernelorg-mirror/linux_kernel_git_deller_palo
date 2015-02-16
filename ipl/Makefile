@@ -7,8 +7,6 @@ OFILES=$(CFILES:.c=.o)
 
 INCLUDES=bootloader.h common.h load.h
 
-###############{
-
 # cc-cross-prefix
 # Usage: CROSS_COMPILE := $(call cc-cross-prefix, m68k-linux-gnu- m68k-linux-)
 # Return first prefix where a prefix$(CC) is found in PATH.
@@ -31,6 +29,12 @@ CC	= ${CROSS_COMPILE}gcc
 AR	= ar
 LD	= ld
 
+ifneq ("$(wildcard /etc/debian_version)","")
+BLDINFO := $(shell echo `dpkg-parsechangelog -l../debian/changelog -SMaintainer` `dpkg-parsechangelog -l../debian/changelog -SDate`)
+else
+BLDINFO := $(shell echo `whoami`@`hostname` `LC_TIME=C date`)
+endif
+
 # Source sharing with palo
 VPATH=../lib:.
 
@@ -40,7 +44,7 @@ LDFLAGS  = -N --section-start .init=0x60000 -e '$$START$$'
 all:	iplelf
 
 iplelf:	crt0.o ipl.a
-	echo "char *bld_info = \"`whoami`@`hostname` `date`\";" > build.c
+	echo "const char bld_info[] = \"$(BLDINFO)\";" > build.c
 	$(CC) $(CFLAGS) -c -o build.o build.c
 	-rm -f build.c
 	$(LD) $(LDFLAGS) -o iplelf crt0.o ipl.a build.o `$(CC) -print-libgcc-file-name`
