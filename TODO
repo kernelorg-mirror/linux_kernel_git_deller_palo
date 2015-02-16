@@ -1,9 +1,7 @@
-Palo could use /usr/share/iplboot by default, override with -b rather than
-require -b
+If both kernels are available at boot time, and only 1 CPU is active with less
+than a total of 4GB RAM, then choose the non-smp kernel.
 
 Maybe fix ext2 code to handle multiple open FSs at once
-
-'ls' on ext2 would be nice
 
 Think about UFS/HFS/ISO9660
 
