@@ -30,9 +30,9 @@ AR	= ar
 LD	= ld
 
 ifneq ("$(wildcard /etc/debian_version)","")
-BLDINFO := $(shell echo `dpkg-parsechangelog -l../debian/changelog -SMaintainer` `dpkg-parsechangelog -l../debian/changelog -SDate`)
+BLDINFO := $(shell echo http://www.parisc-linux.org - `dpkg-parsechangelog -l../debian/changelog -SDate`)
 else
-BLDINFO := $(shell echo `whoami`@`hostname` `LC_TIME=C date`)
+BLDINFO := $(shell echo http://www.parisc-linux.org - `LC_TIME=C date`)
 endif
 
 # Source sharing with palo
