@@ -87,7 +87,7 @@ fix_bootloader(int out, int bootloader)
 	error(13);
 
     /* checksum it */
-    xsum1 = checksum(blimage, loadable.size);
+    xsum1 = checksum(blimage, rblsize);
 
     /* write checksum into RAM -- see ipl/crt0.S!!! */
     ((int *)blimage)[1] = B32(-xsum1);
@@ -125,7 +125,7 @@ main(int argc, char *argv[])
 	    perror(argv[1]);
 	    return 2;
 	}
-	if ((out = open(argv[2], O_RDWR|O_CREAT, 0666)) == -1)
+	if ((out = open(argv[2], O_RDWR|O_CREAT|O_TRUNC, 0666)) == -1)
 	{
 	    perror(argv[2]);
 	    return 2;
