@@ -42,6 +42,14 @@ void *malloc(size_t nbytes)
     return malloc_aligned(nbytes, 8);
 }
 
+void *calloc(unsigned nitems, unsigned size)
+{
+	unsigned l = nitems * size;
+	void *p = malloc(l);
+	memset(p, 0, l);
+	return p;
+}
+
 void mark (void **ptr)
 {
     *ptr = (void *) __free;
