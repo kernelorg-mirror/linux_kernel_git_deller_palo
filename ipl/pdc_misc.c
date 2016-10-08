@@ -298,7 +298,7 @@ pdc_iodc_cout(const char *s, int size)
 
     if (s[0] == 0)
 	/* this test is usually the one to catch overwriting palo with kernel */
-	asm("\npdc_iodc_cout_test1fail: b,n .");
+	while (1) { /* endless loop */ };
 
     while (size) {
 	    if (size >= sizeof iodc_string)
@@ -317,7 +317,7 @@ pdc_iodc_cout(const char *s, int size)
 			pdc_result, 0, iodc_string, len, 0);
 
 	    if (r != 0)
-		asm("\npdc_iodc_cout_test4fail: b,n .");
+		while (1) { /* endless loop */ };
     }
 }
 
