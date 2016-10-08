@@ -75,7 +75,7 @@ void *pa_memcpy(void *dest, const void *src, unsigned n);
 #define GB	(1024 * 1024 * 1024)
 
 /* assume kernel will always be loaded into the "lower" physical memory */
-#define PHYS(virtual)	((virtual) & 0x00ffffff)
+#define PHYS(virtual)	((virtual) & 0x0fffffff)
 
 /* This struct is placed at the start of the boot loader executable.  The
  * "magic" number is the assembly-language branch needed to skip over the
