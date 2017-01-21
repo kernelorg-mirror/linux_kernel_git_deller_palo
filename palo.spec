@@ -1,5 +1,5 @@
 Name:		palo
-Version:	1.96
+Version:	1.97
 Release:	1%{?dist}
 Summary:	PALO - PA-RISC Boot Loader
 Packager:	Helge Deller <deller@gmx.de>
@@ -7,7 +7,7 @@ Group:		System Environment/Base
 License:	GPL
 URL:		http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git/
 Source:		%{name}.tgz
-BuildRequires:	gcc lynx gzip
+BuildRequires:	gcc lynx gzip binutils-hppa-linux-gnu gcc-hppa-linux-gnu
 # Requires:	
 
 %description
@@ -17,6 +17,7 @@ PALO - Linux boot loader and boot media management tool for PA-RISC/HPPA.
 %setup -c
 
 %build
+#make iplboot # missing libc-cross headers for that
 make
 
 %install
