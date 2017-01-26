@@ -4,10 +4,11 @@
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
 
-override_dh_auto_clean:
-	echo "Regenerating iplboot."; \
-	$(MAKE) realclean; \
-	$(MAKE) iplboot;
+override_dh_auto_build:
+	echo "Regenerating iplboot."
+	$(MAKE) realclean
+	$(MAKE) iplboot
+	dh_auto_build
 
 %:
 	dh $@

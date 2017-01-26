@@ -1,8 +1,15 @@
 palo (1.97) unstable; urgency=medium
 
-  * Build iplboot on all arches. (Closes: #851792)
+  * Enable support for cross-building of iplboot: (Closes: #851792)
+    [ Helge Deller ]
+    - Add gcc-hppa-linux-gnu and libc6-dev-hppa-cross to
+      Build-Depends on architectures other than hppa.
+    - Modify ipl/Makefile to support cross-compiling.
+    [ John Paul Adrian Glaubitz ]
+    - Build palo on amd64, i386, hppa and x32 only.
+    - Move building of iplboot from dh_auto_clean to dh_auto_build.
 
- -- Helge Deller <deller@gmx.de>  Sat, 21 Jan 2017 16:39:31 +0100
+ -- Helge Deller <deller@gmx.de>  Thu, 26 Jan 2017 14:48:37 +0100
 
 palo (1.96) unstable; urgency=medium
 

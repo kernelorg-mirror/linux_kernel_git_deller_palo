@@ -10,7 +10,7 @@ Vcs-Browser: http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
 Vcs-Git: git://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 
 Package: palo
-Architecture: any
+Architecture: amd64 i386 hppa x32
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Suggests: e2fsprogs (>= 1.2)
 Description: Linux boot loader for HP PA-RISC
