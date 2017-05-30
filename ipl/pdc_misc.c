@@ -229,6 +229,23 @@ pdc_os_bits()
 }
 
 int
+pdc_model_sysmodel(char *name)
+{
+    int r;
+
+    r = firmware_call(mem_pdc, PDC_MODEL, PDC_MODEL_SYSMODEL, pdc_result,
+				OS_ID_HPUX, name);
+    convert_from_wide(pdc_result);
+    if (r == PDC_OK) {
+		name[pdc_result[0]] = '\0'; /* add trailing '\0' */
+        } else {
+		name[0] = 0;
+        }
+
+    return r;
+}
+
+int
 pdc_cons_duplex()
 {
     return (PAGE0->mem_cons.cl_class == CL_DUPLEX);

@@ -410,6 +410,37 @@ interact(int *ok)
     }
 }
 
+/*
+ * On some server models the serial port of the GSP/Management card which
+ * mirrors the console port shows up as ttyS1 instead of ttyS0.  This is due
+ * how the pci code in Linux kernel scans the PCI bus.  Check the relevant
+ * models and return ttyS1 for such machines.
+ * Beware: pdc_model_sysmodel() may return a machine name which has trailing
+ * spaces.
+ */
+static char *
+get_default_serial_console()
+{
+	char sys_model_name[81];
+	char *ttyS1_models[] = {
+		"9000/800/rp3410",
+		"9000/800/rp3420",
+		"9000/800/rp3440",
+		NULL
+	};
+
+	if (pdc_model_sysmodel(sys_model_name) == PDC_OK) {
+	   char **check = ttyS1_models;
+	   while (*check) {
+		if (strncmp(*check, sys_model_name, strlen(*check)) == 0)
+			return "ttyS1";
+		check++;
+	   }
+	}
+
+	return "ttyS0";
+}
+
 unsigned
 iplmain(int is_interactive, char *initialstackptr, int started_wide)
 {
@@ -523,7 +554,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
             if(is_mux)
 	        chk_strcat(commandline, "ttyB0", CMDLINELEN, &ok);
             else
-	        chk_strcat(commandline, "ttyS0", CMDLINELEN, &ok);
+	        chk_strcat(commandline, get_default_serial_console(), CMDLINELEN, &ok);
 
 	    if (strstr(commandline, " TERM=") == 0)
 	        chk_strcat(commandline, " TERM=vt102", CMDLINELEN, &ok);
