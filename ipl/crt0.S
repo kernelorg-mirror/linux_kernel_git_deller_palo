@@ -13,7 +13,9 @@
 ;!
 	.section .init
 	.EXPORT $START$,entry
+	.export _start
 $START$:
+_start:
 	b,n	continue	; This branch instruction may be used
 				; by 'palo' to determine whether a boot
 				; loader file really is a boot loader, so
