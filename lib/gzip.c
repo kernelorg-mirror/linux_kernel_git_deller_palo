@@ -187,7 +187,7 @@ int prepare_GZIP_loadable(int fd, struct loadable *loadable, int *wide)
 	orig_filename = (char *) &gzbuffer[10];
 
     mark(&release_all_mallocs);
-#define MAX_GZ_LEN	(20*1024*1024)
+#define MAX_GZ_LEN	(100*1024*1024)
     outptr = (char *) pa_malloc(MAX_GZ_LEN);
     mark(&keep_unzipped);
 
