@@ -23,7 +23,7 @@ static int pdc_bootdev_read(int fd,
     int nbytes = 0;
     static unsigned devaddr = 0;
 
-    if (Debug) printf("pdc_bootdev_read(fd:%d, dest:0x%p, n:%u, seek:0x%x) 0x%x\n",
+    if (0 && Debug) printf("pdc_bootdev_read(fd:%d, dest:0x%p, n:%u, seek:0x%x) 0x%x\n",
 			fd, dest, n, seek, devaddr);
 
     if ((unsigned int)dest & 0x3f) {

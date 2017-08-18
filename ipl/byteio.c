@@ -57,7 +57,7 @@ delivercache(struct bs *b, char **buf, unsigned *devaddr, unsigned endaddr)
 
 	/* copy into user's buffer */
 	memcpy(*buf, b->readbuf + offset, n);
-	if (Debug) printf("delivercache: %d bytes from devaddr 0x%x to 0x%p\r\n",
+	if (0 && Debug) printf("delivercache: %d bytes from devaddr 0x%x to 0x%p\r\n",
 		n, *devaddr, *buf);
 
 	*devaddr += n;
@@ -81,7 +81,7 @@ cacheblock(struct bs *b, unsigned devaddr)
 	return 0;
     }
     b->devoffset = block;
-    if (Debug) printf("cacheblock: cached block at devaddr 0x%x\r\n", devaddr);
+    if (0 && Debug) printf("cacheblock: cached block at devaddr 0x%x\r\n", devaddr);
     return 1;
 }
 
@@ -99,7 +99,7 @@ static int byteio_read(int fd, char *buf, unsigned count, unsigned devaddr)
 	int n, bigread;
 	char *alignedbuf;
 
-	if (Debug) printf("b_r: buf:0x%p devaddr 0x%x %s endaddr 0x%x\r\n",
+	if (0 && Debug) printf("b_r: buf:0x%p devaddr 0x%x %s endaddr 0x%x\r\n",
 		buf, devaddr, 
 		(devaddr & (b->blocksize - 1)) == 0 ? "aligned" : "unaligned",
 		endaddr);
