@@ -1,14 +1,14 @@
 palo (1.99) unstable; urgency=medium
 
-  * Increase loadable kernel size to 100MB
-  * Improve debug output and error handling
-  * Add hidden "d" command to toggle debug mode in interactive mode
+  * Increase loadable kernel size to 100MB.
+  * Improve debug output and error handling.
+  * Add hidden "d" command to toggle debug mode in interactive mode.
 
  -- Helge Deller <deller@gmx.de>  Fri, 18 Aug 2017 11:50:44 +0200
 
 palo (1.98) unstable; urgency=medium
 
-  * Default to console=ttyS1 on rp34x0 machines
+  * Default to console=ttyS1 on rp34x0 machines.
 
  -- Helge Deller <deller@gmx.de>  Tue, 30 May 2017 13:12:20 -0700
 
