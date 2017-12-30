@@ -441,9 +441,12 @@ interact(int *ok)
 
 /*
  * On some server models the serial port of the GSP/Management card which
- * mirrors the console port shows up as ttyS1 instead of ttyS0.  This is due
- * how the pci code in Linux kernel scans the PCI bus.  Check the relevant
- * models and return ttyS1 for such machines.
+ * mirrors the console port shows up as ttyS1 instead of ttyS0.  This happens
+ * on older Linux kernels which set up a serial port for the Diva AUX port.
+ * The Linux kernel commit bcf3f1752a62 ("parisc: Hide Diva-built-in serial aux
+ * and graphics card") avoids this by hiding the Diva AUX port:
+ * https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=bcf3f1752a622f1372d3252d0fea8855d89812e7
+ *
  * Beware: pdc_model_sysmodel() may return a machine name which has trailing
  * spaces.
  */
@@ -462,7 +465,8 @@ get_default_serial_console()
 	   char **check = ttyS1_models;
 	   while (*check) {
 		if (strncmp(*check, sys_model_name, strlen(*check)) == 0)
-			return "ttyS1";
+			printf("WARNING: Found rp34x0 machine. "
+				"Older Linux kernel may need console=ttyS1.\n");
 		check++;
 	   }
 	}
