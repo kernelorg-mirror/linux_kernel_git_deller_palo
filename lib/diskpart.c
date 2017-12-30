@@ -113,7 +113,7 @@ print_ptab_pretty(struct diskpartition *mptab, int maxparts)
     for (i = 0; i < maxparts; i++)
     {
 	if (mptab[i].id != 0 && ! is_extended(mptab[i].id))
-	    printf("%-9x %7d   %5d   %2x %s\n\r",
+	    printf("%-9x %8d %7d %3x %s\n\r",
 		i + 1,
 		1 + (mptab[i].start >> mbshift),
 		(mptab[i].start + mptab[i].length) >> mbshift,
