@@ -1,4 +1,6 @@
-	.level 1.1      
+	.level 1.1
+
+#include "common.h"
 
 ;!
 ;! Execution begins here.
@@ -24,6 +26,11 @@ _start:
 				; checksum when necessary, as on an ISO
 				; image where we have to preserve the
 				; integrity of this ELF executable file.
+	.align 16
+	.string PALOMAGIC	; Use strings command to get palo ipl version
+	.string PALOVERSION
+
+	.align 16
 continue:
 	ssm	0,%r0
 
