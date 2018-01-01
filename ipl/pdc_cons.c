@@ -28,32 +28,46 @@ getchar(void)
     }
 }
 
+static int
+putstring(const char *s)
+{
+    const int len = strlen(s);
+
+    if (len == 0)
+	return 0;
+
+    if (strchr(s, '\n') == NULL)
+        pdc_iodc_cout(s, len);
+    else {
+	while (*s)
+		putchar(*s++);
+    }
+
+    return len;
+}
+
 int
 puts(const char *s)
 {
-    const char *nuline = s;
+    int len;
 
-    while ((nuline = strchr(s, '\n')) != NULL)
-    {
-	if (nuline != s)
-		pdc_iodc_cout(s, nuline - s);
-	pdc_iodc_cout("\r\n", 2);
-	s = nuline + 1;
-    }
-    if (*s != '\0')
-	pdc_iodc_cout(s, strlen(s));
-    return 0;
+    len = putstring(s);
+
+    /* puts() always adds a trailing '\n' */
+    putchar('\n');
+
+    return len;
 }
 
 int
 putchar(int c)
 {
-    char buf[2];
-
-    buf[0] = c;
-    buf[1] = '\0';
-    puts(buf);
-    return c;
+    char ch = c;
+    if (ch == '\n')
+	pdc_iodc_cout("\r\n", 2);
+    else
+        pdc_iodc_cout(&ch, 1);
+    return (unsigned char)ch;
 }
 
 int printf(const char *fmt, ...)
@@ -62,12 +76,12 @@ int printf(const char *fmt, ...)
 	va_list args;
 	int i;
 
-	if (fmt == 0 || fmt[0] == 0)
+	if (fmt[0] == 0)
 		asm("\nprintf_test1: b,n .");
 
 	va_start(args, fmt);
-	i = vsprintf(buf, fmt, args);
+	vsprintf(buf, fmt, args);
 	va_end(args);
-	puts(buf);
+	i = putstring(buf);
 	return i;
 }

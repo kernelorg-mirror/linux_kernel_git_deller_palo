@@ -65,7 +65,7 @@ static int pdc_bootdev_read(int fd,
 		devaddr += nseek;
 abort_with_warning:
 		if (devaddr > 30*1024*1024)	/* 30MB */
-			puts("If you boot via tftp you probably reached the 32MB limit.\n");
+			printf("If you boot via tftp you probably reached the 32MB limit.\n");
 		pdc_do_reset();
 		return -1;
 	    }
@@ -95,7 +95,7 @@ abort_with_warning:
 		for (i = 0; i < 16; i++)
 		    printf(" %02x", dest[nbytes + i] & 0xff);
 	    }
-	    puts("\n");
+	    printf("\n");
 	}
 
 	if (count == 0)

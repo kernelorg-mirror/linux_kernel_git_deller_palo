@@ -30,7 +30,6 @@
 void die(const char *s)
 {
     puts(s);
-    puts("\n");
 }
 
 static int firmware_is_wide;

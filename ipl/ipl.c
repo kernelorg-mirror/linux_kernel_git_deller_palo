@@ -231,7 +231,7 @@ load_rd(int fd, int size)
 	rd_end = rd + size;
     }
     flush_data_cache((char *)rd, size);
-    puts("\n");
+    printf("\n");
 
     return (rd_start != 0);
 }
@@ -348,9 +348,9 @@ interact(int *ok)
 
     while (1)
     {
-	puts("Current command line:\n");
-	puts(commandline);
-	puts("\n");
+	printf("Current command line:\n");
+	printf(commandline);
+	printf("\n");
 
 	p = commandline;
 	argc = 0;
@@ -373,7 +373,7 @@ interact(int *ok)
 	{
 	    printf("%2d: %s\n", i, argv[i]);
 	}
-	puts("\n"
+	printf("\n"
 	    "<#>    edit the numbered field\n"
 	    "'b'    boot with this command line\n"
 	    "'r'    restore command line\n"
@@ -386,7 +386,7 @@ interact(int *ok)
 	numbuf[0] = '0';
 	numbuf[1] = '\0';
 	enter_text(numbuf, sizeof numbuf - 1);
-	puts("\n");
+	printf("\n");
 
 	if (numbuf[0] == 'b')
 	{
@@ -424,14 +424,14 @@ interact(int *ok)
 
 	if (editfield >= MAX_ARGV)
 	{
-	    puts("Too many input fields.\n");
+	    printf("Too many input fields.\n");
 	}
 	else if (editfield < argc)
 	{
 	    strncpy(fieldbuf, argv[editfield], sizeof(fieldbuf));
 	    fieldbuf[sizeof(fieldbuf)-1] = '\0';
 	    enter_text(fieldbuf, sizeof fieldbuf - 1);
-	    puts("\n");
+	    printf("\n");
 	    argv[editfield] = fieldbuf;
 	}
 
@@ -496,9 +496,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     firmware_init(started_wide);
     putchar('p');	/* if you get this p and no more, string storage */
 			/* in $GLOBAL$ is wrong or %dp is wrong */
-    puts("alo ipl " PALOVERSION " ");
-    puts(bld_info);
-    puts("\n");
+    printf("alo ipl " PALOVERSION " %s\n", bld_info);
     interactive = is_interactive;
     if (Debug) {
 	printf("iplmain(%d, started %s)\n", interactive,
