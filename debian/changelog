@@ -1,3 +1,16 @@
+palo (2.00) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * Default to console=ttyS0 on all machines (incl. rp34x0).
+  * Fix layout when printing partition table with discs > 100GB.
+  * Fix up boot messages with regard to newline behaviour.
+  * Include palo version identifier in binary ipl code.
+
+  [ Rolf Eike Beer ]
+  * Allow to override ar.
+
+ -- Helge Deller <deller@gmx.de>  Mon, 01 Jan 2018 21:07:58 +0100
+
 palo (1.99) unstable; urgency=medium
 
   * Increase loadable kernel size to 100MB.
