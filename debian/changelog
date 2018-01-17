@@ -3,6 +3,8 @@ palo (2.01) UNRELEASED; urgency=medium
   [ Helge Deller ]
   * Recommend instead of suggest e2fsprogs in debian control file.
     (Closes: #887258)
+  * Wire up help2man to create better man page (suggested by
+    Andreas Henriksson <andreas@fatal.se>)
 
  -- Helge Deller <deller@gmx.de>  Wed, 17 Jan 2018 15:15:40 +0100
 

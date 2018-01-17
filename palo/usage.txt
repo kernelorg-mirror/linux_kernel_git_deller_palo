@@ -1,5 +1,4 @@
 Usage: palo [options]
-    (if an option is repeated, the last instance of it takes precedence)
     -?,	--help	Print this information
     -c,	--commandline=default kernel command line
 		Maximum 1023 characters.
@@ -49,12 +48,12 @@ Usage: palo [options]
     -v, --verbose
 		Provide more verbose information when running palo
     -e, --format-as=type
-		This is only for partitioned media:  Format the palo
+		This is only for partitioned media. Format the palo
 		partition as an ext2 (type == 2) or ext3 (type == 3)
-		partition.  With this option, you cannot specify
-		any parameters, kernels or ramdisks to be loaded into
+		partition. With this option, you cannot specify any
+		parameters, kernels or ramdisks to be loaded into
 		the palo partition
-		
+
 
 'palo' with no arguments whatsoever is equivalent to 'palo -f /etc/palo.conf'.
 

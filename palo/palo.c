@@ -687,6 +687,7 @@ static struct option Longopts[] =
     {"init-cdrom", 1, 0, 'C'},
     {"verbose", 0, 0, 'v'},
     {"help", 0, 0, '?'},
+    {"version", 0, 0, 'V'},
     {0, 0, 0, 0}
 };
 # define GETOPT(argc, argv, optstring) \
@@ -728,8 +729,7 @@ main(int argc, char *argv[])
 	assert((unsigned long)&f.ipl_addr - (unsigned long)&f == 0xf0);
     }
 
-    fputs("palo version " PALOVERSION " ", stdout);
-    puts(bld_info);
+    fputs("palo version " PALOVERSION "\n", stdout);
 
     /* do we have a -f? */
     while ((c = GETOPT(argc, argv, gargs)) != EOF)
@@ -741,6 +741,10 @@ main(int argc, char *argv[])
 	    break;
 	case '?':
 	    error(0, argv[0]);
+	    break;
+	case 'V':
+	    puts(bld_info);
+	    return 0;
 	}
     }
 
