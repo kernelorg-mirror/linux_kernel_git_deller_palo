@@ -12,7 +12,7 @@ Vcs-Git: git://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 Package: palo
 Architecture: amd64 i386 hppa x32
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Suggests: e2fsprogs (>= 1.2)
+Recommends: e2fsprogs
 Description: Linux boot loader for HP PA-RISC
  PALO is the boot loader for HP PA-RISC machines. This package contains
  both the actual boot loader called iplboot as well as a boot media
