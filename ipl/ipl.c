@@ -484,7 +484,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     int wide;
     int kern_part, rd_part;
     char kern_name[128], rd_name[128];
-    char kern_fullname[128];
+    char kern_fullname[128+10];
     int ok = 1;
 
     /* BSS clear */
