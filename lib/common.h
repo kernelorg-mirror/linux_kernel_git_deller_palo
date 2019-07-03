@@ -9,7 +9,7 @@
  */
 
 #define PALOMAGIC "PALO"
-#define PALOVERSION "2.00"
+#define PALOVERSION "2.01"
 
 #ifndef __ASSEMBLY__
 

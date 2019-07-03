@@ -1,10 +1,14 @@
-palo (2.01) UNRELEASED; urgency=medium
+palo (2.01) unstable; urgency=medium
 
   [ Helge Deller ]
   * Recommend instead of suggest e2fsprogs in debian control file.
     (Closes: #887258)
   * Wire up help2man to create better man page (suggested by
     Andreas Henriksson <andreas@fatal.se>)
+  * fix sprintf out-of-bounds check in iplboot code
+
+  [ James Bottomley ]
+  * fix IPL overlap with ext2/ext3 resize_inode
 
  -- Helge Deller <deller@gmx.de>  Wed, 17 Jan 2018 15:15:40 +0100
 
