@@ -66,7 +66,7 @@ CMDLINE = 0/vmlinux HOME=/ TERM=linux $(ROOT) $(EISAIRQ) $(CONSOLE)
 HELP2MAN := $(shell command -v help2man 2> /dev/null)
 
 all: makepalo README palo.conf
-	
+
 README:	README.html
 	lynx -dump README.html > README
 
@@ -106,10 +106,12 @@ distclean:
 	cd ipl && $(MAKE) distclean
 	cd palo && $(MAKE) distclean
 
-palo.8.gz:	palo/palo palo/usage.txt
 ifdef HELP2MAN
-		help2man ./palo/palo > palo.8
+palo.8:		palo/palo palo/usage.txt palo.help2man
+	help2man --no-info -i palo.help2man ./palo/palo > palo.8
 endif
+
+palo.8.gz:	palo.8
 	gzip -9 < palo.8 > palo.8.gz
 
 changelog.gz:	debian/changelog

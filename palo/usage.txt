@@ -49,10 +49,10 @@ Usage: palo [options]
 		Provide more verbose information when running palo
     -e, --format-as=type
 		This is only for partitioned media. Format the palo
-		partition as an ext2 (type == 2) or ext3 (type == 3)
-		partition. With this option, you cannot specify any
-		parameters, kernels or ramdisks to be loaded into
-		the palo partition
+		partition as an ext2 (type == 2), ext3 (type == 3) or
+		ext4 (type == 4) partition. With this option, you
+		cannot specify any parameters, kernels or ramdisks to
+		be loaded into the palo partition
 
 
 'palo' with no arguments whatsoever is equivalent to 'palo -f /etc/palo.conf'.

@@ -26,7 +26,7 @@ Partition number '0' is magic and refers to
 the kernel (ramdisk) you placed on the boot medium with '-k' ('-r').
 The path name on the '0' partition is ignored, '0/vmlinux' and '0/xyzzy'
 work identically, but it's a good idea to be consistent with what
-you'll call kernels and ramdisks on an ext2 partition.
+you'll call kernels and ramdisks on an ext2/3/4 partition.
 
 <h2 align=center>Creating and Maintaining Bootable Disks </h2>
 Partitioned media usually refers to disks, in this case disks partitioned
@@ -35,14 +35,20 @@ Normally your disk is properly initialized when you install
 PA-RISC Linux, but if you need to do it by hand here are some clues:
 
 <ul>
-    <li>Use <i>fdisk</i> or something to (re)partition the disk.
-    When you are finished, the disk <b>must</b> have a partition of
-    type "F0"
-    somewhere in the first 2Gb.  This is where the boot loader
-    and an optional kernel and ramdisk will be stored, so make it
-    big enough for that -- at least 4Mb (I like 8-16Mb).
-    There must also be an ext2 partition within the first 2Gb
-    where you'll store your Linux kernel.
+    <li>Use <i>fdisk</i> or something to (re)partition the disk.  When
+    you are finished, the disk may need to have a partition of type
+    "F0" somewhere in the first 2Gb.  This is where the boot loader
+    and an optional kernel and ramdisk will be stored, so make it big
+    enough for that -- at least 4Mb (I like 8-16Mb).  There must also
+    be an ext2/3/4 partition within the first 2Gb where you'll store your
+    Linux kernel.
+
+    <li>If <i>fdisk</i> created the first partition at sector 2048,
+    which is usual for modern fdisk, you don't need a F0 partition, so
+    set all partition types to 82 swap or 83 linux and palo will place
+    the boot loader inside the disk label.  You still need a /boot
+    partition <2GB from the beginning of the disk formatted as
+    ext2/3/4 where you keep your boot kernels and initial ramdisks.
 
     <p><li>Use <i>mke2fs</i> and <i>mkswap</i> as usual.
 
@@ -67,16 +73,16 @@ and running <i>palo</i>.
     <p> <b>-k&nbsp;path/to/vmlinux</b> designates a kernel to be stored
     along with the boot loader in the "F0" partition.
     You can omit this if you want, since you'll usually be booting
-    a kernel from an ext2 partition instead.  I like to have a kernel
-    there just in case the ext2 one is lost for some reason.  I
+    a kernel from an ext2/3/4 partition instead.  I like to have a kernel
+    there just in case the ext2/3/4 one is lost for some reason.  I
     call it a <i><b>recovery kernel</b></i>.
 
     <p> <b>-c&nbsp;5/vmlinux</b> must be changed for your situation.  The
-    number, 5, is the partition number of your ext2 partition as
+    number, 5, is the partition number of your ext2/3/4 partition as
     reported by fdisk, the same number you use
     when you mounted the partition (e.g., "mount /dev/sdb5 /mnt").
     "/vmlinux" is the path to
-    your kernel executable within your ext2 partition.
+    your kernel executable within your ext2/3/4 partition.
     The special partition number "0" is used to load the "recovery"
     kernel which you placed into the "F0" partition with <b>-k</b>.
 
@@ -90,7 +96,7 @@ and running <i>palo</i>.
 <p>You now have a partitioned bootable disk, try it!
 
 <p>There is no need to run <i>palo</i> when you change the
-kernel in your ext2 partition because it is located dynamically
+kernel in your ext2/3/4 partition because it is located dynamically
 by the <i>palo</i> boot loader when you boot.  However there are probably
 some tasks which will again require <i>palo</i>.
 
@@ -143,7 +149,7 @@ stored contiguously on a 2k boundary.  Luckily the ISO file system
 meets all these criteria except for the mod-2k length, which is achieved
 by padding iplboot.
 The palo bootloader (iplboot) requires requires the kernel to be stored
-contiguously (except when booting from ext2), and the ISO file system
+contiguously (except when booting from ext2/3/4), and the ISO file system
 works well for this too.
 
 <p>When you run <i>palo</i>, it locates the boot loader and kernel
@@ -308,10 +314,10 @@ that somewhat larger kernels and boot loaders can be added later
 without re-writing the rest of the F0 partition (this feature may
 not yet be supported by <i>palo</i> however).
 
-<p>On partitioned media, <i>palo</i> can load a kernel from any ext2-formatted
-partition which falls within the first 2G of the medium, in addition
-to having a "sequential" kernel, perhaps best seen as a recovery kernel,
-within the <b>F0</b> partition.
+<p>On partitioned media, <i>palo</i> can load a kernel from any
+ext2/3/4-formatted partition which falls within the first 2G of the
+medium, in addition to having a "sequential" kernel, perhaps best seen
+as a recovery kernel, within the <b>F0</b> partition.
 
 
 <h2 align=center>Really Building <i>palo</i></h2>
