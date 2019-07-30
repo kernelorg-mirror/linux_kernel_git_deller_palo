@@ -475,17 +475,26 @@ static int ext3_extent_node_find(struct ext2_inode *ip,
 static int ext3_extent_load_find(struct ext2_inode *ip, int leaf, int d,
 				 int blkoff)
 {
-	static char blockbuf[EXTENT_MAX_DEPTH][EXT2_MAX_BLOCK_SIZE];
+	static char *blockbuf;
 	static int cached_blockno[EXTENT_MAX_DEPTH];
 	struct ext3_extent_header *hdr;
 
-	hdr = (struct ext3_extent_header *)blockbuf[d];
-	if (cached_blockno[d] != leaf) {
-		printf("load extent tree[%d] block at %d\n", d, leaf);
+	if (!blockbuf) {
+		blockbuf = malloc(EXTENT_MAX_DEPTH * EXT2_MAX_BLOCK_SIZE);
+		if (!blockbuf) {
+			printf("Failed to allocate memory for block buffer\n");
+			return -1;
+		}
+	}
 
-		if (cons_read(dev, blockbuf[d], sizeof(blockbuf[d]),
+	hdr = (struct ext3_extent_header *) &blockbuf[d * EXT2_MAX_BLOCK_SIZE];
+	if (cached_blockno[d] != leaf) {
+		if (Debug)
+			printf("load extent tree[%d] block at %d\n", d, leaf);
+
+		if (cons_read(dev, hdr, EXT2_MAX_BLOCK_SIZE,
 			      leaf * ext2_blocksize) !=
-		    sizeof(blockbuf[d])) {
+		    EXT2_MAX_BLOCK_SIZE) {
 			printf("ext3_extent_load_find: read error\n");
 			return -1;
 		}
@@ -504,7 +513,7 @@ static int ext3_extent_load_find(struct ext2_inode *ip, int leaf, int d,
 		return -1;
 	}
 	if (sizeof(hdr) + sizeof(struct ext3_extent)*hdr->eh_entries >
-	    sizeof(blockbuf[d])) {
+	    EXT2_MAX_BLOCK_SIZE) {
 		printf("ext3_extent_load_find: extent is larger than buffer\n");
 		return -1;
 	}
