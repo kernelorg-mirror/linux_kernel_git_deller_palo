@@ -175,7 +175,8 @@ load_kernel(int fd, unsigned *entryp, int *wide)
     loadable.entry = PHYS(loadable.entry);
     loadable.first = PHYS(loadable.first);
 
-    printf("\nEntry %08x first %08x n %d\n",
+    if (Debug)
+	printf("\nEntry %08x first %08x n %d\n",
 		loadable.entry, loadable.first, loadable.n);
 
     malloc_start = malloc_aligned(0, 1);
