@@ -1,12 +1,12 @@
-<title> palo PA-Risc/Linux Boot Loader </title>
+<title> palo PA-RISC/Linux Boot Loader </title>
 <body bgcolor=white text=black vlink=navy alink=red link=blue>
-<h1 align=center> <i>palo</i> PA-Risc/Linux Boot Loader </h1>
+<h1 align=center> <i>palo</i> PA-RISC/Linux Boot Loader </h1>
 
 <h2 align=center>Building <i>palo</i></h2>
 <center><table border=1 bgcolor=yellow width=80%><tr><td>
-If you are self hosted on PA-RISC/LInux you should already have
+If you are self hosted on PA-RISC/Linux you should already have
 <i>palo</i> on your system.  Assuming you have <i>apt</i> configured
-you can always run "<tt>apt-get update; apt-get install palo</tt>" to
+you can always run "<tt>apt update; apt install palo</tt>" to
 obtain the latest released version.
 <p>
 If you need to build <i>palo</i> yourself, especially if you are
@@ -58,13 +58,13 @@ PA-RISC Linux, but if you need to do it by hand here are some clues:
     <p><li>Use <i>palo</i> to make the disk bootable:
     <pre>
 	$ palo \
-	     -c "5/vmlinux HOME=/ TERM=linux console=tty" \
+	     -c "5/vmlinux HOME=/" \
 	     -k path/to/vmlinux \
 	     -I /dev/your-disk</pre>
 <center><table border=1 bgcolor=yellow width=80%><tr><td>
 On a self-hosted system, you can accomplish the same thing by placing
 the following into <tt>/etc/palo.conf</tt>:
-<pre>--commandline=5/vmlinux HOME=/ TERM=linux console=tty
+<pre>--commandline=5/vmlinux HOME=/
 --recoverykernel=/boot/vmlinux
 --init-partitioned=/dev/your-disk</pre>
 and running <i>palo</i>.
@@ -148,7 +148,7 @@ into the ISO file system.  HP boot firmware requires the boot loader
 stored contiguously on a 2k boundary.  Luckily the ISO file system
 meets all these criteria except for the mod-2k length, which is achieved
 by padding iplboot.
-The palo bootloader (iplboot) requires requires the kernel to be stored
+The palo bootloader (iplboot) requires the kernel to be stored
 contiguously (except when booting from ext2/3/4), and the ISO file system
 works well for this too.
 
@@ -173,8 +173,7 @@ confident this would be understandable by, say, a Windows box.
 
 <h2 align=center>Some Newer Features</h2>
 During installation testing several annoyances were discovered
-which have been partly addressed
-by two new features:
+which have been partly addressed by two new features:
 <ol>
 <li>HP machines can use either a serial or a graphics boot console.
 <i>Palo</i> now figures out which one you are using and adds
@@ -183,8 +182,8 @@ It is only added if you don't already have "console=" in your
 boot command line.
 
 <p><li>It would be nice to have a single bootable image, especially
-when using CD-ROM.  This requires proper console selection (see #1)
-and booting a 32-bit or 64-bit kernel as appropriate for the hardware.
+when using CD-ROM.  This requires booting a 32-bit or 64-bit kernel as
+appropriate for the hardware.
 <i>Palo</i> can now place both a 32 and 64-bit kernel on sequential
 (or CD-ROM) media.  Simply use the <b>-k</b> (or <b>--recoverykernel</b>)
 option twice, once for each kernel.
@@ -198,12 +197,12 @@ which can boot both.  Change the kernel name to 0/vmlinux64 if you
 want to force a 64-bit kernel.)
 </ol>
 
-<h2 align=center> Original Goals </h2>
+<h2 align=center> Original Goals</h2>
 <ul>
     <li> #1 support target is PA/Linux on a disk by itself
     	 (another disk(s) may contain a standard HP-UX installation)
     <li> #2 support target is PA/Linux with kernel on sequential media such
-	 as tape or tftp/bootp (or CD-ROM??????)
+	 as tape or tftp/bootp (or CD-ROM)
     <li> #3 support target is PA/Linux kernel on HP-UX disk with
 	 second disk for PA/Linux file system.
 	 (NOTE this is currently impossible with the ELF32 compiler
