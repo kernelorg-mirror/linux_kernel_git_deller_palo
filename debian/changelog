@@ -1,3 +1,14 @@
+palo (2.12) unstable; urgency=medium
+
+  [ James Bottomley ]
+  * ext2: fix ext4 group cache
+
+  [ Helge Deller ]
+  * various code cleanups, pdc.h sync, add rpm build target
+  * Update README file
+
+ -- Helge Deller <deller@gmx.de>  Thu, 05 Sep 2019 23:16:08 +0200
+
 palo (2.11) unstable; urgency=medium
 
   [ James Bottomley ]
