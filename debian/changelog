@@ -2,6 +2,7 @@ palo (2.13) UNRELEASED; urgency=medium
 
   [ Helge Deller ]
   * ipl: Reduce ext4 debug output
+  * rpm: Fix building rpm package on Fedora 30 via "make rpm"
 
   [ Jeroen Roovers ]
   * ipl: Ensure no GCC builtins replace string functions

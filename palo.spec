@@ -13,6 +13,8 @@ BuildRequires:	gcc lynx gzip binutils-hppa-linux-gnu gcc-hppa-linux-gnu
 %description
 PALO - Linux boot loader and boot media management tool for PA-RISC/HPPA.
 
+%global debug_package %{nil}
+
 %prep
 %setup -c
 
