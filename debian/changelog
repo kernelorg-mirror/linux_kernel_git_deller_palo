@@ -1,4 +1,4 @@
-palo (2.13) UNRELEASED; urgency=medium
+palo (2.13) unstable; urgency=medium
 
   [ Helge Deller ]
   * ipl: Reduce ext4 debug output
