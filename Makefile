@@ -107,8 +107,10 @@ distclean:
 	cd palo && $(MAKE) distclean
 
 ifdef HELP2MAN
-palo.8:		palo/palo palo/usage.txt palo.help2man
-	help2man --no-info -i palo.help2man ./palo/palo > palo.8
+palo.8:		makepalo palo/usage.txt palo.help2man
+	help2man --section=8 --no-info \
+		--name="installation and management tool for the parisc bootloader" \
+		--include=palo.help2man ./palo/palo > palo.8
 endif
 
 palo.8.gz:	palo.8

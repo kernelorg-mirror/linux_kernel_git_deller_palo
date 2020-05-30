@@ -744,7 +744,7 @@ main(int argc, char *argv[])
     char *bootloaderfile = "/usr/share/palo/iplboot";
     int init = 0;
     extern const char bld_info[];
-    const char gargs[] = "f:C:s:b:k:c:r:I:e:U:v?";
+    const char gargs[] = "f:C:s:b:k:c:r:I:e:U:v?V";
     char *config_file = "/etc/palo.conf";
     char *newargv[MAXARGS];
     int newargc, format_as = 0;
@@ -757,7 +757,7 @@ main(int argc, char *argv[])
 	assert((unsigned long)&f.ipl_addr - (unsigned long)&f == 0xf0);
     }
 
-    fputs("palo version " PALOVERSION "\n", stdout);
+    fputs("palo - create and maintain bootable disks\n", stdout);
 
     /* do we have a -f? */
     while ((c = GETOPT(argc, argv, gargs)) != EOF)
@@ -771,6 +771,7 @@ main(int argc, char *argv[])
 	    error(0, argv[0]);
 	    break;
 	case 'V':
+	    fputs("palo version " PALOVERSION "\n", stdout);
 	    puts(bld_info);
 	    return 0;
 	}
