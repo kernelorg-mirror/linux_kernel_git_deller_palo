@@ -757,7 +757,7 @@ main(int argc, char *argv[])
 	assert((unsigned long)&f.ipl_addr - (unsigned long)&f == 0xf0);
     }
 
-    fputs("palo - create and maintain bootable disks\n", stdout);
+    fputs("palo - boot media management tool for PA-RISC/HPPA.\n", stdout);
 
     /* do we have a -f? */
     while ((c = GETOPT(argc, argv, gargs)) != EOF)

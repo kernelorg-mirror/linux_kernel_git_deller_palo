@@ -109,7 +109,7 @@ distclean:
 ifdef HELP2MAN
 palo.8:		makepalo palo/usage.txt palo.help2man
 	help2man --section=8 --no-info \
-		--name="installation and management tool for the parisc bootloader" \
+		--name="boot media management tool for PA-RISC/HPPA." \
 		--include=palo.help2man ./palo/palo > palo.8
 endif
 
