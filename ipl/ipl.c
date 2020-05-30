@@ -822,9 +822,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     /* could theoretically use a function pointer, but they're ugly on PA */
     if(pdc_default_width(wide))
 	    goto restart;
-    printf("Branching to kernel entry point 0x%08x.  If this is the last\n"
-	   "message you see, you may need to switch your console.  This is\n"
-	   "a common symptom -- search the FAQ and mailing list at parisc-linux.org\n\n",
+    printf("Branching to kernel entry point 0x%08x. If this is the last message you\n"
+	   "see, you may need to switch your console. This is a common symptom -- search\n"
+	   "the FAQ and mailing list at https://parisc.wiki.kernel.org\n\n",
 	   entry);
     return entry;
 }
