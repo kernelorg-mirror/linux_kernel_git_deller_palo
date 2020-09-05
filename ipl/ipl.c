@@ -411,6 +411,16 @@ interact(int *ok)
 	if (numbuf[0] == 'x')
 	    pdc_do_reset();
 
+	/* turn on firmware manufacturing mode on C8000 workstation */
+	if (numbuf[0] == 'm') { /* hidden option! */
+	    const char *model = get_machine_model()
+	    if (strcmp(model, "9000/785/C8000", 14) == 0) {
+		*(unsigned char *)0xfffffff0f04300a0 = 0x4d;
+		pdc_do_reset();
+	    }
+	    printf("unknown machine - can not enable manufacturing mode\n");
+	}
+
 	if (numbuf[0] == 'd') /* hidden option! */
 	{
 	    Debug = !Debug;
@@ -441,6 +451,22 @@ interact(int *ok)
 }
 
 /*
+ * Beware: pdc_model_sysmodel() may return a machine name which has trailing
+ * spaces.
+ */
+static char sys_model_name[81];
+
+static const char *get_machine_model()
+{
+    if ((sys_model_name[0] == 0) &&
+	pdc_model_sysmodel(sys_model_name) != PDC_OK)
+	strcpy(sys_model_name, "unknown");
+
+    return &sys_model_name;
+}
+
+
+/*
  * On some server models the serial port of the GSP/Management card which
  * mirrors the console port shows up as ttyS1 instead of ttyS0.  This happens
  * on older Linux kernels which set up a serial port for the Diva AUX port.
@@ -448,28 +474,25 @@ interact(int *ok)
  * and graphics card") avoids this by hiding the Diva AUX port:
  * https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=bcf3f1752a622f1372d3252d0fea8855d89812e7
  *
- * Beware: pdc_model_sysmodel() may return a machine name which has trailing
- * spaces.
  */
 static char *
 get_default_serial_console()
 {
-	char sys_model_name[81];
 	char *ttyS1_models[] = {
 		"9000/800/rp3410",
 		"9000/800/rp3420",
 		"9000/800/rp3440",
 		NULL
 	};
+	const char *model;
+	char **check = ttyS1_models;
 
-	if (pdc_model_sysmodel(sys_model_name) == PDC_OK) {
-	   char **check = ttyS1_models;
-	   while (*check) {
-		if (strncmp(*check, sys_model_name, strlen(*check)) == 0)
+	model = get_machine_model();
+	while (*check) {
+		if (strncmp(*check, model, strlen(*check)) == 0)
 			printf("WARNING: Found rp34x0 machine. "
 				"Older Linux kernel may need console=ttyS1.\n");
 		check++;
-	   }
 	}
 
 	return "ttyS0";
