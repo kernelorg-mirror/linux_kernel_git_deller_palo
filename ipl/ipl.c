@@ -20,6 +20,21 @@ extern char _end, _start, _edata;
 int Debug = 0;
 int interactive = 0;
 
+/*
+ * Beware: pdc_model_sysmodel() may return a machine name which has trailing
+ * spaces.
+ */
+static char sys_model_name[81];
+
+static const char *get_machine_model()
+{
+    if ((sys_model_name[0] == 0) &&
+	pdc_model_sysmodel(sys_model_name) != PDC_OK)
+	strcpy(sys_model_name, "unknown");
+
+    return sys_model_name;
+}
+
 void flush_data_cache(char *start, size_t length)
 {
     char *end = start + length;
@@ -413,8 +428,8 @@ interact(int *ok)
 
 	/* turn on firmware manufacturing mode on C8000 workstation */
 	if (numbuf[0] == 'm') { /* hidden option! */
-	    const char *model = get_machine_model()
-	    if (strcmp(model, "9000/785/C8000", 14) == 0) {
+	    const char *model = get_machine_model();
+	    if (strncmp(model, "9000/785/C8000", 14) == 0) {
 		*(unsigned char *)0xfffffff0f04300a0 = 0x4d;
 		pdc_do_reset();
 	    }
@@ -449,22 +464,6 @@ interact(int *ok)
 	join(commandline, argc, argv, ok);
     }
 }
-
-/*
- * Beware: pdc_model_sysmodel() may return a machine name which has trailing
- * spaces.
- */
-static char sys_model_name[81];
-
-static const char *get_machine_model()
-{
-    if ((sys_model_name[0] == 0) &&
-	pdc_model_sysmodel(sys_model_name) != PDC_OK)
-	strcpy(sys_model_name, "unknown");
-
-    return &sys_model_name;
-}
-
 
 /*
  * On some server models the serial port of the GSP/Management card which
