@@ -209,8 +209,12 @@ static void swapino(struct ext2_inode *i)
 #endif
 }
 
-static void swapde(struct ext2_dir_entry_2 *de)
+static struct ext2_dir_entry_2 de_temp;
+static struct ext2_dir_entry_2 *swapde(struct ext2_dir_entry_2 *source)
 {
+    struct ext2_dir_entry_2 *de = &de_temp;
+
+    memcpy(de, source, sizeof(de_temp));
     if (Debug) printf("swapde: 0x%x 0x%x / ",
 				de->inode, de->rec_len);
     inplace(__le32_to_cpu, de->inode);
@@ -219,6 +223,7 @@ static void swapde(struct ext2_dir_entry_2 *de)
 				de->inode, de->rec_len,
 				de->name_len, de->file_type,
 				de->name_len, de->name);
+    return de;
 }
 
 static struct ext2_group_desc *ext2_gds(int i)
@@ -750,7 +755,7 @@ static struct ext2_dir_entry_2 *ext2_readdiri(struct ext2_inode *dir_inode,
 	}
 
 	dp = (struct ext2_dir_entry_2 *) (blkbuf + blockoffset);
-	swapde(dp);
+	dp = swapde(dp);
 	blockoffset += dp->rec_len;
 	/* ext2 deletes a file by zeroing its inode.  We skip deleted
 	 * files, corrupt entries and entries that aren't a regular
