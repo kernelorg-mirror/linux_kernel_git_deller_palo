@@ -1,3 +1,10 @@
+palo (2.16) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * Fix palo to list all entries from the /boot directory
+
+ -- Helge Deller <deller@gmx.de>  Fri, 01 Apr 2022 21:16:22 +0000
+
 palo (2.15) unstable; urgency=medium
 
   [ James Bottomley ]
