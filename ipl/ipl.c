@@ -200,7 +200,7 @@ load_kernel(int fd, unsigned *entryp, int *wide)
     for (i = 0; i < loadable.n; i++)
     {
 	loadable.segment[i].mem =  PHYS(loadable.segment[i].mem);
-	printf("Segment %d load %08x size %d mediaptr 0x%lx\n",
+	printf("Segment %d load 0x%08x size %d mediaptr 0x%lx\n",
 		i, loadable.segment[i].mem, loadable.segment[i].length,
 		loadable.segment[i].offset);
 
