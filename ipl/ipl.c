@@ -310,6 +310,7 @@ ls(char *path)
     char  *p, kern_dir[256];
     const char *dir;
     int fd, part, part_fd;
+    unsigned char file_type;
 
     parse_pfname(path, &part, kern_dir);
     if ((p = strrchr(kern_dir, '/')) != NULL)
@@ -322,7 +323,7 @@ ls(char *path)
 	strcpy(kern_dir, "/.");
     }
 
-    printf("Directory listing of %s\n\n", kern_dir);
+    printf("Directory listing of %d%s\n\n", part, kern_dir);
 
     partition_transform(&part, NULL);
 
@@ -339,9 +340,11 @@ ls(char *path)
 	return;
     }
 
-    while((dir = ext2_readdir(fd, 0)) != NULL)
+    while((dir = ext2_readdir(fd, 0, &file_type)) != NULL)
 	if(dir[0] != '.') /* skip hidden files and . and .. */
-	    printf("  %s\n", dir);
+	    printf("  %s%s\n", dir,
+		file_type == EXT2_FT_SYMLINK ? "@" :
+		file_type == EXT2_FT_DIR ? "/" : "");
     
     printf("\n");
     ext2_close(fd);
@@ -356,7 +359,7 @@ interact(int *ok)
     char *argv[MAX_ARGV], *p;
     char orig[CMDLINELEN];
     const char sep[] = " \t";
-    char numbuf[4];
+    char numbuf[32];
     char fieldbuf[200];
     int i, argc, editfield;
 
@@ -390,13 +393,13 @@ interact(int *ok)
 	    printf("%2d: %s\n", i, argv[i]);
 	}
 	printf("\n"
-	    "<#>    edit the numbered field\n"
-	    "'b'    boot with this command line\n"
-	    "'r'    restore command line\n"
-	    "'l'    list dir\n"
-	    "'x'    reset and reboot machine\n"
+	    "<#>           edit the numbered field\n"
+	    "'b'           boot with this command line\n"
+	    "'r'           restore command line\n"
+	    "'l <#/path>   list dir from numbered partition with path\n"
+	    "'x'           reset and reboot machine\n"
 #ifdef HIDDEN_COMMAND
-	    "'d'    toggle debug mode\n"
+	    "'d'           toggle debug mode\n"
 #endif
 	    "? ");
 	numbuf[0] = '0';
@@ -419,7 +422,10 @@ interact(int *ok)
 	if (numbuf[0] == 'l')
 	{
 	    join(commandline, argc, argv, ok);
-	    ls(argv[0]);
+	    if (numbuf[1] == ' ')
+		ls(&numbuf[2]);
+	    else
+		ls(argv[0]);
 	    continue;
 	}
 

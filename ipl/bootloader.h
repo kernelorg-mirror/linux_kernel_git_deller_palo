@@ -50,7 +50,9 @@ void describe(int fd, int *bufalign, int *blocksize);
 int ext2_mount(long cons_dev, long p_offset, long quiet);
 int ext2_open(const char *filename);
 int ext2_filesize(int fd);
-const char * ext2_readdir(int fd, int rewind);
+const char * ext2_readdir(int fd, int rewind, unsigned char *file_type);
+#define EXT2_FT_DIR             2
+#define EXT2_FT_SYMLINK         7
 void ext2_close(int fd);
 
 /* lib.c */

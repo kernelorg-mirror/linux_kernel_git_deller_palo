@@ -862,10 +862,12 @@ static struct ext2_inode *ext2_namei(const char *name)
  * Note: don't mix any kind of file lookup or other I/O with this or
  * you will lose horribly (as it reuses blkbuf)
  */
-const char * ext2_readdir(int fd, int rewind)
+const char * ext2_readdir(int fd, int rewind, unsigned char *file_type)
 {
 	struct ext2_inode * ip = fd2inode[fd];
 	struct ext2_dir_entry_2 * ent;
+	if (file_type)
+		*file_type = 0;
 	if (!S_ISDIR(ip->i_mode)) {
 		printf("fd %d (inode %d) is not a directory (mode %x)\n",
 		       fd, inode_table[fd].inumber, ip->i_mode);
@@ -874,6 +876,8 @@ const char * ext2_readdir(int fd, int rewind)
 	ent = ext2_readdiri(ip, rewind);
 	if (ent) {
 		ent->name[ent->name_len] = '\0';
+		if (file_type)
+			*file_type = ent->file_type;
 		return ent->name;
 	} else { 
 		return NULL;
