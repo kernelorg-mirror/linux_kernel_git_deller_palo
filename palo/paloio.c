@@ -21,7 +21,7 @@ seekwrite(int fd, char *buf, unsigned size, __u64 where)
     int r = 0;
     off_t off;
 
-    if (1) printf("seekwrite(%d, %p, %u, %llu)\n", fd, buf, size, where);
+    if (0) printf("seekwrite(%d, %p, %u, %llu)\n", fd, buf, size, where);
 
     fsync(fd);
     if (r != -1 && lseek(fd, where, SEEK_SET) != where)
@@ -78,7 +78,7 @@ seekread(int fd, char *buf, unsigned size, __u64 where)
 {
     off_t off;
     int r = 0;
-    if (1) printf("seekread(%d, %p, %x, %lld)\n", fd, buf, size, where);
+    if (0) printf("seekread(%d, %p, %x, %lld)\n", fd, buf, size, where);
 
     if (r != -1 && lseek(fd, where, SEEK_SET) != where)
     {
