@@ -21,8 +21,6 @@ int pdc_cons_mux(int *is_mux);
 int pdc_iodc_cin(char *buf, int size);
 void pdc_iodc_cout(const char *c, int size);
 int pdc_os_bits();
-#define OS_32 0x2
-#define OS_64 0x1
 int pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size);
 int pdc_read_conspath(unsigned char *memaddr);
 int pdc_do_reset(void);

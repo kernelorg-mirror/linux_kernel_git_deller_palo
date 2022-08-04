@@ -13,13 +13,6 @@
 #define	PAGE0	((struct zeropage *)0x00000000)
 
 
-#define DEFAULT_W 0x2
-#define DEFAULT_E 0x1
-#define PDC_PSW 21
-#define PDC_RETURN_MASK 0
-#define PDC_RETURN_DEFAULTS 1
-#define PDC_SET_DEFAULTS 2
-#define PDC_STABLE 10
 #define HPHW_A_DIRECT 5
 #define MUX_SVERSION 0x0d
 
@@ -149,40 +142,40 @@ pdc_default_width(int wide)
 
     /* Ask firmware which default PSW bits we're allowed to set */
 
-    r = firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_MASK, pdc_result);
+    r = firmware_call(mem_pdc, PDC_PSW, PDC_PSW_MASK, pdc_result);
     convert_from_wide(pdc_result);
     switch(r)
     {
     case 0:		/* PDC call worked */
 	mask = pdc_result[0];
-	if (wide && ((mask & DEFAULT_W) == 0))
+	if (wide && ((mask & PDC_PSW_WIDE_BIT) == 0))
 	{
 	    die("Firmware does not allow selection of default wide mode.\n"
 	    	"Are you trying to boot a 64-bit kernel on a 32-bit box?");
 	    return 1;
 	}
 	/* get the current default bit settings */
-	firmware_call(mem_pdc, PDC_PSW, PDC_RETURN_DEFAULTS, pdc_result);
+	firmware_call(mem_pdc, PDC_PSW, PDC_PSW_GET_DEFAULTS, pdc_result);
 	convert_from_wide(pdc_result);
 	if (wide)
 	{
-	    if ((mask & DEFAULT_W) == 0) {
+	    if ((mask & PDC_PSW_WIDE_BIT) == 0) {
 		die("Firmware does not allow selection of default wide mode.\n"
 		    "Are you trying to boot a 64-bit kernel on a 32-bit box?");
 		return 1;
 	    }
-	    pdc_result[0] |= DEFAULT_W;
+	    pdc_result[0] |= PDC_PSW_WIDE_BIT;
 	}
 	else
 	{
-	    pdc_result[0] &= ~DEFAULT_W;
+	    pdc_result[0] &= ~PDC_PSW_WIDE_BIT;
 	}
-	pdc_result[0] &= ~DEFAULT_E;
+	pdc_result[0] &= ~PDC_PSW_ENDIAN_BIT;
 	/* Ask firmware to set the W bit appropriately */
-	r = firmware_call(mem_pdc, PDC_PSW, PDC_SET_DEFAULTS, pdc_result[0]);
+	r = firmware_call(mem_pdc, PDC_PSW, PDC_PSW_SET_DEFAULTS, pdc_result[0]);
 	if (r < 0)
 	{
-	    printf("PDC_SET_DEFAULTS returns error %d\n", r);
+	    printf("PDC_PSW_SET_DEFAULTS returns error %d\n", r);
 	    die("Requested default wide/narrow mode not set");
 	    return 1;
 	}
@@ -262,7 +255,7 @@ pdc_cons_mux(int *is_mux)
 
     r = firmware_call(mem_pdc, PDC_IODC, PDC_IODC_READ,
                 pdc_result, PAGE0->mem_cons.hpa,
-		0, pdc_result2, 32);
+		PDC_IODC_INDEX_DATA, pdc_result2, 32);
                 
     if (r >= 0)
     {
