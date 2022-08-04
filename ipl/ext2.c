@@ -338,7 +338,7 @@ static struct ext2_inode *ext2_iget(int ino)
 	struct ext2_inode *ip;
 	struct inode_table_entry *itp = 0;
 	int group;
-	long offset;
+	__u64 offset;
 
 
 	ip = 0;
@@ -363,11 +363,11 @@ static struct ext2_inode *ext2_iget(int ino)
 	printf("group is %d\n", group);
 #endif
 	offset = partition_offset
-		+ ((long) ext2_gds(group)->bg_inode_table * (long)ext2_blocksize)
+		+ ((__u64) ext2_gds(group)->bg_inode_table * ext2_blocksize)
 		+ (((ino - 1) % EXT2_INODES_PER_GROUP(&sb))
 		   * EXT2_INODE_SIZE(&sb));
 #ifdef DEBUG
-	printf("ext2_iget: reading %ld bytes at offset %ld "
+	printf("ext2_iget: reading %ld bytes at offset %lld "
 	       "(%ld + (%d * %d) + ((%d) %% %d) * %d) "
 	       "(inode %d -> table %d)\n", 
 	       sizeof(struct ext2_inode), offset, partition_offset,
@@ -560,7 +560,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 	int blkno;
 	int iblkno;
 	int diblkno;
-	unsigned long offset;
+	__u64 offset;
 
 	if (ip->i_flags & EXT3_EXTENTS_FL)
 		return ext3_extent_blkno(ip, blkoff);
@@ -583,7 +583,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 
 		/* Read the indirect block */
 		if (cached_iblkno != iblkno) {
-			offset = partition_offset + (long)iblkno * (long)ext2_blocksize;
+			offset = partition_offset + (__u64)iblkno * ext2_blocksize;
 			if (cons_read(dev, iblkbuf, ext2_blocksize, offset)
 			    != ext2_blocksize)
 			{
@@ -610,7 +610,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 
 		/* Read in the double-indirect block */
 		if (cached_diblkno != diblkno) {
-			offset = partition_offset + (long) diblkno * (long) ext2_blocksize;
+			offset = partition_offset + (__u64) diblkno * ext2_blocksize;
 			if (cons_read(dev, diblkbuf, ext2_blocksize, offset)
 			    != ext2_blocksize)
 			{
@@ -631,7 +631,7 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff)
 		/* Read the indirect block */
     
 		if (cached_iblkno != iblkno) {
-			offset = partition_offset + (long) iblkno * (long) ext2_blocksize;
+			offset = partition_offset + (__u64) iblkno * ext2_blocksize;
 			if (cons_read(dev, iblkbuf, ext2_blocksize, offset)
 			    != ext2_blocksize)
 			{
@@ -667,7 +667,8 @@ static int print_ext2_blkno(struct ext2_inode *ip, int blkoff)
 static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 		       char *buffer)
 {
-	long dev_blkno, ncontig, offset, nbytes, tot_bytes;
+	long dev_blkno, ncontig, nbytes, tot_bytes;
+	__u64 offset;
 
 	if (Debug) printf("ext2_breadi(%p, %ld, %ld, %p)\n",
 		ip, blkno, nblks, buffer);
@@ -698,9 +699,9 @@ static int ext2_breadi(struct ext2_inode *ip, long blkno, long nblks,
 			memset(buffer, 0, nbytes);
 		} else {
 			/* Read it for real */
-			offset = partition_offset + (long) dev_blkno* (long) ext2_blocksize;
+			offset = partition_offset + (__u64) dev_blkno * ext2_blocksize;
 #ifdef DEBUG
-			printf("ext2_bread: reading %ld bytes at offset %ld\n",
+			printf("ext2_bread: reading %ld bytes at offset %lld\n",
 			       nbytes, offset);
 #endif
 			if (cons_read(dev, buffer, nbytes, offset)
@@ -960,12 +961,12 @@ static struct ext2_inode * ext2_follow_link(struct ext2_inode * from,
 	}
 }
 
-static int ext2_read(int fd, char *buf, unsigned count, unsigned devaddr)
+static int ext2_read(int fd, char *buf, unsigned count, __u64 devaddr)
 {
 	struct ext2_inode * ip;
 	ip = fd2inode[fd];
 
-	if (Debug) printf("ext2_read(%d, 0x%p, %d, %d)\n",
+	if (Debug) printf("ext2_read(%d, 0x%p, %d, %lld)\n",
 		fd, buf, count, devaddr);
 
 	return ext2_breadi(ip,

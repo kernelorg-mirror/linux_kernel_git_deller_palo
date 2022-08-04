@@ -12,15 +12,15 @@
 
 struct offsets {
     int fd;
-    int start;
-    int length;
+    __u64 start;
+    __u64 length;
 } ofd [MAX_FD];
 
-static int offset_read(int fd, char *buf, unsigned count, unsigned devaddr)
+static int offset_read(int fd, char *buf, unsigned count, __u64 devaddr)
 {
     struct offsets *o = &ofd[fd];
 
-    if (Debug) printf("offset_read(%d, 0x%p, %d, %d)\r\n",
+    if (Debug) printf("offset_read(%d, 0x%p, %d, %lld)\r\n",
 		    fd, buf, count, devaddr);
 
     /* truncate 'count' according to max device/file size */
@@ -28,7 +28,7 @@ static int offset_read(int fd, char *buf, unsigned count, unsigned devaddr)
 	count = o->length - devaddr;
     else if (o->length > 0 && devaddr + count > o->length)
     {
-	printf("offset_read(%d, 0x%p, %d, %d) can't seek past %d\r\n",
+	printf("offset_read(%d, 0x%p, %d, %lld) can't seek past %lld\r\n",
 			fd, buf, count, devaddr, o->length);
 	return -1;
     }
@@ -43,7 +43,7 @@ static void offset_describe(int fd, int *bufalign,
 }
 
 /* returns true if OK */
-int offset_open(int otherfd, int offset, int length)
+int offset_open(int otherfd, __u64 offset, __u64 length)
 {
     int fd = fileio_open(offset_describe, offset_read);
 
@@ -56,7 +56,7 @@ int offset_open(int otherfd, int offset, int length)
 	o->length = length;
     }
 
-     if (Debug) printf("offset_open(%d, %d, %d) = %d\n",
+     if (Debug) printf("offset_open(%d, %lld, %lld) = %d\n",
 	otherfd, offset, length, fd);
 
     return fd;

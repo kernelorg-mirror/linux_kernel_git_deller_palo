@@ -38,6 +38,8 @@
 static int Install = 0;
 int verbose = 0;
 
+int disk_2gb_limit = 0;
+
 /* compute the sum of words in an 4-byte aligned region */
 int
 checksum(void *p, size_t len)

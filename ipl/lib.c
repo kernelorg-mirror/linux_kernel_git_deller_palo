@@ -8,13 +8,13 @@
 #include "bootloader.h"
 
 void
-blockprint(int zero_offset, char *buf, int nbytes)
+blockprint(__u64 zero_offset, char *buf, int nbytes)
 {
     int i;
     for (i = 0; i < nbytes; i += 16)
     {
 	int j;
-	printf("%d:", zero_offset + i);
+	printf("%lld:", zero_offset + i);
 	for (j = 0; j < 16; j++)
 	{
 	    printf(" %02x", buf[i + j] & 0xff);

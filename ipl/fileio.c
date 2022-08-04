@@ -44,11 +44,11 @@ int fileio_open(describe_t describef, read_t readf)
     return d;
 }
 
-int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr)
+int seekread(int fd, char *buf, unsigned nbytes, __u64 devaddr)
 {
     int r = -1;
 
-    if (0) printf("seekread(%d, 0x%p, %d, %d)\r\n", fd, buf, nbytes, devaddr);
+    if (0) printf("seekread(%d, 0x%p, %d, 0x%llx)\r\n", fd, buf, nbytes, devaddr);
     if (fileio[fd].readf != 0)
 	r = (*fileio[fd].readf)(fd, buf, nbytes, devaddr);
 

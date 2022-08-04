@@ -237,6 +237,31 @@ pdc_model_sysmodel(char *name)
     return r;
 }
 
+/*
+  See https://parisc.wiki.kernel.org/images-parisc/9/9c/Pdc11-v0.96-Ch3-IODC.pdf The
+  IODC_FEATURES (byte 10) byte specifies which optional IODC feature are
+  supported by this module.  The rightmost bit (block field) specifies whether
+  ENTRY_IO support block input (ARG1=16) and Boot block output (ARG1=17) are
+  supported.
+ */
+int
+pdc_bootdisk_2GB_limit(void)
+{
+    int r;
+    struct pdc_iodc iodc __attribute__ ((aligned (8)));
+
+    iodc.features = 0;
+    r = firmware_call(mem_pdc, PDC_IODC, PDC_IODC_READ,
+                pdc_result, PAGE0->mem_boot.hpa,
+		PDC_IODC_INDEX_DATA, &iodc, sizeof(iodc));
+
+    /* check boot block feature */
+    if (r >= 0)
+	return (iodc.features & 1) == 0;
+
+    return 1;
+}
+
 int
 pdc_cons_duplex()
 {
@@ -331,14 +356,35 @@ pdc_iodc_cout(const char *s, int size)
 }
 
 int
-pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size)
+pdc_iodc_bootin(__u64 devaddr, char *memaddr, unsigned size)
 {
-    int r;
+    int r = -1;
 
-    r = firmware_call(PAGE0->mem_boot.iodc_io,
+    if (!disk_2gb_limit) {
+       unsigned long a = devaddr / FW_BLOCKSIZE;
+       unsigned long s = (size + FW_BLOCKSIZE - 1) / FW_BLOCKSIZE;
+       r = firmware_call(PAGE0->mem_boot.iodc_io,
+		    PAGE0->mem_boot.hpa, ENTRY_IO_BBLOCK_IN,
+		    PAGE0->mem_boot.spa, PAGE0->mem_boot.dp.layers,
+		    pdc_result, a, memaddr, s, s);
+	if (r >= 0)
+	{
+		convert_from_wide(pdc_result);
+		/* ENTRY_IO_BBLOCK_IN returns blocks, not bytes */
+		return pdc_result[0] * FW_BLOCKSIZE;	/* return count in bytes */
+	}
+    }
+
+    if (r < 0) {
+        /* check for overflow - ENTRY_IO_BOOTIN allows up to 2GB only */
+        if (devaddr >> 31)
+                r = PDC_INVALID_ARG;
+        else
+                r = firmware_call(PAGE0->mem_boot.iodc_io,
 		    PAGE0->mem_boot.hpa, ENTRY_IO_BOOTIN,
 		    PAGE0->mem_boot.spa, PAGE0->mem_boot.dp.layers,
-		    pdc_result, devaddr, memaddr, size, size);
+		    pdc_result, (unsigned long)devaddr, memaddr, size, size);
+    }
 
     if (r == 3)	/* EOF */
     {

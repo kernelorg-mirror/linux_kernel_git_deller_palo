@@ -19,6 +19,7 @@ extern char _end, _start, _edata;
 
 int Debug = 0;
 int interactive = 0;
+int disk_2gb_limit;
 
 /*
  * Beware: pdc_model_sysmodel() may return a machine name which has trailing
@@ -328,8 +329,8 @@ ls(char *path)
     partition_transform(&part, NULL);
 
     /* partition table starts from zero */
-    part_fd = offset_open(bootdev, 512 * partition[part - 1].start,
-			      512 * partition[part - 1].length);
+    part_fd = offset_open(bootdev, 512ULL * partition[part - 1].start,
+			      512ULL * partition[part - 1].length);
     if(ext2_mount(part_fd, 0, 0) == -1) {
 	printf("Failed to mount partition %d\n", part);
 	return;
@@ -534,6 +535,9 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 	printf("initial-sp %p\n", initialstackptr);
 	printf("palo loaded at %p-%p.\n", &_start, &_end);
     }
+
+    disk_2gb_limit = pdc_bootdisk_2GB_limit();
+    printf("Boot limited to sectors below 2GB: %s\n", disk_2gb_limit ? "YES":"NO");
 
  restart:
 
@@ -809,7 +813,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 
 	pp = &partition[kern_part - 1];
     
-	part_fd = offset_open(bootdev, 512 * pp->start, 512 * pp->length);
+	part_fd = offset_open(bootdev, 512ULL * pp->start, 512ULL * pp->length);
 
 	mount_fd = ext2_mount(part_fd, 0, 0);
 	if (0) printf("ext2_mount(partition %d) returns %d\n",

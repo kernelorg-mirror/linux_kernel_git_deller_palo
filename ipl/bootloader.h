@@ -12,24 +12,28 @@
 
 #define MAX_FD 20
 
+#define __u64 unsigned long long
+
 /* pdc_misc.c */
 void die(const char *);
 void firmware_init(int started_wide);
 int pdc_default_width(int wide);
+int pdc_bootdisk_2GB_limit(void);
 int pdc_cons_duplex();
 int pdc_cons_mux(int *is_mux);
 int pdc_iodc_cin(char *buf, int size);
 void pdc_iodc_cout(const char *c, int size);
 int pdc_os_bits();
-int pdc_iodc_bootin(unsigned devaddr, char *memaddr, unsigned size);
+int pdc_iodc_bootin(__u64 devaddr, char *memaddr, unsigned size);
 int pdc_read_conspath(unsigned char *memaddr);
 int pdc_do_reset(void);
 int pdc_model_sysmodel(char *name);
 
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);
-typedef int (*read_t)(int fd, char *buf, unsigned nbytes, unsigned devaddr);
+typedef int (*read_t)(int fd, char *buf, unsigned nbytes, __u64 devaddr);
 
 extern int Debug;
+extern int disk_2gb_limit;
 
 extern const char bld_info[];
 
@@ -41,7 +45,7 @@ int byteio_open(int otherfd);
 
 /* fileio.c */
 int fileio_open(describe_t describef, read_t readf);
-int seekread(int fd, char *buf, unsigned nbytes, unsigned devaddr);
+int seekread(int fd, char *buf, unsigned nbytes, __u64 devaddr);
 void describe(int fd, int *bufalign, int *blocksize);
 
 /* ext2.c */
@@ -54,7 +58,7 @@ const char * ext2_readdir(int fd, int rewind, unsigned char *file_type);
 void ext2_close(int fd);
 
 /* lib.c */
-void blockprint(int zero_offset, char *buf, int nbytes);
+void blockprint(__u64 zero_offset, char *buf, int nbytes);
 char *malloc_aligned(int nbytes, int align);
 void *malloc(size_t nbytes);
 void mark(void **ptr);
@@ -89,7 +93,7 @@ int putchar(int c);
 int printf(const char *fmt, ...);
 
 /* offset.c */
-int offset_open(int otherfd, int offset, int length);
+int offset_open(int otherfd, __u64 offset, __u64 length);
 
 /* crt0.S */
 typedef struct { unsigned save[32]; } jmp_buf;

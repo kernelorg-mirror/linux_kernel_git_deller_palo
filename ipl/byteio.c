@@ -31,10 +31,7 @@ struct bs
     int align;
 
     /* data in 'bd_readbuf' was seekread from boot device offset 'bd_bufoffset' */
-    int devoffset;
-
-    /* offset of next byte to be seekread from device */
-    int devnextptr;
+    __u64 devoffset;
 
     /* pointer to the properly-aligned 'blocksize' buffer */
     char *readbuf;
@@ -43,9 +40,9 @@ struct bs
 static struct bs *blockio = 0;
 
 static int
-delivercache(struct bs *b, char **buf, unsigned *devaddr, unsigned endaddr)
+delivercache(struct bs *b, char **buf, __u64 *devaddr, __u64 endaddr)
 {
-    unsigned block = *devaddr & ~(b->blocksize - 1);
+    __u64 block = *devaddr & ~((__u64)b->blocksize - 1);
     int offset = *devaddr - block;
     int n = 0;
 
@@ -57,7 +54,7 @@ delivercache(struct bs *b, char **buf, unsigned *devaddr, unsigned endaddr)
 
 	/* copy into user's buffer */
 	memcpy(*buf, b->readbuf + offset, n);
-	if (0 && Debug) printf("delivercache: %d bytes from devaddr 0x%x to 0x%p\r\n",
+	if (0 && Debug) printf("delivercache: %d bytes from devaddr 0x%llx to 0x%p\r\n",
 		n, *devaddr, *buf);
 
 	*devaddr += n;
@@ -68,10 +65,10 @@ delivercache(struct bs *b, char **buf, unsigned *devaddr, unsigned endaddr)
 }
 
 static int
-cacheblock(struct bs *b, unsigned devaddr)
+cacheblock(struct bs *b, __u64 devaddr)
 {
     int n;
-    unsigned block = devaddr & ~(b->blocksize - 1);
+    __u64 block = devaddr & ~((__u64)b->blocksize - 1);
 
     if ((n = seekread(b->fd, b->readbuf, b->blocksize, block)) != b->blocksize)
     {
@@ -81,17 +78,17 @@ cacheblock(struct bs *b, unsigned devaddr)
 	return 0;
     }
     b->devoffset = block;
-    if (0 && Debug) printf("cacheblock: cached block at devaddr 0x%x\r\n", devaddr);
+    if (0 && Debug) printf("cacheblock: cached block at devaddr 0x%llx\r\n", devaddr);
     return 1;
 }
 
-static int byteio_read(int fd, char *buf, unsigned count, unsigned devaddr)
+static int byteio_read(int fd, char *buf, unsigned count, __u64 devaddr)
 {
     struct bs *b = &blockio[fd];
-    unsigned endaddr = devaddr + count;
-    unsigned remember = devaddr;
+    __u64 endaddr = devaddr + count;
+    __u64 remember = devaddr;
 
-    if (Debug) printf("byteio_read(fd:%d, buf:%p, count:%u, devaddr:0x%x)\r\n",
+    if (Debug) printf("byteio_read(fd:%d, buf:%p, count:%u, devaddr:0x%llx)\r\n",
 	fd, buf, count, devaddr);
 
     while (devaddr < endaddr)
@@ -99,7 +96,7 @@ static int byteio_read(int fd, char *buf, unsigned count, unsigned devaddr)
 	int n, bigread;
 	char *alignedbuf;
 
-	if (0 && Debug) printf("b_r: buf:0x%p devaddr 0x%x %s endaddr 0x%x\r\n",
+	if (0 && Debug) printf("b_r: buf:0x%p devaddr 0x%llx %s endaddr 0x%llx\r\n",
 		buf, devaddr, 
 		(devaddr & (b->blocksize - 1)) == 0 ? "aligned" : "unaligned",
 		endaddr);
@@ -134,9 +131,9 @@ static int byteio_read(int fd, char *buf, unsigned count, unsigned devaddr)
 	bigread -= alignedbuf - buf;
 
 	/* must be a multiple of blocksize */
-	bigread &= ~(b->blocksize - 1);
+	bigread &= ~((__u64)b->blocksize - 1);
 
-	if (Debug) printf("reading %u bytes from dev %x to ubuf %p\r\n",
+	if (Debug) printf("reading %u bytes from dev 0x%llx to ubuf %p\r\n",
 				bigread, devaddr, alignedbuf);
 	/* read the blocks into user's buf */
 	if ((n = seekread(b->fd, alignedbuf, bigread, devaddr))

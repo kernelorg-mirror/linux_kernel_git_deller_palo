@@ -14,19 +14,14 @@
 #include "palo.h"
 
 int
-seekwrite(int fd, char *buf, unsigned size, unsigned where)
+seekwrite(int fd, char *buf, unsigned size, __u64 where)
 {
     char check[1024];
     int n = size < sizeof check ? size : sizeof check;
     int r = 0;
     off_t off;
 
-    if (0) printf("seekwrite(%d, %p, %u, %u)\n", fd, buf, size, where);
-
-    if (where & 0x80000000)
-    {
-	r = -1;
-    }
+    if (1) printf("seekwrite(%d, %p, %u, %llu)\n", fd, buf, size, where);
 
     fsync(fd);
     if (r != -1 && lseek(fd, where, SEEK_SET) != where)
@@ -79,16 +74,11 @@ seekwrite(int fd, char *buf, unsigned size, unsigned where)
 }
 
 int
-seekread(int fd, char *buf, unsigned size, unsigned where)
+seekread(int fd, char *buf, unsigned size, __u64 where)
 {
     off_t off;
     int r = 0;
-    if (0) printf("seekread(%d, %p, %x, %d)\n", fd, buf, size, where);
-
-    if (where & 0x80000000)
-    {
-	r = -1;
-    }
+    if (1) printf("seekread(%d, %p, %x, %lld)\n", fd, buf, size, where);
 
     if (r != -1 && lseek(fd, where, SEEK_SET) != where)
     {

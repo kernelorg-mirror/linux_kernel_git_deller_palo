@@ -38,11 +38,11 @@ static int skip_atoi(const char **s)
 
 #define do_div(n,base) ({ \
 int __res; \
-__res = ((unsigned long) n) % (unsigned) base; \
-n = ((unsigned long) n) / (unsigned) base; \
+__res = ((unsigned long long) n) % (unsigned) base; \
+n = ((unsigned long long) n) / (unsigned) base; \
 __res; })
 
-static char * number(char * str, long num, int base, int size, int precision
+static char * number(char * str, unsigned long long num, int base, int size, int precision
 	,int type)
 {
 	char c,sign,tmp[66];
@@ -115,7 +115,7 @@ int sprintf(char * buf, const char *fmt, ...);
 int vsprintf(char *buf, const char *fmt, va_list args)
 {
 	int len;
-	unsigned long num;
+	unsigned long long num;
 	int i, base;
 	char * str;
 	const char *s;
@@ -183,7 +183,7 @@ int vsprintf(char *buf, const char *fmt, va_list args)
 
 		/* default base */
 		base = 10;
-
+again:
 		switch (*fmt) {
 		case 'c':
 			if (!(flags & LEFT))
@@ -246,6 +246,11 @@ int vsprintf(char *buf, const char *fmt, va_list args)
 			base = 16;
 			break;
 
+		case 'l':
+			qualifier = 'L';
+			fmt++;
+			goto again;
+
 		case 'd':
 		case 'i':
 			flags |= SIGN;
@@ -260,7 +265,9 @@ int vsprintf(char *buf, const char *fmt, va_list args)
 				--fmt;
 			continue;
 		}
-		if (qualifier == 'l')
+		if (qualifier == 'L')
+			num = va_arg(args, unsigned long long);
+		else if (qualifier == 'l')
 			num = va_arg(args, unsigned long);
 		else if (qualifier == 'h') {
 			num = (unsigned short) va_arg(args, int);

@@ -52,55 +52,35 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 	offset = mptab[ex].start;
 	while (extnum < maxparts)
 	{
-	    /* we're currently using 32-bit file seeks which is ok since
-	     * the IPL is also limited to 2G right now.  On disks > 4GB
-	     * this next read may fail. Handle that gracefully.
-	     * Yes, we know newer IODC can read/write > 2GB but
-	     * it would confuse too many people if the docs attempted
-	     * to explain for no tangible benefit. And moving boot disks
-	     * between systems will always work (assuming a useable
-	     * kernel is present).
-	     */
-	    if (offset >= (2 * (GB / 512))) { /* weird () to quiet compiler */
-		printf("Skipping extended partition %d - beyond reach of IPL\n\r",
+	    if (disk_2gb_limit && offset >= (2 * (GB / 512))) { /* weird () to quiet compiler */
+		printf("NOTE: Extended partition %d might be beyond reach of IPL\r\n",
 				extnum + 1);
-		break;
 	    }
-	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512 * offset) == -1) {
+
+	    fb.dosmagic[0] = 0; // wipe dosmagic flag just to be on the safe side
+	    if (seekread(bootdev, (char *)&fb, sizeof fb, 512ULL * offset) == -1) {
 		printf("seekread(bootdev,..., 512 * 0x%x) failed!\n\r", offset);
 		break;
 	    }
 	    if (fb.dosmagic[0] != 0x55 || fb.dosmagic[1] != 0xaa)
 	    {
-		printf("Bad DOS magic in extended partition\n\r");
+		// Seems to not be an extended partition, so exit.
 		break;
 	    }
 
 	    mptab[extnum].start = __le32_to_cpu(ptab[0].start_sect) + offset;
 	    mptab[extnum].length = __le32_to_cpu(ptab[0].nr_sects);
 	    mptab[extnum].id = ptab[0].sys_ind;
+
+	    offset = mptab[extnum].start + __le32_to_cpu(ptab[1].start_sect);
+
 	    extnum++;
 	    if (!is_extended(ptab[1].sys_ind))
 		break;
-	    offset = mptab[ex].start + __le32_to_cpu(ptab[1].start_sect);
 	}
     }
 
     return 1;
-}
-
-void
-print_ptab(struct diskpartition *mptab, int maxparts)
-{
-    int i;
-    for (i = 0; i < maxparts; i++)
-    {
-	if (mptab[i].id != 0)
-	    printf("/dev/ida%-2d %02x %10u %10u\n\r",
-		i + 1, mptab[i].id,
-		mptab[i].start,
-		mptab[i].length);
-    }
 }
 
 void
