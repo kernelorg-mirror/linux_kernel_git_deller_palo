@@ -1,3 +1,12 @@
+palo (2.20) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * ipl: Allow to boot beyond the 2GB disk limit (on most machines)
+  * ipl: Allow "list directory" menu entry to show other partitions
+  * ipl: Add hex prefix when printing segement load address
+
+ -- Helge Deller <deller@gmx.de>  Thu, 04 Aug 2022 14:39:52 +0000
+
 palo (2.16) unstable; urgency=medium
 
   [ Helge Deller ]
