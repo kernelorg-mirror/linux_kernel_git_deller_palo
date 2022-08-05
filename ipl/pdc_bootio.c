@@ -59,7 +59,6 @@ static int pdc_bootdev_read(int fd,
 	    {
 	        die("pdc_iodc_bootin() died during seekread\r\n");
 		devaddr += nseek;
-abort_with_warning:
 		if (devaddr > 30*1024*1024)	/* 30MB */
 			printf("If you boot via tftp you probably reached the 32MB limit.\n");
 		pdc_do_reset();
@@ -108,11 +107,11 @@ abort_with_warning:
 	{
 	    /* this could happen after a partial good seekread, which will */
 	    /* essentially be lost right now */
-	    printf("\nERROR: Read from boot device failed (status = %d).\n",
+	    if (Debug) printf("\nERROR: Read from boot device failed (status = %d).\n",
 		count);
 
 	    devaddr += (n - nbytes);
-	    goto abort_with_warning;
+	    return -1;
 	}
     }
 

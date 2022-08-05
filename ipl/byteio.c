@@ -72,8 +72,9 @@ cacheblock(struct bs *b, __u64 devaddr)
 
     if ((n = seekread(b->fd, b->readbuf, b->blocksize, block)) != b->blocksize)
     {
-	printf("byteio_read: seekread() returned %d expected %d\n",
-	    n, b->blocksize);
+	if (Debug)
+		printf("byteio_read: seekread() returned %d expected %d\n",
+			n, b->blocksize);
 	    
 	return 0;
     }
@@ -139,8 +140,9 @@ static int byteio_read(int fd, char *buf, unsigned count, __u64 devaddr)
 	if ((n = seekread(b->fd, alignedbuf, bigread, devaddr))
 		    != bigread)
 	{
-	    printf("byteio_read: seekread() returned %d expected %d\n",
-		n, bigread);
+	    if (Debug)
+		printf("byteio_read: seekread() returned %d expected %d\n",
+			n, bigread);
 		
 	    return -1;
 	}
