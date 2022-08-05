@@ -1,3 +1,13 @@
+palo (2.21) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * ipl: Avoid __udivdi3 and __umoddi3 millicode in palo ipl code
+  * ipl: Fix partition detection and printout
+  * ipl: Abort early if we know we will not reach the block
+  * ipl: Improve error messages and error return code handling
+
+ -- Helge Deller <deller@localhost>  Fri, 05 Aug 2022 21:12:59 +0000
+
 palo (2.20) unstable; urgency=medium
 
   [ Helge Deller ]
