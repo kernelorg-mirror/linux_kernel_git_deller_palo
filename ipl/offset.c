@@ -23,6 +23,13 @@ static int offset_read(int fd, char *buf, unsigned count, __u64 devaddr)
     if (Debug) printf("offset_read(%d, 0x%p, %d, %lld)\r\n",
 		    fd, buf, count, devaddr);
 
+    /* abort early if we reach firmware limit */
+    if (disk_2gb_limit && ((devaddr + count) >> 31)) {
+	printf("offset_read(%lld): block not reachable via firmware call\r\n",
+		devaddr + count);
+	return -1;
+    }
+
     /* truncate 'count' according to max device/file size */
     if (o->length > 0 && devaddr < o->length && devaddr + count > o->length)
 	count = o->length - devaddr;
