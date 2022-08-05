@@ -134,9 +134,9 @@ struct firstblock
 struct diskpartition
 {
     /* in honor of the MBR scheme, these are in 512-byte sectors */
-    unsigned start;
+    __u64 start;
     /* length == 0 means nothing's here */
-    unsigned length;
+    __u64 length;
     unsigned char id;
 };
 
