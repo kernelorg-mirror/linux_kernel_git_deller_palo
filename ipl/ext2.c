@@ -288,7 +288,7 @@ int ext2_mount(long cons_dev, long p_offset, long quiet)
 	
 	if (__le16_to_cpu(sb.s_magic) != EXT2_SUPER_MAGIC) {
 		if (!quiet) {
-			printf("ext2_init: bad magic 0x%x\n", sb.s_magic);
+			printf("This is not a ext2 filesystem (magic 0x%x)\n", sb.s_magic);
 		}
 		return -1;
 	}
