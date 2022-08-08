@@ -103,7 +103,7 @@ print_ptab_pretty(struct diskpartition *mptab, int maxparts)
 		gb ? : (unsigned) (mptab[i].length >> mbshift),
 		gb ? 'G' : 'M',
 		mptab[i].id,
-		mptab[i].id == LINUX_EXT2_PARTITION ? "ext2" :
+		mptab[i].id == LINUX_EXT2_PARTITION ? "Linux" :
 			(mptab[i].id == LINUX_SWAP_PARTITION ? "swap" :
 				(mptab[i].id == LINUX_RAID_PARTITION ? "RAID" : 
 					(mptab[i].id == PALO_PARTITION ? "Palo" : "Unknown"))));
