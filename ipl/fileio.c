@@ -41,7 +41,21 @@ int fileio_open(describe_t describef, read_t readf)
 	}
     }
 
+    if (Debug)
+	printf("assigning fd # %d\n", d);
+
     return d;
+}
+
+void fileio_close(unsigned int fd)
+{
+    if (fd > MAX_FD)
+	return;
+
+    if (Debug)
+	printf("closing fd # %d\n", fd);
+
+    memset(&fileio[fd], 0, sizeof(fileio[0]));
 }
 
 int seekread(int fd, char *buf, unsigned nbytes, __u64 devaddr)

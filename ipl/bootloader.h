@@ -45,6 +45,7 @@ int byteio_open(int otherfd);
 
 /* fileio.c */
 int fileio_open(describe_t describef, read_t readf);
+void fileio_close(unsigned int fd);
 int seekread(int fd, char *buf, unsigned nbytes, __u64 devaddr);
 void describe(int fd, int *bufalign, int *blocksize);
 
