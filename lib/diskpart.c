@@ -68,11 +68,11 @@ load_partitions(int bootdev, struct diskpartition *mptab, int maxparts)
 		break;
 	    }
 
-	    mptab[extnum].start = __le32_to_cpu(ptab[0].start_sect) + offset;
-	    mptab[extnum].length = __le32_to_cpu(ptab[0].nr_sects);
+	    mptab[extnum].start = offset + (__u32)__le32_to_cpu(ptab[0].start_sect);
+	    mptab[extnum].length = (__u32) __le32_to_cpu(ptab[0].nr_sects);
 	    mptab[extnum].id = ptab[0].sys_ind;
 
-	    offset += __le32_to_cpu(ptab[1].start_sect);
+	    offset = mptab[ex].start + (__u32) __le32_to_cpu(ptab[1].start_sect);
 
 	    extnum++;
 	    if (!is_extended(ptab[1].sys_ind))
