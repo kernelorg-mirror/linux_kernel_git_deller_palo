@@ -36,17 +36,10 @@ static int skip_atoi(const char **s)
 #define SPECIAL	32		/* 0x */
 #define LARGE	64		/* use 'ABCDEF' instead of 'abcdef' */
 
-/* inline on "unsigned long", not "long long" to avoid using __umoddi3 and __udivdi3 */
-#define do_div_long(n,base) ({ \
+#define do_div(n,base) ({ \
 int __res; \
-__res = ((unsigned long) n) % (unsigned) base; \
-n = ((unsigned long) n) / (unsigned) base; \
-__res; })
-
-#define do_div_hex(n) ({ \
-unsigned long __res; \
-__res = ((unsigned long) n) & 0x0f; \
-n >>= 4; \
+__res = ((unsigned long long) n) % (unsigned) base; \
+n = ((unsigned long long) n) / (unsigned) base; \
 __res; })
 
 static char * number(char * str, unsigned long long num, int base, int size, int precision
@@ -86,12 +79,8 @@ static char * number(char * str, unsigned long long num, int base, int size, int
 	i = 0;
 	if (num == 0)
 		tmp[i++]='0';
-	else while (num != 0) {
-		if (base == 16)
-			tmp[i++] = digits[do_div_hex(num)];
-		else
-			tmp[i++] = digits[do_div_long(num,base)];
-	}
+	else while (num != 0)
+		tmp[i++] = digits[do_div(num,base)];
 	if (i > precision)
 		precision = i;
 	size -= precision;
@@ -288,14 +277,6 @@ again:
 			num = va_arg(args, int);
 		else
 			num = va_arg(args, unsigned int);
-		/* workaround to output all integers > 32bit as hex. Avoids millicode routines */
-		if (num >> 32) {
-			if (base != 16) { // append hex symbol "0x"
-				*str++ = '0';
-				*str++ = 'x';
-			}
-			base = 16;
-		}
 		str = number(str, num, base, field_width, precision, flags);
 	}
 	*str = '\0';

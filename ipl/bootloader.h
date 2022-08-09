@@ -27,6 +27,7 @@ int pdc_os_bits();
 int pdc_iodc_bootin(__u64 devaddr, char *memaddr, unsigned size);
 int pdc_read_conspath(unsigned char *memaddr);
 int pdc_do_reset(void);
+int pdc_coproc_cfg();
 int pdc_model_sysmodel(char *name);
 
 typedef void (*describe_t)(int fd, int *bufalign, int *blocksize);

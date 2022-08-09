@@ -519,6 +519,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     struct firstblock f;
     int blocked_bootdev;
     int wide;
+    int ccr_functional;
     int kern_part, rd_part;
     char kern_name[128], rd_name[128];
     char kern_fullname[128+10];
@@ -541,6 +542,14 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
 		started_wide ? "wide" : "narrow");
 	printf("initial-sp %p\n", initialstackptr);
 	printf("palo loaded at %p-%p.\n", &_start, &_end);
+    }
+
+    ccr_functional = pdc_coproc_cfg();
+    if (ccr_functional)
+	asm("mtctl %0,%1" : : "r" (ccr_functional), "i" (10));
+    else {
+	printf("No functional FPUs found - stopping.\n");
+	while (1) ;
     }
 
     disk_2gb_limit = pdc_bootdisk_2GB_limit();
