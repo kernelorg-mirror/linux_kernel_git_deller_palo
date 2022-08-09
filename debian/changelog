@@ -1,3 +1,17 @@
+palo (2.22) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * ipl: Add trailing "/" when listing directories
+  * diskpart: Don't assume a Linux partition is an ext2 fs
+  * ext2: Make error message human readable
+  * ipl/palo: Fix partition detection
+  * palo: Add palo version in header
+  * ipl/ext2: Fix block calculation and close file handle
+  * ipl: Close file handles after usage
+  * ipl: Add fileio_close() function to close file handles
+
+ -- Helge Deller <deller@gmx.de>  Tue, 09 Aug 2022 08:39:01 +0000
+
 palo (2.21) unstable; urgency=medium
 
   [ Helge Deller ]
