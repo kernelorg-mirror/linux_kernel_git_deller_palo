@@ -223,7 +223,7 @@ real64_call_asm:
 	copy	%arg2, %r31		/* save fn */
 	depd	%arg3, 31, 32, %r31	/* merge in hi part */
 
-	ldo	64(%arg1), %r29		/* set up the new ap */
+	ldo	-2*REG_SZ(%sp), %r29	/* set up the new ap */
 
 	/* load up the arg registers from the saved arg area */
 	/* 64-bit calling convention passes first 8 args in registers */
