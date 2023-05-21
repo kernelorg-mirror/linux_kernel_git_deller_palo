@@ -1,3 +1,12 @@
+palo (2.23) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * ipl: Speed up printing the IPL menu on C8000 workstation
+  * ipl: Fix argument pointer in real64_call_asm
+  * ipl: Enable FPU and remove workarounds
+
+ -- Helge Deller <deller@gmx.de>  Sun, 21 May 2023 08:41:01 +0000
+
 palo (2.22) unstable; urgency=medium
 
   [ Helge Deller ]

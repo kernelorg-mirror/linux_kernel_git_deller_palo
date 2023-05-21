@@ -1,5 +1,5 @@
 Name:		palo
-Version:	2.22
+Version:	2.23
 Release:	1%{?dist}
 Summary:	PALO - PA-RISC Boot Loader
 Packager:	Helge Deller <deller@gmx.de>
