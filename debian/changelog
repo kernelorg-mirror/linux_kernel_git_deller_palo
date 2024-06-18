@@ -1,3 +1,10 @@
+palo (2.25) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * move aliased files from / to /usr (DEP17, Closes: #1073687)
+
+ -- Helge Deller <deller@gmx.de>  Tue, 18 Jun 2024 16:57:10 +0000
+
 palo (2.24) unstable; urgency=medium
 
   [ Helge Deller ]
