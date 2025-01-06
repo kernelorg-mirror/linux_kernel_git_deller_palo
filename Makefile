@@ -124,24 +124,30 @@ IFLAGS	=	-o root -g root
 INSTALL	+=	${IFLAGS}
 DESTDIR = ./root
 
+SBINDIR ?= /sbin
+CONFDIR ?= /etc
+DATADIR ?= /usr/share
+DOCDIR  ?= /usr/share/doc
+MANDIR  ?= /usr/share/man
+
 install: all README.html palo.conf palo/palo palo.8.gz changelog.gz
-	${INSTALL} -d ${DESTDIR}/usr/share/doc/palo \
-			${DESTDIR}/etc ${DESTDIR}/sbin \
-			${DESTDIR}/usr/share/palo \
-			${DESTDIR}/usr/share/man/man8
-	${INSTALL} -m644 palo.conf ${DESTDIR}/usr/share/doc/palo
-	${INSTALL} palo/palo ${DESTDIR}/sbin
+	${INSTALL} -d ${DESTDIR}${DOCDIR}/palo \
+			${DESTDIR}${CONFDIR} ${DESTDIR}${SBINDIR} \
+			${DESTDIR}${DATADIR}/palo \
+			${DESTDIR}${MANDIR}/man8
+	${INSTALL} -m644 palo.conf ${DESTDIR}${DOCDIR}/palo
+	${INSTALL} palo/palo ${DESTDIR}$(SBINDIR)
 	@# iplboot isn't natively executable -- don't set mode=x
-	${INSTALL} -m444 iplboot ${DESTDIR}/usr/share/palo
+	${INSTALL} -m444 iplboot ${DESTDIR}${DATADIR}/palo
 	${INSTALL} -m444 README.html README changelog.gz \
-			${DESTDIR}/usr/share/doc/palo
-	${INSTALL} -m444 palo.8.gz ${DESTDIR}/usr/share/man/man8
+			${DESTDIR}${DOCDIR}/palo
+	${INSTALL} -m444 palo.8.gz ${DESTDIR}${MANDIR}/man8
 
 uninstall: 
-	${RM} -rf ${DESTDIR}/usr/share/doc/palo
-	${RM} -rf ${DESTDIR}/sbin/palo
-	${RM} -rf ${DESTDIR}/usr/share/palo
-	${RM} -rf ${DESTDIR}/usr/share/man/man8/palo.8.gz
+	${RM} -rf ${DESTDIR}${DOCDIR}/palo
+	${RM} -rf ${DESTDIR}${SBINDIR}/palo
+	${RM} -rf ${DESTDIR}${DATADIR}/palo
+	${RM} -rf ${DESTDIR}${MANDIR}/man8/palo.8.gz
 
 palo.tgz:
 	tar cvfz palo.tgz *
