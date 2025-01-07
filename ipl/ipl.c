@@ -556,7 +556,7 @@ iplmain(int is_interactive, char *initialstackptr, int started_wide)
     }
 
     disk_2gb_limit = pdc_bootdisk_2GB_limit();
-    printf("Boot limited to sectors below 2GB: %s\n", disk_2gb_limit ? "YES":"NO");
+    printf("Booting from media >2GB possible: %s\n", disk_2gb_limit ? "NO":"YES");
 
  restart:
 
