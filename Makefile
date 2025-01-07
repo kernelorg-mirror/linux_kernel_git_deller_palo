@@ -138,10 +138,10 @@ install: all README.html palo.conf palo/palo palo.8.gz changelog.gz
 	${INSTALL} -m644 palo.conf ${DESTDIR}${DOCDIR}/palo
 	${INSTALL} palo/palo ${DESTDIR}$(SBINDIR)
 	@# iplboot isn't natively executable -- don't set mode=x
-	${INSTALL} -m444 iplboot ${DESTDIR}${DATADIR}/palo
-	${INSTALL} -m444 README.html README changelog.gz \
+	${INSTALL} -m644 iplboot ${DESTDIR}${DATADIR}/palo
+	${INSTALL} -m644 README.html README changelog.gz \
 			${DESTDIR}${DOCDIR}/palo
-	${INSTALL} -m444 palo.8.gz ${DESTDIR}${MANDIR}/man8
+	${INSTALL} -m644 palo.8.gz ${DESTDIR}${MANDIR}/man8
 
 uninstall: 
 	${RM} -rf ${DESTDIR}${DOCDIR}/palo
