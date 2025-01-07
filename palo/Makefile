@@ -16,9 +16,9 @@ CFLAGS=-g -O -I../include -I../lib -D_FILE_OFFSET_BITS=64
 endif
 
 ifneq ("$(wildcard /etc/debian_version)","")
-BLDINFO := $(shell echo https://parisc.wiki.kernel.org - `dpkg-parsechangelog -l../debian/changelog -SDate`)
+BLDINFO := $(shell echo https://parisc.docs.kernel.org - `dpkg-parsechangelog -l../debian/changelog -SDate`)
 else
-BLDINFO := $(shell echo https://parisc.wiki.kernel.org - `LC_TIME=C date`)
+BLDINFO := $(shell echo https://parisc.docs.kernel.org - `LC_TIME=C date`)
 endif
 
 # LDFLAGS=-Wl,-Bstatic 

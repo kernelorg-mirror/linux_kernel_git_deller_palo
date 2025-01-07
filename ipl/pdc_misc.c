@@ -252,8 +252,8 @@ pdc_model_sysmodel(char *name)
 }
 
 /*
-  See https://parisc.wiki.kernel.org/images-parisc/9/9c/Pdc11-v0.96-Ch3-IODC.pdf The
-  IODC_FEATURES (byte 10) byte specifies which optional IODC feature are
+  See Pdc11-v0.96-Ch3-IODC.pdf at https://parisc.docs.kernel.org/en/latest/technical_documentation.html
+  The IODC_FEATURES (byte 10) byte specifies which optional IODC feature are
   supported by this module.  The rightmost bit (block field) specifies whether
   ENTRY_IO support block input (ARG1=16) and Boot block output (ARG1=17) are
   supported.
