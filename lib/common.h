@@ -75,6 +75,8 @@ void *pa_memcpy(void *dest, const void *src, unsigned n);
 /* size of I/O block used in HP firmware */
 #define FW_BLOCKSIZE	2048
 
+#define MAX_IO_LIMIT	(4 * 1024 * 1024)	/* max. MB to read per IO */
+
 #define GB	(1024 * 1024 * 1024)
 
 /* assume kernel will always be loaded into the "lower" physical memory */

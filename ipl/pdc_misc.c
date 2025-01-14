@@ -374,6 +374,10 @@ pdc_iodc_bootin(__u64 devaddr, char *memaddr, unsigned size)
 {
     int r = -1;
 
+    /* limit transfers per PDC call to this size. PDC on C8000 had issues. */
+    if (size > MAX_IO_LIMIT)
+	size = MAX_IO_LIMIT;
+
     if (!disk_2gb_limit) {
        unsigned long a = devaddr / FW_BLOCKSIZE;
        unsigned long s = (size + FW_BLOCKSIZE - 1) / FW_BLOCKSIZE;
