@@ -404,6 +404,7 @@ interact(int *ok)
 	    "'x'           reset and reboot machine\n"
 #ifdef HIDDEN_COMMAND
 	    "'d'           toggle debug mode\n"
+	    "'L'           toggle LARGE READ MODE disk_2gb_limit\n"
 #endif
 	    "? ");
 	numbuf[0] = '0';
@@ -459,6 +460,14 @@ interact(int *ok)
 	    printf("Debug mode is now %s\n", Debug ? "on":"off");
 	    if (Debug)
 		printf("palo loaded at %p-%p.\n", &_start, &_end);
+	    continue;
+	}
+
+	if (numbuf[0] == 'L') /* hidden option! */
+	{
+	    join(commandline, argc, argv, ok);
+	    disk_2gb_limit = !disk_2gb_limit;
+	    printf("disk_2gb_limit is now %s\n", disk_2gb_limit ? "on":"off");
 	    continue;
 	}
 
