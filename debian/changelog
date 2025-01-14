@@ -1,3 +1,11 @@
+palo (2.27) unstable; urgency=medium
+
+  [ Helge Deller ]
+  * Fix loading initrd from CD-ROM on C8000 by limiting transfer size
+  * ipl: Add hidden option to toggle block read mode
+
+ -- Helge Deller <deller@mx.de>  Tue, 14 Jan 2025 01:05:37 +0000
+
 palo (2.26) unstable; urgency=medium
 
   [ Helge Deller ]
