@@ -52,9 +52,7 @@ bbb:
 
 	/* find size of first memory module -- assume it is well aligned */
 #define IMM_MAX_MEM 0x39c
-	ldil	L%(IMM_MAX_MEM), %r3
-	ldo	R%(IMM_MAX_MEM)(%r3), %r3
-	ldw	0(%r3), %r3
+	ldw	IMM_MAX_MEM(%r0), %r3
 
 	/* due to sign extension problems and PDC, limit RAM to 1G */
 	/* this isn't efficient assembly but it doesn't matter here either */
@@ -67,7 +65,7 @@ bbb:
 
 limit_ok:
 	/* stack is at top of initial mem module */
-#define STACK_SIZE (64 * 1024)
+#define STACK_SIZE (64 * 1024)	/* 64 kB */
 	ldil	L%(STACK_SIZE), %r4
 	ldo	R%(STACK_SIZE)(%r4), %r4
 
