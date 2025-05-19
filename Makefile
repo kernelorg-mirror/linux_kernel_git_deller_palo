@@ -86,7 +86,7 @@ lifimage-only: ${PA}/vmlinux iplboot
 		-c "${CMDLINE}" \
 		-s lifimage
 
-iplboot:	makeipl makepalo ipl/iplelf
+iplboot:	makeipl makepalo
 	./palo/mkbootable ipl/iplelf iplboot
 
 clean:
