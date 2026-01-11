@@ -573,7 +573,6 @@ get_default_serial_console()
 {
 	char *ttyS1_models[] = {
 		"9000/800/rp3410",
-		"9000/800/rp3420",
 		"9000/800/rp3440",
 		NULL
 	};
