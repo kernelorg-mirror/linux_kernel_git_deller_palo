@@ -18,6 +18,7 @@
 void die(const char *);
 void firmware_init(int started_wide);
 int pdc_default_width(int wide);
+int pdc_version(unsigned long *version);
 int pdc_bootdisk_2GB_limit(void);
 int pdc_cons_duplex();
 int pdc_cons_mux(int *is_mux);
