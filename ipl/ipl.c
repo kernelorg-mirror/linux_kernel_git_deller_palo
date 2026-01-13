@@ -363,7 +363,7 @@ struct nvram_table_map {
 	uint64_t tables[2];
 } nvram_table_mapping[] = {
 	{ "9000/785/C8000", { 0xfffffff0f0416848, 0xfffffff0f0416860 } }, // PDC 2.13
-	{ "9000/800/rp34",  { 0xfffffff0f04151f8, 0xfffffff0f0415210 } }, // PDC 46.34 and 50.40
+	{ "9000/800/rp34",  { 0xfffffff0f04151f8, 0xfffffff0f0415210 } }, // PDC 45.44, 46.34 and 50.40
 	{ "9000/800/rp44",  { 0xfffffff0f0420498, 0xfffffff0f04204b0 } }, // PDC 46.34
 };
 
