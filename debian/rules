@@ -5,6 +5,7 @@
 #export DH_VERBOSE=1
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export SBINDIR = /usr/sbin
 
 override_dh_auto_build:
 	echo "Regenerating iplboot."
