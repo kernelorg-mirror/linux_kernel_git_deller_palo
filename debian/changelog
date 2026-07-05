@@ -1,4 +1,4 @@
-palo (2.30) UNRELEASED; urgency=medium
+palo (2.30) unstable; urgency=medium
 
   [ Helge Deller ]
   * control: Update web links to palo git repository (Closes #1132660)
