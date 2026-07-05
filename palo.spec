@@ -5,7 +5,7 @@ Summary:	PALO - PA-RISC Boot Loader
 Packager:	Helge Deller <deller@gmx.de>
 Group:		System Environment/Base
 License:	GPL
-URL:		http://git.kernel.org/cgit/linux/kernel/git/deller/palo.git/
+URL:		https://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 Source:		%{name}.tgz
 BuildRequires:	gcc lynx gzip binutils-hppa-linux-gnu gcc-hppa-linux-gnu
 # Requires:	

@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: palo
-Source: https://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+Source: https://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 
 Files: *
 Copyright: 1999-2005 Paul Bame <paul_bame@hp.com>

@@ -6,7 +6,7 @@ beginning with version 1.16. After the hppa port was brought back
 to live, the upstream git repository found a new home at kernel.org
 where it is now maintained by Helge Deller at:
 
- https://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+ https://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 
 The current Debian package of palo is now based on Helge's work
 and the Debian changelog tracks the source version history

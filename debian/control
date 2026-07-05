@@ -4,8 +4,8 @@ Priority: optional
 Maintainer: Helge Deller <deller@gmx.de>
 Build-Depends: debhelper-compat (= 13), lynx, gcc-hppa-linux-gnu [!hppa], libc6-dev-hppa-cross [!hppa], help2man
 Standards-Version: 4.5.0
-Homepage: https://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
-Vcs-Browser: https://git.kernel.org/cgit/linux/kernel/git/deller/palo.git
+Homepage: https://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
+Vcs-Browser: https://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 Vcs-Git: git://git.kernel.org/pub/scm/linux/kernel/git/deller/palo.git
 
 Package: palo
