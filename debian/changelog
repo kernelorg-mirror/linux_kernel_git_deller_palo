@@ -1,3 +1,12 @@
+palo (2.30) UNRELEASED; urgency=medium
+
+  [ Helge Deller ]
+  * control: Update web links to palo git repository (Closes #1132660)
+  * Avoid usage of dh_movetousr (Closes: #1122767)
+  * ipl: Enhance comment about PDC version
+
+ -- Helge Deller <deller@gmx.de>  Sun, 05 Jul 2026 11:24:20 +0000
+
 palo (2.29) unstable; urgency=medium
 
   [ Helge Deller ]
